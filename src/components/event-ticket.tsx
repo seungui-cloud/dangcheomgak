@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { daysUntil, formatDate } from "@/lib/dates";
 import { setStatus } from "@/lib/store";
-import { METHODS, NEEDS, STATUSES, type EventItem, type Status } from "@/lib/types";
+import { checkReadiness, describeReadiness } from "@/lib/readiness";
+import { METHODS, PROFILE_LABELS, STATUSES, type EventItem, type Profile, type Status } from "@/lib/types";
 
 function Stub({ event }: { event: EventItem }) {
   const announcing = event.status === "applied";
@@ -17,7 +19,7 @@ function Stub({ event }: { event: EventItem }) {
 
   const urgent = !finished && days !== null && days >= 0 && days <= 1;
   return (
-    <div className="ticket-stub flex flex-col items-center justify-center px-2 text-center">
+    <div className="ticket-stub">
       <span className="text-xs text-sub">{finished ? "결과" : announcing ? "당첨 발표" : "응모 마감"}</span>
       <strong
         className={`text-xl font-extrabold tabular-nums ${
@@ -31,7 +33,56 @@ function Stub({ event }: { event: EventItem }) {
   );
 }
 
-export function EventTicket({ event }: { event: EventItem }) {
+const LEVEL_STYLE = {
+  ready: "text-ok",
+  check: "text-ink",
+  missing: "text-stamp",
+  blocked: "text-stamp",
+} as const;
+
+/** 필요한 정보와, 저장한 정보로 응모할 수 있는지를 보여 준다. */
+function Requirements({ event, profile }: { event: EventItem; profile: Profile | null }) {
+  const readiness = checkReadiness(event, profile);
+  return (
+    <div className="mt-3 rounded-lg bg-ground/60 px-3.5 py-3 text-sm">
+      {profile ? (
+        <p className={`font-bold ${LEVEL_STYLE[readiness.level]}`}>
+          {describeReadiness(readiness)}
+          {readiness.missing.length > 0 && (
+            <Link href={`/profile#${readiness.missing[0]}`} className="link ml-2 inline-block py-1 text-ink">
+              입력하기
+            </Link>
+          )}
+        </p>
+      ) : (
+        <p className="font-bold">내 정보를 저장하면 응모할 수 있는지 알려 드려요</p>
+      )}
+      <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5">
+        <dt className="text-sub">필요한 정보</dt>
+        <dd className="flex flex-wrap gap-x-3 gap-y-1">
+          {event.fields.map((field) => {
+            const has = Boolean(profile?.[field]);
+            return (
+              <span key={field} className={has ? "font-semibold text-ok" : "font-semibold"}>
+                {PROFILE_LABELS[field]}
+                {profile && (
+                  <>
+                    <span aria-hidden="true"> {has ? "✓" : "✕"}</span>
+                    <span className="sr-only">{has ? " 저장됨" : " 없음"}</span>
+                  </>
+                )}
+              </span>
+            );
+          })}
+        </dd>
+        <dt className="text-sub">직접 할 일</dt>
+        <dd>{event.tasks.join(", ")}</dd>
+      </dl>
+    </div>
+  );
+}
+
+export function EventTicket({ event, profile }: { event: EventItem; profile: Profile | null }) {
   const mark = (status: Status) => setStatus(event.id, status);
   const facts = [event.host, METHODS[event.method], event.prize].filter(Boolean);
 
@@ -40,11 +91,7 @@ export function EventTicket({ event }: { event: EventItem }) {
       <div className="min-w-0 p-4 sm:p-5">
         <h3 className="text-[17px] leading-snug font-bold">{event.title}</h3>
         <p className="mt-1 text-sm text-sub">{facts.join(", ")}</p>
-        {event.needs.length > 0 && (
-          <p className="mt-1 text-sm font-semibold">
-            먼저 필요한 것: {event.needs.map((need) => NEEDS[need]).join(", ")}
-          </p>
-        )}
+        {event.status === "todo" && <Requirements event={event} profile={profile} />}
         {event.note && <p className="mt-2 text-sm text-sub">{event.note}</p>}
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <a

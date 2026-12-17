@@ -46,6 +46,14 @@ test("구글폼처럼 aria-labelledby만 있는 폼", async () => {
   assert.deepEqual(values, { a: "김테스트", b: "01012345678" });
 });
 
+test("네이버 폼처럼 안내 문구만 있는 폼", async () => {
+  const { values } = await run(`<form><div>1. 이 서비스의 이름은 무엇일까요?</div><textarea name=q placeholder="답변을 입력해주세요."></textarea>
+    <div><input name=a placeholder="이름을 입력해주세요."></div>
+    <div><input name=b type=tel placeholder="연락처를 입력해주세요. (-없이 번호만 입력)"></div>
+    <div><input name=c type=email placeholder="이메일 주소를 입력해주세요."></div></form>`);
+  assert.deepEqual(values, { q: "", a: "김테스트", b: "01012345678", c: "tester@example.com" });
+});
+
 test("주소는 상세주소 칸이 없으면 합쳐서 넣는다", async () => {
   const joined = await run(`<form><label>배송지 <textarea name=a></textarea></label></form>`);
   assert.equal(joined.values.a, "서울시 시험구 예제로 1 101호");

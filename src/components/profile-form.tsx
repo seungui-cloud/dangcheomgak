@@ -1,99 +1,233 @@
 "use client";
 
-import { useState, type FormEvent, type InputHTMLAttributes } from "react";
+import { useState, type ChangeEvent, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
+import { daysUntil } from "@/lib/dates";
+import { checkReadiness } from "@/lib/readiness";
 import { deleteProfile, saveProfile, useProfile } from "@/lib/store";
-import type { Profile } from "@/lib/types";
+import { PROFILE_LABELS, type CatalogEvent, type Profile } from "@/lib/types";
+import { AddressSearch } from "./address-search";
 
-type TextField = Exclude<keyof Profile, "gender">;
+const EMPTY: Profile = {
+  name: "", phone: "", email: "", birth: "", gender: "", zip: "", address: "", addressDetail: "", instagram: "",
+};
 
-const FIELDS: ({ name: TextField; label: string; wide?: boolean } & InputHTMLAttributes<HTMLInputElement>)[] = [
-  { name: "name", label: "이름", required: true, autoComplete: "name" },
-  {
-    name: "phone",
-    label: "휴대폰 번호",
-    required: true,
-    type: "tel",
-    autoComplete: "tel",
-    placeholder: "010-0000-0000",
-    pattern: "01[0-9][\\s\\-]?[0-9]{3,4}[\\s\\-]?[0-9]{4}",
-    title: "010으로 시작하는 휴대폰 번호",
-  },
-  { name: "email", label: "이메일", type: "email", autoComplete: "email" },
-  { name: "birth", label: "생년월일", type: "date", autoComplete: "bday" },
-  { name: "zip", label: "우편번호", inputMode: "numeric", autoComplete: "postal-code", maxLength: 5 },
-  { name: "instagram", label: "인스타그램 아이디" },
-  { name: "address", label: "주소", autoComplete: "address-line1", wide: true },
-  { name: "addressDetail", label: "상세주소", autoComplete: "address-line2", wide: true },
-];
+const GENDERS = [
+  { value: "female", label: "여성" },
+  { value: "male", label: "남성" },
+  { value: "", label: "선택 안 함" },
+] as const;
 
-export function ProfileForm() {
+const digits = (value: string) => value.replace(/\D/g, "");
+
+function formatPhone(value: string) {
+  const d = digits(value).slice(0, 11);
+  if (d.length < 4) return d;
+  if (d.length < 8) return `${d.slice(0, 3)}-${d.slice(3)}`;
+  return `${d.slice(0, 3)}-${d.slice(3, -4)}-${d.slice(-4)}`;
+}
+
+function formatBirth(value: string) {
+  const d = digits(value).slice(0, 8);
+  return [d.slice(0, 4), d.slice(4, 6), d.slice(6)].filter(Boolean).join(".");
+}
+
+/** "1990.03.07" → "1990-03-07". 달력에 없는 날짜나 미래 날짜는 빈 문자열 */
+function parseBirth(value: string) {
+  const d = digits(value);
+  if (d.length !== 8) return "";
+  const iso = `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}`;
+  const date = new Date(`${iso}T00:00:00Z`);
+  const exists = !Number.isNaN(date.getTime()) && date.toISOString().startsWith(iso);
+  return exists && date.getTime() <= Date.now() && d >= "19000101" ? iso : "";
+}
+
+const isPhone = (value: string) => /^01\d{8,9}$/.test(digits(value));
+const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
+function toProfile(draft: Profile): Profile {
+  const trimmed = Object.fromEntries(Object.entries(draft).map(([key, value]) => [key, value.trim()])) as Profile;
+  return { ...trimmed, phone: digits(draft.phone), birth: parseBirth(draft.birth) };
+}
+
+function validate(draft: Profile) {
+  const errors: Partial<Record<keyof Profile, string>> = {};
+  if (!draft.name.trim()) errors.name = "이름을 입력해 주세요.";
+  if (!isPhone(draft.phone)) errors.phone = "010으로 시작하는 번호를 끝까지 입력해 주세요.";
+  if (draft.email.trim() && !isEmail(draft.email.trim())) errors.email = "이메일 주소를 다시 확인해 주세요.";
+  if (draft.birth && !parseBirth(draft.birth)) errors.birth = "1990.03.07처럼 여덟 자리로 입력해 주세요.";
+  return errors;
+}
+
+function Section({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {
+  return (
+    <section className="border-b border-line px-5 py-7 sm:px-8">
+      <h2 className="text-lg font-bold">{title}</h2>
+      <p className="mt-0.5 text-sm text-sub">{hint}</p>
+      <div className="mt-5 grid gap-x-4 gap-y-5 sm:grid-cols-2">{children}</div>
+    </section>
+  );
+}
+
+export function ProfileForm({ catalog }: { catalog: CatalogEvent[] }) {
   const profile = useProfile();
+  if (profile === undefined) return <p className="py-16 text-center text-sub">불러오는 중이에요.</p>;
+  return <ProfileEditor saved={profile} catalog={catalog} />;
+}
+
+function ProfileEditor({ saved, catalog }: { saved: Profile | null; catalog: CatalogEvent[] }) {
+  const [draft, setDraft] = useState<Profile>(() => ({
+    ...EMPTY,
+    ...saved,
+    phone: formatPhone(saved?.phone ?? ""),
+    birth: formatBirth(saved?.birth ?? ""),
+  }));
+  const [showErrors, setShowErrors] = useState(false);
   const [message, setMessage] = useState("");
 
-  if (profile === undefined) return <p className="py-16 text-center text-sub">불러오는 중이에요.</p>;
+  const errors = validate(draft);
+  const open = catalog.filter((event) => (daysUntil(event.deadline) ?? 0) >= 0);
+  const usable = {
+    ...toProfile(draft),
+    phone: errors.phone ? "" : digits(draft.phone),
+    email: errors.email ? "" : draft.email.trim(),
+  };
+  const ready = open.filter((event) => ["ready", "check"].includes(checkReadiness(event, usable).level)).length;
+
+  function update(patch: Partial<Profile>) {
+    setDraft((current) => ({ ...current, ...patch }));
+    setMessage("");
+  }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const text = (name: keyof Profile) => String(form.get(name) ?? "").trim();
-    saveProfile({
-      name: text("name"),
-      phone: text("phone").replace(/\D/g, ""),
-      email: text("email"),
-      birth: text("birth"),
-      gender: text("gender") as Profile["gender"],
-      zip: text("zip"),
-      address: text("address"),
-      addressDetail: text("addressDetail"),
-      instagram: text("instagram"),
-    });
+    const firstError = (Object.keys(EMPTY) as (keyof Profile)[]).find((key) => errors[key]);
+    if (firstError) {
+      setShowErrors(true);
+      document.getElementById(firstError)?.focus();
+      return;
+    }
+    setShowErrors(false);
+    saveProfile(toProfile(draft));
     setMessage("저장했어요.");
   }
 
   function remove() {
     if (!window.confirm("저장된 내 정보를 모두 삭제할까요? 되돌릴 수 없어요.")) return;
     deleteProfile();
+    setDraft(EMPTY);
+    setShowErrors(false);
     setMessage("삭제했어요.");
   }
 
-  return (
-    <form
-      key={profile ? "saved" : "empty"}
-      onSubmit={submit}
-      onChange={() => setMessage("")}
-      className="mt-6 rounded-xl bg-card p-5 sm:p-7"
-    >
-      <div className="grid gap-5 sm:grid-cols-2">
-        {FIELDS.map(({ name, label, wide, ...input }) => (
-          <label key={name} className={`grid content-start gap-1.5 font-semibold ${wide ? "sm:col-span-2" : ""}`}>
-            <span>
-              {label}
-              {input.required && <span className="font-normal text-sub"> (필수)</span>}
-            </span>
-            <input className="field font-normal" name={name} defaultValue={profile?.[name] ?? ""} {...input} />
-          </label>
-        ))}
-        <label className="grid content-start gap-1.5 font-semibold">
-          성별
-          <select className="field font-normal" name="gender" defaultValue={profile?.gender ?? ""}>
-            <option value="">입력 안 함</option>
-            <option value="female">여성</option>
-            <option value="male">남성</option>
-          </select>
+  function field(
+    name: Exclude<keyof Profile, "gender">,
+    {
+      format,
+      required,
+      className = "",
+      ...input
+    }: InputHTMLAttributes<HTMLInputElement> & { format?: (value: string) => string } = {},
+  ) {
+    const error = showErrors ? errors[name] : undefined;
+    const onChange = ({ target }: ChangeEvent<HTMLInputElement>) => {
+      // 중간을 고칠 때 커서가 튀지 않도록, 끝에 입력할 때만 바로 모양을 맞춘다.
+      const atEnd = target.selectionStart === target.value.length;
+      update({ [name]: format && atEnd ? format(target.value) : target.value });
+    };
+    return (
+      <div className={className}>
+        <label htmlFor={name} className="mb-1.5 block text-[15px] font-semibold">
+          {PROFILE_LABELS[name]}
+          {required && <span className="font-normal text-sub"> 필수</span>}
         </label>
+        <input
+          id={name}
+          name={name}
+          className="field"
+          value={draft[name]}
+          onChange={onChange}
+          onBlur={format && (() => update({ [name]: format(draft[name]) }))}
+          aria-required={required}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${name}-error` : undefined}
+          {...input}
+        />
+        {error && (
+          <p id={`${name}-error`} className="mt-1.5 text-sm text-stamp">
+            {error}
+          </p>
+        )}
       </div>
-      <div className="mt-7 flex flex-wrap items-center gap-3">
-        <button type="submit" className="btn btn-primary">
+    );
+  }
+
+  return (
+    <form noValidate onSubmit={submit} className="mt-6 overflow-hidden rounded-2xl bg-card">
+      <Section title="기본 정보" hint="이름과 휴대폰 번호는 거의 모든 이벤트에서 물어봐요.">
+        {field("name", { required: true, autoComplete: "name", placeholder: "홍길동" })}
+        {field("phone", {
+          required: true, type: "tel", inputMode: "numeric", autoComplete: "tel", placeholder: "010-0000-0000", format: formatPhone,
+        })}
+        {field("email", { type: "email", autoComplete: "email", placeholder: "name@example.com" })}
+        {field("birth", { inputMode: "numeric", autoComplete: "bday", placeholder: "1990.03.07", format: formatBirth })}
+        <fieldset className="sm:col-span-2">
+          <legend className="mb-1.5 text-[15px] font-semibold">{PROFILE_LABELS.gender}</legend>
+          <div className="grid grid-cols-3 gap-1 rounded-[10px] bg-[#eef1f8] p-1">
+            {GENDERS.map(({ value, label }, index) => (
+              <label
+                key={value}
+                className="flex h-11 cursor-pointer items-center justify-center rounded-lg text-sub has-checked:bg-card has-checked:font-bold has-checked:text-ink has-checked:shadow-sm has-focus-visible:outline-3 has-focus-visible:outline-stamp"
+              >
+                <input
+                  type="radio"
+                  id={index === 0 ? "gender" : undefined}
+                  name="gender"
+                  className="sr-only"
+                  checked={draft.gender === value}
+                  onChange={() => update({ gender: value })}
+                />
+                {label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </Section>
+
+      <Section title="경품 받을 주소" hint="실물 경품을 보내 주는 이벤트에서만 써요.">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 sm:col-span-2">
+          {field("zip", { inputMode: "numeric", autoComplete: "postal-code", maxLength: 5, placeholder: "00000" })}
+          <AddressSearch
+            onSelect={(zip, address) => {
+              update({ zip, address });
+              document.getElementById("addressDetail")?.focus();
+            }}
+          />
+        </div>
+        {field("address", { autoComplete: "address-line1", className: "sm:col-span-2" })}
+        {field("addressDetail", { autoComplete: "address-line2", placeholder: "동, 호수", className: "sm:col-span-2" })}
+      </Section>
+
+      <Section title="SNS" hint="댓글이나 팔로우 이벤트에서 아이디를 물어볼 때 써요.">
+        {field("instagram", { placeholder: "@ 없이 입력", autoCapitalize: "none", className: "sm:col-span-2" })}
+      </Section>
+
+      <div className="px-5 py-6 sm:px-8">
+        <p className="font-semibold" aria-live="polite">
+          지금 입력한 정보로 이벤트 {open.length}건 중 <span className="text-ok">{ready}건</span>의 응모 정보가 준비돼요.
+        </p>
+        <button type="submit" className="btn btn-primary mt-4 h-[52px] w-full text-base">
           저장
         </button>
-        {profile && (
-          <button type="button" className="btn" onClick={remove}>
-            모두 삭제
-          </button>
-        )}
-        <p role="status" className="font-semibold text-ok">
-          {message}
-        </p>
+        <div className="mt-2 flex min-h-11 items-center justify-between">
+          <p role="status" className="font-semibold text-ok">
+            {message}
+          </p>
+          {saved && (
+            <button type="button" className="link min-h-11 px-1 text-sm text-sub" onClick={remove}>
+              저장된 정보 모두 삭제
+            </button>
+          )}
+        </div>
       </div>
     </form>
   );

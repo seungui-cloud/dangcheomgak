@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { daysUntil } from "@/lib/dates";
 import { useExtensionConnected } from "@/lib/extension";
+import { checkReadiness } from "@/lib/readiness";
 import { useProfile, useRecords } from "@/lib/store";
 import type { CatalogEvent, EventItem } from "@/lib/types";
 import { EventTicket } from "./event-ticket";
@@ -45,9 +46,10 @@ function SetupNotice() {
 
 export function EventBoard({ catalog }: { catalog: CatalogEvent[] }) {
   const records = useRecords();
+  const profile = useProfile();
   const [tab, setTab] = useState<TabId>("todo");
 
-  if (!records) {
+  if (!records || profile === undefined) {
     return <p className="py-16 text-center text-sub">이벤트를 불러오는 중이에요.</p>;
   }
 
@@ -55,6 +57,8 @@ export function EventBoard({ catalog }: { catalog: CatalogEvent[] }) {
     .map((event): EventItem => ({ ...event, status: records[event.id] ?? "todo" }))
     .filter((event) => event.status !== "todo" || (daysUntil(event.deadline) ?? 0) >= 0);
   const visible = events.filter((event) => tabOf(event) === tab).sort((a, b) => urgency(a) - urgency(b));
+  const open = events.filter((event) => event.status === "todo");
+  const ready = open.filter((event) => ["ready", "check"].includes(checkReadiness(event, profile).level)).length;
   const dueToday = events.filter((event) => event.status === "todo" && daysUntil(event.deadline) === 0).length;
 
   return (
@@ -62,7 +66,9 @@ export function EventBoard({ catalog }: { catalog: CatalogEvent[] }) {
       <SetupNotice />
       <h1 className="text-2xl font-extrabold tracking-tight">이벤트</h1>
       <p className="mt-1 text-sub">
-        주최 측 공고를 확인한 무료 이벤트예요.
+        {profile && open.length > 0
+          ? `응모 전 ${open.length}건 중 ${ready}건은 내 정보가 모두 준비됐어요.`
+          : "주최 측 공고를 확인한 무료 이벤트예요."}
         {dueToday > 0 && ` 오늘 마감되는 이벤트가 ${dueToday}건 있어요.`}
       </p>
 
@@ -83,7 +89,7 @@ export function EventBoard({ catalog }: { catalog: CatalogEvent[] }) {
       {visible.length > 0 ? (
         <ul className="mt-4 grid gap-3">
           {visible.map((event) => (
-            <EventTicket key={event.id} event={event} />
+            <EventTicket key={event.id} event={event} profile={profile} />
           ))}
         </ul>
       ) : (

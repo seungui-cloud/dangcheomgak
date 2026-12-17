@@ -67,18 +67,46 @@ try {
   await page.getByText("이름과 연락처를 한 번 저장하면").waitFor();
   await shot("1-home-first");
 
+  const card = (title) => page.locator("li.ticket", { hasText: title });
+  await card("국민연금").getByText("내 정보를 저장하면").waitFor();
+
   await page.goto(`${SITE}/profile`);
+  await shot("2-profile-empty");
   await page.getByLabel("이름").fill("김테스트");
-  await page.getByLabel("휴대폰 번호").fill("010-1234-5678");
-  await page.getByLabel("이메일").fill("tester@example.com");
+  await page.getByLabel("휴대폰 번호").pressSequentially("010289");
+  await page.getByRole("button", { name: "저장", exact: true }).click();
+  await page.getByText("번호를 끝까지 입력해 주세요").waitFor();
+  await page.getByLabel("휴대폰 번호").fill("");
+  await page.getByLabel("휴대폰 번호").pressSequentially("01012345678");
+  assert.equal(await page.getByLabel("휴대폰 번호").inputValue(), "010-1234-5678");
+  await page.getByLabel("생년월일").pressSequentially("19900307");
+  assert.equal(await page.getByLabel("생년월일").inputValue(), "1990.03.07");
   await page.getByLabel("주소", { exact: true }).fill("서울시 시험구 예제로 1");
-  await page.getByRole("button", { name: "저장" }).click();
+  await page.getByRole("button", { name: "저장", exact: true }).click();
   await page.getByText("저장했어요.").waitFor();
-  await shot("2-profile");
+
+  await page.goto(SITE);
+  await card("국민연금").getByText("정보가 더 필요해요: 이메일").waitFor();
+  await card("서초구").getByText("내 정보로 응모할 수 있어요").waitFor();
+  await shot("3-home-missing");
+  await card("국민연금").getByRole("link", { name: "입력하기" }).click();
+  await page.waitForURL(/profile#email/);
+  await page.getByLabel("이메일").fill("tester@example.com");
+  await page.getByText("여성", { exact: true }).click();
+  await page.getByRole("button", { name: "주소 찾기" }).click();
+  await page.frameLocator("iframe").frameLocator("iframe").getByText("검색").first().waitFor({ timeout: 15000 });
+  await page.waitForTimeout(1000);
+  await shot("4-profile-filled");
+  await page.getByRole("button", { name: "닫기" }).click();
+  await page.getByRole("button", { name: "저장", exact: true }).click();
+  await page.getByText("저장했어요.").waitFor();
+  await page.goto(SITE);
+  await card("국민연금").getByText("내 정보로 응모할 수 있어요").waitFor();
+  console.log("참여 가능 여부 표시 확인");
 
   await page.goto(`${SITE}/install`);
   await page.getByText("이 브라우저에 연결됐어요.").waitFor();
-  await shot("3-install");
+  await shot("5-install");
 
   const helper = await context.newPage();
   await helper.goto(`chrome-extension://${id}/popup.html`);
@@ -94,7 +122,7 @@ try {
   await cdp.send("Extensions.triggerAction", { id, targetId: target.targetId });
   const popup = await attachPopup(cdp);
   await popup.until(`!document.querySelector("#primary").hidden`);
-  if (shots) writeFileSync(join(shots, "4-popup.png"), await popup.screenshot());
+  if (shots) writeFileSync(join(shots, "6-popup.png"), await popup.screenshot());
   console.log("팝업 안내:", await popup.evaluate("document.body.innerText"));
   await popup.evaluate(`document.querySelector("#primary").click()`);
   await popup.until(`document.querySelector("#title").textContent.includes("채웠어요")`);
@@ -104,18 +132,22 @@ try {
     q4: "서울시 시험구 예제로 1", q5: "", q6: "",
   });
   console.log("팝업 버튼으로 연습 폼 채우기 확인 (추천인, 퀴즈, 동의는 비어 있음)");
-  await shot("5-practice");
+  await shot("7-practice");
 
   await page.goto(SITE);
   const tickets = page.locator("li.ticket");
   await tickets.first().waitFor();
   const total = await tickets.count();
   assert.ok(total > 0, "진행 중인 이벤트가 없습니다.");
-  await shot("6-home");
+  await shot("8-home");
   await page.setViewportSize({ width: 375, height: 740 });
-  await shot("7-home-mobile");
+  await shot("9-home-mobile");
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   assert.ok(overflow <= 0, `가로 넘침 ${overflow}px`);
+  await page.goto(`${SITE}/profile`);
+  await page.getByLabel("이름").waitFor();
+  await shot("10-profile-mobile");
+  await page.goto(SITE);
   await page.getByRole("button", { name: "응모했어요" }).first().click();
   assert.equal(await tickets.count(), total - 1);
   await page.reload();
