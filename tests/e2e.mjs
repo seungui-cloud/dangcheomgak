@@ -1,11 +1,13 @@
-// 서버를 켠 상태에서 실행: SHOTS=/저장/폴더 node tests/e2e.mjs
+// 서버를 켠 상태에서 실행한다. 화면을 저장하려면 SHOTS=/저장/폴더
+// 배포된 사이트 검증: SITE_URL=https://배포주소 EXTENSION_DIR=압축을_푼_폴더 npm run test:e2e
 import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { chromium } from "playwright-core";
 
-const SITE = "http://localhost:3210";
+const SITE = process.env.SITE_URL ?? "http://localhost:3210";
+const extensionDir = resolve(process.env.EXTENSION_DIR ?? "extension");
 const shots = process.env.SHOTS;
 /** 확장 프로그램 팝업은 일반 탭이 아니라서 DevTools 프로토콜로 직접 연결한다. */
 async function attachPopup(cdp) {
@@ -58,7 +60,7 @@ try {
   const shot = async (name) => shots && page.screenshot({ path: join(shots, `${name}.png`), fullPage: true });
 
   const cdp = await context.browser().newBrowserCDPSession();
-  const { id } = await cdp.send("Extensions.loadUnpacked", { path: resolve("extension") });
+  const { id } = await cdp.send("Extensions.loadUnpacked", { path: extensionDir });
   console.log("확장 프로그램 로드:", id);
 
   await page.goto(SITE);

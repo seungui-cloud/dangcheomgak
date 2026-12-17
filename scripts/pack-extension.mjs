@@ -1,11 +1,12 @@
 // 배포용 확장 프로그램 묶음을 만든다.
-//   SITE_URL=https://내주소.vercel.app npm run pack:extension
+//   npm run pack:extension
+// 주소가 바뀌면: SITE_URL=https://새주소 npm run pack:extension
 import { execFileSync } from "node:child_process";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-const site = new URL(process.env.SITE_URL ?? "http://localhost:3210").origin;
+const site = new URL(process.env.SITE_URL ?? "https://dangcheomgak.vercel.app").origin;
 const work = mkdtempSync(join(tmpdir(), "dangcheomgak-"));
 const output = resolve("public/dangcheomgak-extension.zip");
 

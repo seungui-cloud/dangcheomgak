@@ -34,8 +34,12 @@ npm run test:e2e
 
 ## 배포
 
-배포 주소가 정해지면 확장 프로그램을 그 주소에 맞춰 다시 묶은 뒤 배포합니다.
+`main`에 푸시하면 Vercel이 https://dangcheomgak.vercel.app 에 배포합니다.
+
+`extension/`은 개발용(localhost)이고, 사용자가 받는 파일은 `public/dangcheomgak-extension.zip`입니다.
+`extension/`을 고쳤다면 푸시하기 전에 다시 묶어야 합니다.
 
 ```bash
-SITE_URL=https://배포주소 npm run pack:extension
+npm run pack:extension
+SITE_URL=https://새주소 npm run pack:extension   # 주소가 바뀐 경우
 ```
