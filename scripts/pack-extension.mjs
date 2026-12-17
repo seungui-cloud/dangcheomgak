@@ -13,7 +13,7 @@ const output = resolve("public/dangcheomgak-extension.zip");
 cpSync("extension", work, { recursive: true });
 const manifest = JSON.parse(readFileSync(join(work, "manifest.json"), "utf8"));
 manifest.content_scripts[0].matches = [`${site}/*`];
-manifest.host_permissions = [`${site}/*`];
+manifest.host_permissions = [`${site}/*`, ...manifest.host_permissions.slice(1)];
 writeFileSync(join(work, "manifest.json"), JSON.stringify(manifest, null, 2));
 writeFileSync(join(work, "config.js"), `globalThis.SITE_URL = ${JSON.stringify(site)};\n`);
 

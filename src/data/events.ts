@@ -20,6 +20,48 @@ export const CATALOG: CatalogEvent[] = [
     fields: ["name", "phone"],
     target: { minAge: 14 },
     tasks: ["새해 소원 쓰기", "거주지 동 입력"],
+    auto: {
+      questions: [
+        {
+          id: "wish",
+          label: "2027년 새해 소원",
+          hint: "채택되면 이름과 함께 2027년 1월호 소식지에 실릴 수 있어요.",
+          multiline: true,
+          maxLength: 1300,
+        },
+        { id: "dong", label: "거주지", hint: "동까지만 적어 주세요. 예: 양재1동", maxLength: 30 },
+      ],
+      consents: [
+        { label: "만 14세 이상이에요", detail: "14세 미만은 법정대리인의 동의가 필요해 자동 응모할 수 없어요." },
+        {
+          label: "서초구의 개인정보 수집·이용에 동의해요",
+          detail:
+            "목적: 의견 확인, 중복 방지, 경품 발송. 항목: 이름, 휴대폰번호. 보유: 설문 종료 후 1년. 동의하지 않을 수 있지만 그러면 응모할 수 없어요.",
+        },
+      ],
+      recipe: {
+        form: "#PollUserFVo",
+        expect: [
+          { selector: "label[for=PQ00001724]", text: "새해 소원" },
+          { selector: "label[for=PQ00001726]", text: "성명" },
+          { selector: "label[for=PQ00001727]", text: "거주지" },
+          { selector: "label[for=PQ00001728_1]", text: "만 14세 이상임" },
+          { selector: "#label_radioAgree", text: "개인정보수집 이용에 동의" },
+          { selector: ".regist-agree", text: "수집 항목 : 이름, 휴대폰번호" },
+          { selector: ".regist-agree", text: "종료 후 1년" },
+        ],
+        fields: [
+          { selector: "#puHp1", value: "phone.1" },
+          { selector: "#puHp2", value: "phone.2" },
+          { selector: "#puHp3", value: "phone.3" },
+          { selector: "#PQ00001724", value: "answer.wish" },
+          { selector: "#PQ00001726", value: "profile.name" },
+          { selector: "#PQ00001727", value: "answer.dong" },
+        ],
+        checks: [{ selector: "#PQ00001728_1" }, { selector: "#agreeChk" }],
+        submit: "input[type=submit]",
+      },
+    },
     note: "보낸 소원과 이름이 소식지에 실릴 수 있어요. 같은 네트워크에서 여러 명이 참여하면 제한될 수 있어요. 당첨자는 1월 4일 이후 문자로 안내해요.",
     verifiedAt: "2026-12-17",
   },

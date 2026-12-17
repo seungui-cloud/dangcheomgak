@@ -11,7 +11,8 @@
     "pack:extension": "node scripts/pack-extension.mjs",
     "test:e2e": "node tests/e2e.mjs",
     "vercel-build": "node scripts/migrate.mjs && next build",
-    "test:login": "node tests/login.mjs"
+    "test:login": "node tests/login.mjs",
+    "test:apply": "node tests/auto-apply.mjs"
   },
   "dependencies": {
     "next": "16.5.3",

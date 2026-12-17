@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "당첨각 자동 입력",
-  "version": "0.1.0",
-  "description": "이벤트 응모 폼에 내 정보를 채우고, 새 이벤트를 알려 줍니다. 동의와 제출은 직접 합니다.",
+  "version": "0.2.0",
+  "description": "이벤트 응모 폼에 내 정보를 채우고, 확인한 내용으로 응모를 대신 제출하고, 새 이벤트를 알려 줍니다.",
   "minimum_chrome_version": "121",
   "permissions": [
     "activeTab",
@@ -27,12 +27,16 @@
     }
   ],
   "host_permissions": [
-    "http://localhost:3210/*"
+    "http://localhost:3210/*",
+    "https://www.seocho.go.kr/*"
   ],
   "background": {
     "service_worker": "background.js"
   },
   "icons": {
     "128": "icon.png"
-  }
+  },
+  "optional_host_permissions": [
+    "https://*/*"
+  ]
 }

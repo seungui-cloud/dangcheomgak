@@ -27,6 +27,11 @@ async function ensureAlarm() {
   if (!(await chrome.alarms.get(ALARM))) await chrome.alarms.create(ALARM, { periodInMinutes: 60 });
 }
 
+chrome.runtime.onMessage.addListener((message, sender) => {
+  if (message?.type !== "open-apply" || sender.origin !== SITE_URL) return;
+  chrome.tabs.create({ url: `apply.html#${encodeURIComponent(message.id)}`, index: sender.tab.index + 1 });
+});
+
 ensureAlarm();
 chrome.runtime.onInstalled.addListener(check);
 chrome.runtime.onStartup.addListener(check);

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { daysUntil, formatDate } from "@/lib/dates";
 import { changeStatus } from "@/lib/account";
+import { openAutoApply, useCanAutoApply } from "@/lib/extension";
 import { checkReadiness, describeReadiness } from "@/lib/readiness";
 import { METHODS, PROFILE_LABELS, STATUSES, type EventItem, type Profile, type Status } from "@/lib/types";
 
@@ -83,6 +84,8 @@ function Requirements({ event, profile }: { event: EventItem; profile: Profile |
 }
 
 export function EventTicket({ event, profile }: { event: EventItem; profile: Profile | null }) {
+  const canAutoApply = useCanAutoApply();
+  const offersAuto = event.status === "todo" && event.auto !== undefined;
   const mark = (status: Status) => changeStatus(event.id, status);
   const facts = [event.host, METHODS[event.method], event.prize].filter(Boolean);
 
@@ -94,11 +97,21 @@ export function EventTicket({ event, profile }: { event: EventItem; profile: Pro
         {event.status === "todo" && <Requirements event={event} profile={profile} />}
         {event.note && <p className="mt-2 text-sm text-sub">{event.note}</p>}
         <div className="mt-4 flex flex-wrap items-center gap-2">
+          {offersAuto &&
+            (canAutoApply ? (
+              <button type="button" className="btn btn-primary" onClick={() => openAutoApply(event.id)}>
+                자동 응모하기
+              </button>
+            ) : (
+              <Link href="/install" className="btn btn-primary">
+                자동 응모하기
+              </Link>
+            ))}
           <a
             href={event.url}
             target="_blank"
             rel="noopener noreferrer"
-            className={`btn ${event.status === "todo" ? "btn-primary" : ""}`}
+            className={`btn ${event.status === "todo" && !offersAuto ? "btn-primary" : ""}`}
           >
             {event.status === "todo" ? "응모하러 가기" : "페이지 열기"}
           </a>

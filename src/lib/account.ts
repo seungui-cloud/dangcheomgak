@@ -71,9 +71,19 @@ export function startSync() {
   const onVisible = () => {
     if (document.visibilityState === "visible" && account.status === "member") void sync();
   };
+  // 확장 프로그램이 자동 응모를 마쳤다고 알려 준다.
+  const onApplied = (event: Event) => {
+    changeStatus((event as CustomEvent<string>).detail, "applied");
+    event.preventDefault();
+  };
   void sync();
   document.addEventListener("visibilitychange", onVisible);
-  return () => document.removeEventListener("visibilitychange", onVisible);
+  window.addEventListener("dangcheomgak:applied", onApplied);
+  window.dispatchEvent(new CustomEvent("dangcheomgak:ping"));
+  return () => {
+    document.removeEventListener("visibilitychange", onVisible);
+    window.removeEventListener("dangcheomgak:applied", onApplied);
+  };
 }
 
 export function changeStatus(id: string, status: Status) {

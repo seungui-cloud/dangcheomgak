@@ -42,6 +42,24 @@ export const PROFILE_LABELS: Record<keyof Profile, string> = {
   instagram: "인스타그램 아이디",
 };
 
+/**
+ * 자동 응모 설명서. 공고에 자동 참여 금지 문구가 없고, 본인인증이나 로그인이 없는 폼에만 만든다.
+ * 확장 프로그램이 이 내용으로 사용자에게 확인받은 뒤 제출한다.
+ */
+export type AutoApply = {
+  questions: { id: string; label: string; hint: string; multiline?: boolean; maxLength: number }[];
+  /** 폼의 동의 문구를 그대로 옮긴다. 사용자가 모두 직접 체크해야 한다. */
+  consents: { label: string; detail: string }[];
+  recipe: {
+    form: string;
+    /** 폼이 바뀌지 않았는지 확인할 문구 */
+    expect: { selector: string; text: string }[];
+    fields: { selector: string; value: `profile.${string}` | `phone.${1 | 2 | 3}` | `answer.${string}` }[];
+    checks: { selector: string }[];
+    submit: string;
+  };
+};
+
 export type CatalogEvent = {
   id: string;
   title: string;
@@ -58,6 +76,7 @@ export type CatalogEvent = {
   target?: { minAge?: number; regions?: string[] };
   /** 자동 입력으로 끝나지 않아 본인이 직접 해야 하는 일 */
   tasks: string[];
+  auto?: AutoApply;
   note: string;
   /** 주최 측 원문을 마지막으로 확인한 날 */
   verifiedAt: string;
