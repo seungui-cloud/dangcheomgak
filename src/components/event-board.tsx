@@ -1,0 +1,96 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { daysUntil } from "@/lib/dates";
+import { useExtensionConnected } from "@/lib/extension";
+import { useProfile, useRecords } from "@/lib/store";
+import type { CatalogEvent, EventItem } from "@/lib/types";
+import { EventTicket } from "./event-ticket";
+
+const TABS = [
+  { id: "todo", label: "응모 전", empty: "지금 응모할 수 있는 이벤트를 모두 확인했어요. 새 이벤트가 올라오면 알려 드릴게요." },
+  { id: "applied", label: "발표 기다리는 중", empty: "응모를 마치면 여기에서 발표일을 챙겨 드려요." },
+  { id: "done", label: "결과", empty: "당첨과 미당첨 기록이 여기에 모여요." },
+] as const;
+
+type TabId = (typeof TABS)[number]["id"];
+
+const tabOf = (event: EventItem): TabId =>
+  event.status === "won" || event.status === "lost" ? "done" : event.status;
+
+/** 임박한 순서. 지난 날짜와 날짜 미정은 뒤로 보낸다. */
+function urgency(event: EventItem) {
+  const days = daysUntil(event.status === "applied" ? event.announceDate : event.deadline);
+  if (days === null) return 10_000;
+  return days >= 0 ? days : 20_000 - days;
+}
+
+function SetupNotice() {
+  const profile = useProfile();
+  const connected = useExtensionConnected();
+  if (profile === undefined || (profile && connected)) return null;
+  const step = profile
+    ? { text: "내 정보를 저장했어요. 이제 Chrome에 자동 입력을 설치해 주세요.", href: "/install", cta: "설치 방법 보기" }
+    : { text: "이름과 연락처를 한 번 저장하면 응모 폼을 대신 채워 드려요.", href: "/profile", cta: "내 정보 저장하기" };
+  return (
+    <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-mark px-5 py-4">
+      <p className="font-semibold">{step.text}</p>
+      <Link href={step.href} className="btn btn-primary">
+        {step.cta}
+      </Link>
+    </div>
+  );
+}
+
+export function EventBoard({ catalog }: { catalog: CatalogEvent[] }) {
+  const records = useRecords();
+  const [tab, setTab] = useState<TabId>("todo");
+
+  if (!records) {
+    return <p className="py-16 text-center text-sub">이벤트를 불러오는 중이에요.</p>;
+  }
+
+  const events = catalog
+    .map((event): EventItem => ({ ...event, status: records[event.id] ?? "todo" }))
+    .filter((event) => event.status !== "todo" || (daysUntil(event.deadline) ?? 0) >= 0);
+  const visible = events.filter((event) => tabOf(event) === tab).sort((a, b) => urgency(a) - urgency(b));
+  const dueToday = events.filter((event) => event.status === "todo" && daysUntil(event.deadline) === 0).length;
+
+  return (
+    <>
+      <SetupNotice />
+      <h1 className="text-2xl font-extrabold tracking-tight">이벤트</h1>
+      <p className="mt-1 text-sub">
+        주최 측 공고를 확인한 무료 이벤트예요.
+        {dueToday > 0 && ` 오늘 마감되는 이벤트가 ${dueToday}건 있어요.`}
+      </p>
+
+      <div role="group" aria-label="상태별 보기" className="mt-6 flex flex-wrap gap-2">
+        {TABS.map(({ id, label }) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={tab === id}
+            onClick={() => setTab(id)}
+            className={`btn ${tab === id ? "btn-primary" : ""}`}
+          >
+            {label} {events.filter((event) => tabOf(event) === id).length}
+          </button>
+        ))}
+      </div>
+
+      {visible.length > 0 ? (
+        <ul className="mt-4 grid gap-3">
+          {visible.map((event) => (
+            <EventTicket key={event.id} event={event} />
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-4 rounded-xl border border-dashed border-[#aab1c6] px-5 py-12 text-center text-sub">
+          {TABS.find(({ id }) => id === tab)?.empty}
+        </p>
+      )}
+    </>
+  );
+}

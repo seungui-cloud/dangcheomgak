@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "당첨각 자동 입력",
+  "version": "0.1.0",
+  "description": "이벤트 응모 폼에 내 정보를 채우고, 새 이벤트를 알려 줍니다. 동의와 제출은 직접 합니다.",
+  "minimum_chrome_version": "121",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "alarms",
+    "notifications"
+  ],
+  "action": {
+    "default_title": "당첨각",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://localhost:3210/*"
+      ],
+      "js": [
+        "bridge.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "host_permissions": [
+    "http://localhost:3210/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "128": "icon.png"
+  }
+}

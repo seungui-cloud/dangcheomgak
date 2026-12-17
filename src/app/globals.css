@@ -1,26 +1,85 @@
 @import "tailwindcss";
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+
+@theme {
+  --color-ground: #eceff6;
+  --color-card: #ffffff;
+  --color-ink: #1c2140;
+  --color-sub: #565d78;
+  --color-line: #cfd5e3;
+  --color-stamp: #cf3521;
+  --color-mark: #ffe08a;
+  --color-ok: #17694a;
+  --font-sans: "Pretendard Variable", -apple-system, "Apple SD Gothic Neo", sans-serif;
+}
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-ground);
+  color: var(--color-ink);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-stamp);
+  outline-offset: 2px;
+}
+
+@layer components {
+  /* 응모권: 본문과 반쪽(마감일) 사이에 절취선과 홈이 있다. */
+  .ticket {
+    --stub: 6.5rem;
+    --notch: 9px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--stub);
+    background: var(--color-card);
+    border-radius: 12px;
+    mask:
+      radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+  }
+  .ticket-stub {
+    border-left: 2px dashed var(--color-line);
+    margin-block: 14px;
+  }
+  .btn {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    border: 1px solid var(--color-line);
+    background: var(--color-card);
+    padding: 0 16px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .btn:hover {
+    border-color: var(--color-ink);
+  }
+  .btn-primary {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    color: #fff;
+  }
+  .btn-primary:hover {
+    background: #2c3463;
+  }
+  .field {
+    width: 100%;
+    min-height: 46px;
+    border-radius: 8px;
+    border: 1px solid #8f97b0;
+    background: #fff;
+    padding: 0 12px;
+  }
+  .link {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }

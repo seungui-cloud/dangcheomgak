@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 당첨각
 
-## Getting Started
+이벤트 응모 폼에 내 정보를 채워 주고, 마감일과 당첨 발표일을 관리하는 서비스입니다.
 
-First, run the development server:
+## 실행
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3210
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Chrome에서 `chrome://extensions` → 개발자 모드 → "압축해제된 확장 프로그램을 로드합니다" → `extension` 폴더를 선택합니다.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 구조
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| 위치 | 역할 |
+|---|---|
+| `src/data/events.ts` | **운영자가 관리하는 이벤트 목록.** 여기에 추가하고 배포하면 사용자에게 알림이 감 |
+| `src/` | 웹 (이벤트 목록, 응모 기록, 내 정보) |
+| `extension/autofill.js` | 자동 입력 엔진. 확장 프로그램 API와 무관해 앱 WebView에서도 쓸 수 있음 |
+| `extension/background.js` | 한 시간마다 `/events.json`을 읽어 새 이벤트를 알림 |
+| `extension/popup.*`, `bridge.js` | 확장 프로그램 화면, 사이트와의 정보 동기화 |
 
-## Learn More
+내 정보와 응모 기록은 브라우저에만 저장하며 서버로 보내지 않습니다.
+동의 체크, 캡차, 인증번호, 제출은 자동으로 처리하지 않습니다.
 
-To learn more about Next.js, take a look at the following resources:
+## 검증
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run lint && npm test          # 설치된 Chrome 필요
+npm run build && npm start        # 다른 터미널에서 ↓
+npm run test:e2e
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 배포
 
-## Deploy on Vercel
+배포 주소가 정해지면 확장 프로그램을 그 주소에 맞춰 다시 묶은 뒤 배포합니다.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+SITE_URL=https://배포주소 npm run pack:extension
+```
