@@ -1,0 +1,157 @@
+// 빌드한 뒤 실행: npm run build && npm run test:login
+// 임시 DB와 가짜 카카오 서버로 로그인, 기록 동기화, 탈퇴를 검증한다. 실제 카카오에는 접속하지 않는다.
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { createServer } from "node:http";
+import { PGlite } from "@electric-sql/pglite";
+import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
+import { chromium } from "playwright-core";
+
+const SITE = "http://localhost:3211";
+const KAKAO = "http://127.0.0.1:3212";
+const DATABASE_URL = "postgres://postgres:postgres@127.0.0.1:3213/postgres?sslmode=disable";
+
+const db = await PGlite.create();
+const dbServer = new PGLiteSocketServer({ db, port: 3213, host: "127.0.0.1", maxConnections: 10 });
+await dbServer.start();
+
+const kakao = { userId: 1001, deny: false, unlinked: [], authorize: null, tokenBody: null };
+const kakaoServer = createServer(async (request, response) => {
+  const url = new URL(request.url, KAKAO);
+  const json = (body) => response.setHeader("content-type", "application/json").end(JSON.stringify(body));
+  if (url.pathname === "/oauth/authorize") {
+    kakao.authorize = Object.fromEntries(url.searchParams);
+    const back = new URL(kakao.authorize.redirect_uri);
+    back.searchParams.set("state", kakao.authorize.state);
+    if (kakao.deny) back.searchParams.set("error", "access_denied");
+    else back.searchParams.set("code", "test-code");
+    return response.writeHead(302, { location: back.href }).end();
+  }
+  if (url.pathname === "/oauth/token") {
+    let body = "";
+    for await (const chunk of request) body += chunk;
+    kakao.tokenBody = Object.fromEntries(new URLSearchParams(body));
+    return json({ access_token: `token-${kakao.userId}` });
+  }
+  if (url.pathname === "/v1/user/access_token_info") return json({ id: kakao.userId });
+  if (url.pathname === "/v1/user/unlink") {
+    kakao.unlinked.push(request.headers.authorization);
+    return json({ id: kakao.userId });
+  }
+  response.writeHead(404).end();
+}).listen(3212, "127.0.0.1");
+
+const env = {
+  ...process.env, DATABASE_URL, KAKAO_CLIENT_ID: "test-id", KAKAO_CLIENT_SECRET: "test-secret",
+  CONTACT_EMAIL: "contact@example.com", KAKAO_AUTH_ORIGIN: KAKAO, KAKAO_API_ORIGIN: KAKAO,
+};
+let site;
+let browser;
+try {
+  const migrate = spawn("node", ["scripts/migrate.mjs"], { env, stdio: "inherit" });
+  assert.equal(await new Promise((done) => migrate.on("close", done)), 0, "테이블 준비 실패");
+  site = spawn("node", ["node_modules/next/dist/bin/next", "start", "-p", "3211"], { env, stdio: ["ignore", "ignore", "inherit"] });
+  for (let i = 0; i < 50; i += 1) {
+    if (await fetch(SITE).then((r) => r.ok, () => false)) break;
+    await new Promise((done) => setTimeout(done, 200));
+  }
+
+  const count = async (table) => Number((await db.query(`select count(*) n from ${table}`)).rows[0].n);
+  browser = await chromium.launch({ channel: "chrome" });
+  const open = async () => {
+    const page = await (await browser.newContext()).newPage();
+    page.on("pageerror", (error) => assert.fail(String(error)));
+    page.on("dialog", (dialog) => dialog.accept());
+    return page;
+  };
+  const login = async (page) => {
+    await page.goto(`${SITE}/account`);
+    await page.getByRole("link", { name: "카카오 로그인" }).click();
+    await page.getByRole("heading", { name: "카카오로 로그인했어요" }).waitFor();
+  };
+  const applied = (page, n) => page.getByRole("button", { name: `발표 기다리는 중 ${n}` }).waitFor();
+
+  // 로그인 전 기록이 로그인하면 서버로 합쳐진다.
+  const pc = await open();
+  await pc.goto(SITE);
+  await pc.getByRole("button", { name: "응모했어요" }).first().click();
+  await applied(pc, 1);
+  assert.equal(await count("records"), 0);
+  await login(pc);
+  if (process.env.SHOTS) await pc.screenshot({ path: `${process.env.SHOTS}/member.png` });
+  assert.equal(kakao.authorize.scope, undefined);
+  assert.equal(kakao.authorize.redirect_uri, `${SITE}/api/auth/callback/kakao`);
+  assert.equal(kakao.tokenBody.client_secret, "test-secret");
+  assert.equal(await count("records"), 1);
+  console.log("로그인과 기존 기록 합치기 확인");
+
+  // 다른 기기에서 같은 계정으로 이어 본다.
+  const phone = await open();
+  await login(phone);
+  await phone.goto(SITE);
+  await applied(phone, 1);
+  const saved = phone.waitForResponse((r) => r.url().endsWith("/api/records") && r.request().postData().includes("won"));
+  await phone.getByRole("button", { name: /발표 기다리는 중/ }).click();
+  await phone.getByRole("button", { name: "당첨", exact: true }).click();
+  await saved;
+  await pc.goto(SITE);
+  await pc.getByRole("button", { name: "결과 1" }).waitFor();
+  console.log("다른 기기와 동기화 확인");
+
+  // 쿠키와 저장 내용: 개인정보와 토큰 원문이 없어야 한다.
+  const cookie = (await pc.context().cookies()).find(({ name }) => name === "dc_session");
+  assert.ok(cookie.httpOnly && cookie.sameSite === "Lax");
+  const sessions = (await db.query("select token_hash from sessions")).rows;
+  assert.ok(sessions.every(({ token_hash: hash }) => hash !== cookie.value && hash.length === 64));
+  const columns = (await db.query("select column_name from information_schema.columns where table_schema = 'public'")).rows;
+  assert.ok(!columns.some(({ column_name: name }) => /phone|email|address|birth|nick|access/.test(name)));
+
+  // 다른 사이트에서 보낸 요청과 위조된 콜백을 거절한다.
+  const headers = { cookie: `dc_session=${cookie.value}`, origin: "https://evil.example" };
+  assert.equal((await fetch(`${SITE}/api/records`, { method: "PUT", headers, body: "{}" })).status, 403);
+  assert.equal((await fetch(`${SITE}/api/account/delete`, { method: "POST", headers, redirect: "manual" })).status, 403);
+  const forged = await fetch(`${SITE}/api/auth/callback/kakao?code=x&state=y`, { redirect: "manual" });
+  assert.ok(forged.headers.get("location").endsWith("/account#failed"));
+  const junk = await fetch(`${SITE}/api/records`, {
+    method: "PUT", headers: { ...headers, origin: SITE },
+    body: JSON.stringify({ records: { nope: { status: "won", at: 1 }, "seocho-2026-12-wish": { status: "hacked", at: 1 } } }),
+  }).then((r) => r.json());
+  assert.deepEqual(Object.keys(junk.records).length, 1);
+  console.log("위조 요청 차단과 저장 항목 확인");
+
+  // 로그아웃하면 기기에서 지워지고, 다른 사람 기록과 섞이지 않는다.
+  await phone.goto(`${SITE}/account`);
+  await phone.getByRole("button", { name: "로그아웃" }).click();
+  await phone.getByRole("link", { name: "카카오 로그인" }).waitFor();
+  if (process.env.SHOTS) await phone.screenshot({ path: `${process.env.SHOTS}/guest.png` });
+  kakao.userId = 2002;
+  await login(phone);
+  await phone.goto(SITE);
+  await phone.getByRole("button", { name: "결과 0" }).waitFor();
+  assert.equal(await count("users"), 2);
+  console.log("로그아웃과 계정 분리 확인");
+
+  // 다른 카카오 계정으로는 탈퇴되지 않는다.
+  await pc.goto(`${SITE}/account`);
+  await pc.getByRole("button", { name: "탈퇴하고 기록 삭제" }).click();
+  await pc.getByText("다른 카카오 계정이라").waitFor();
+  assert.equal(await count("users"), 2);
+  kakao.userId = 1001;
+  await pc.getByRole("button", { name: "탈퇴하고 기록 삭제" }).click();
+  await pc.getByText("탈퇴했어요.").waitFor();
+  assert.deepEqual([await count("users"), await count("records"), await count("sessions")], [1, 0, 1]);
+  assert.deepEqual(kakao.unlinked, ["Bearer token-1001"]);
+  console.log("탈퇴와 연결 해제 확인");
+
+  kakao.deny = true;
+  await pc.getByRole("link", { name: "카카오 로그인" }).click();
+  await pc.getByText("카카오 로그인을 취소했어요.").waitFor();
+  console.log("로그인 전체 흐름 통과");
+} finally {
+  await browser?.close();
+  site?.kill();
+  kakaoServer.close();
+  await dbServer.stop();
+  await db.close();
+}
+process.exit(process.exitCode ?? 0);

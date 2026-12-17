@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { daysUntil, formatDate } from "@/lib/dates";
-import { setStatus } from "@/lib/store";
+import { changeStatus } from "@/lib/account";
 import { checkReadiness, describeReadiness } from "@/lib/readiness";
 import { METHODS, PROFILE_LABELS, STATUSES, type EventItem, type Profile, type Status } from "@/lib/types";
 
@@ -83,7 +83,7 @@ function Requirements({ event, profile }: { event: EventItem; profile: Profile |
 }
 
 export function EventTicket({ event, profile }: { event: EventItem; profile: Profile | null }) {
-  const mark = (status: Status) => setStatus(event.id, status);
+  const mark = (status: Status) => changeStatus(event.id, status);
   const facts = [event.host, METHODS[event.method], event.prize].filter(Boolean);
 
   return (

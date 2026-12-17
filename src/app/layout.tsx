@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
@@ -13,6 +14,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-dvh antialiased">
         <SiteHeader />
         <main className="mx-auto w-full max-w-3xl px-4 pt-8 pb-20">{children}</main>
+        <footer className="mx-auto max-w-3xl px-4 pb-10 text-sm text-sub">
+          <Link href="/privacy" className="link">
+            개인정보처리방침
+          </Link>
+        </footer>
       </body>
     </html>
   );

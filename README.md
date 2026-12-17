@@ -21,7 +21,8 @@ Chrome에서 `chrome://extensions` → 개발자 모드 → "압축해제된 확
 | `extension/background.js` | 한 시간마다 `/events.json`을 읽어 새 이벤트를 알림 |
 | `extension/popup.*`, `bridge.js` | 확장 프로그램 화면, 사이트와의 정보 동기화 |
 
-내 정보와 응모 기록은 브라우저에만 저장하며 서버로 보내지 않습니다.
+내 정보(이름, 전화번호 등)는 브라우저에만 저장하며 서버로 보내지 않습니다.
+카카오 로그인을 하면 카카오 회원번호와 이벤트별 참여 상태만 서버에 저장합니다.
 동의 체크, 캡차, 인증번호, 제출은 자동으로 처리하지 않습니다.
 
 ## 검증
@@ -31,6 +32,19 @@ npm run lint && npm test          # 설치된 Chrome 필요
 npm run build && npm start        # 다른 터미널에서 ↓
 npm run test:e2e
 ```
+
+## 로그인 설정
+
+아래 환경 변수가 모두 있어야 로그인 버튼이 나타납니다. 테이블은 배포할 때 자동으로 만들어집니다.
+
+| 이름 | 내용 |
+|---|---|
+| `DATABASE_URL` | Postgres 접속 주소 (Vercel에서 Neon을 연결하면 자동 등록) |
+| `KAKAO_CLIENT_ID` | 카카오 REST API 키 |
+| `KAKAO_CLIENT_SECRET` | 카카오 클라이언트 시크릿 |
+| `CONTACT_EMAIL` | 개인정보처리방침에 공개되는 문의 이메일 |
+
+`npm run build && npm run test:login`은 가짜 카카오 서버와 임시 DB로 로그인 흐름을 검증합니다.
 
 ## 배포
 

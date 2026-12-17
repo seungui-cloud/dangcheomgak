@@ -54,7 +54,7 @@ export function EventBoard({ catalog }: { catalog: CatalogEvent[] }) {
   }
 
   const events = catalog
-    .map((event): EventItem => ({ ...event, status: records[event.id] ?? "todo" }))
+    .map((event): EventItem => ({ ...event, status: records[event.id]?.status ?? "todo" }))
     .filter((event) => event.status !== "todo" || (daysUntil(event.deadline) ?? 0) >= 0);
   const visible = events.filter((event) => tabOf(event) === tab).sort((a, b) => urgency(a) - urgency(b));
   const open = events.filter((event) => event.status === "todo");

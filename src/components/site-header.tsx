@@ -2,15 +2,20 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect } from "react";
+import { startSync, useAccount } from "@/lib/account";
 
 const MENU = [
   { href: "/", label: "이벤트" },
   { href: "/profile", label: "내 정보" },
-  { href: "/install", label: "자동 입력 설치" },
+  { href: "/install", label: "자동 입력" },
 ];
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const { status } = useAccount();
+  useEffect(startSync, []);
+
   return (
     <header className="border-b border-line bg-card">
       <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-6 px-4 pt-3 sm:pt-0">
@@ -18,7 +23,7 @@ export function SiteHeader() {
           당첨각
         </Link>
         <nav aria-label="주 메뉴" className="-mx-2 flex">
-          {MENU.map(({ href, label }) => {
+          {[...MENU, { href: "/account", label: status === "member" ? "계정" : "로그인" }].map(({ href, label }) => {
             const active = pathname === href;
             return (
               <Link

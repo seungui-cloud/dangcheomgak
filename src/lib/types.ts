@@ -63,4 +63,7 @@ export type CatalogEvent = {
   verifiedAt: string;
 };
 
+/** 이벤트별 응모 상태와 마지막으로 바꾼 시각(ms) */
+export type Records = Record<string, { status: Status; at: number }>;
+
 export type EventItem = CatalogEvent & { status: Status };

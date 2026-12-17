@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import type { Profile, Status } from "./types";
+import type { Profile, Records, Status } from "./types";
 
 /** 브라우저(localStorage)에만 저장하는 작은 저장소. 서버로는 아무것도 보내지 않는다. */
 function createStore<T>(key: string, parse: (raw: string | null) => T) {
@@ -53,14 +53,21 @@ function parseJson(raw: string | null): unknown {
 }
 
 /** 이벤트별 응모 상태. 기록이 없으면 "응모 전"이다. */
-const records = createStore<Record<string, Status>>("dangcheomgak.records", (raw) => {
+const records = createStore<Records>("dangcheomgak.records", (raw) => {
   const value = parseJson(raw);
-  return value && typeof value === "object" ? (value as Record<string, Status>) : {};
+  if (!value || typeof value !== "object") return {};
+  // 로그인 기능 이전에는 상태 글자만 저장했다.
+  return Object.fromEntries(
+    Object.entries(value).map(([id, record]) => [id, typeof record === "string" ? { status: record, at: 0 } : record]),
+  ) as Records;
 });
 
 export const useRecords = records.use;
+export const readRecords = records.read;
+export const writeRecords = records.write;
+export const clearRecords = records.clear;
 export const setStatus = (id: string, status: Status) =>
-  records.write({ ...records.read(), [id]: status });
+  records.write({ ...records.read(), [id]: { status, at: Date.now() } });
 
 // 이전 이름(응모메이트)으로 저장한 내 정보를 옮긴다. 정식 공개 전에 지워도 된다.
 if (typeof window !== "undefined") {
