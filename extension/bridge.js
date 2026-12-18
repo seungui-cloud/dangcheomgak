@@ -1,11 +1,14 @@
 // 당첨각 사이트에서만 실행된다. 사이트에 저장한 내 정보를 확장 프로그램으로 복사한다.
 const PROFILE_KEY = "dangcheomgak.profile";
+const COMPANIONS_KEY = "dangcheomgak.companions";
 
 async function syncProfile() {
   const raw = localStorage.getItem(PROFILE_KEY);
-  if (!raw) return;
+  const companions = localStorage.getItem(COMPANIONS_KEY);
   try {
-    await chrome.storage.local.set({ profile: JSON.parse(raw) });
+    if (raw) await chrome.storage.local.set({ profile: JSON.parse(raw) });
+    // 함께 응모할 사람은 지운 것도 반영해야 해서 빈 목록도 저장한다.
+    await chrome.storage.local.set({ companions: companions ? JSON.parse(companions) : [] });
   } catch (error) {
     console.warn("[당첨각] 내 정보를 동기화하지 못했습니다.", error);
   }

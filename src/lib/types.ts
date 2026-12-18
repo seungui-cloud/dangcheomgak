@@ -32,6 +32,12 @@ export type Profile = {
   instagram: string;
 };
 
+/**
+ * 함께 응모할 사람(가족 등). 본인이 자기 정보로 응모하는 데 동의한 사람만 저장한다.
+ * 내 정보와 같은 항목에, 구분용 id와 관계, 동의를 확인한 날을 더한다.
+ */
+export type Companion = Profile & { id: string; relation: string; agreedAt: string };
+
 export const PROFILE_LABELS: Record<keyof Profile, string> = {
   name: "이름",
   phone: "휴대폰 번호",

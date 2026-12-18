@@ -174,7 +174,10 @@ class MainActivity : ComponentActivity() {
     /** 사이트가 이 휴대폰에 저장해 둔 내 정보를 읽는다. 앱은 따로 보관하지 않는다. */
     private fun withProfile(use: (String?) -> Unit) {
         if (views.web.url?.toUri()?.origin != siteOrigin) return use(null)
-        views.web.evaluateJavascript("localStorage.getItem('dangcheomgak.profile')") { raw ->
+        // 함께 응모할 사람도 내 정보에 붙여 넘긴다.
+        val read = "(() => { const p = localStorage.getItem('dangcheomgak.profile'); if (!p) return null;" +
+            " return JSON.stringify({ ...JSON.parse(p), companions: JSON.parse(localStorage.getItem('dangcheomgak.companions') || '[]') }); })()"
+        views.web.evaluateJavascript(read) { raw ->
             use(JSONArray("[$raw]").opt(0) as? String)
         }
     }

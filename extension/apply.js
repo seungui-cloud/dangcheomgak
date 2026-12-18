@@ -57,15 +57,53 @@ function phoneChoice(profile) {
   );
 }
 
-function render({ title, host, fields, auto }, profile) {
-  $("host").textContent = host;
-  $("title").textContent = title;
+const missingOf = (event, person) => event.fields.filter((field) => !person.profile?.[field]);
+
+/** 응모할 수 있는 사람: 나와 함께 응모할 사람들. key는 중복 응모 기록에 쓴다. */
+function peopleOf(profile) {
+  if (!profile) return [];
+  const { companions = [], ...me } = profile;
+  return [
+    { key: eventId, label: me.name ? `나 (${me.name})` : "나", profile: me },
+    ...companions.map((person) => ({ key: `${eventId}:${person.id}`, label: `${person.relation} (${person.name})`, profile: person })),
+  ];
+}
+
+function renderProfile(fields, person) {
   $("profile").replaceChildren(
     ...fields.flatMap((field) => [
       element("dt", { textContent: LABELS[field] ?? field }),
-      field === "phone" ? element("dd", {}, phoneChoice(profile)) : element("dd", { textContent: SHOWN[field]?.[profile[field]] ?? profile[field] }),
+      field === "phone"
+        ? element("dd", {}, phoneChoice(person.profile))
+        : element("dd", { textContent: SHOWN[field]?.[person.profile[field]] ?? person.profile[field] }),
     ]),
   );
+}
+
+function renderPeople(event, people, submitted, selected, onPick) {
+  $("people").hidden = people.length < 2;
+  $("personList").replaceChildren(
+    ...people.map((person) => {
+      const missing = missingOf(event, person);
+      const notes = [
+        submitted.includes(person.key) ? "이미 제출함" : "",
+        missing.length > 0 ? `정보 부족: ${missing.map((field) => LABELS[field] ?? field).join(", ")}` : "",
+      ].filter(Boolean);
+      const input = element("input", { type: "radio", name: "__person", value: person.key, checked: person.key === selected });
+      input.onchange = () => onPick(person.key);
+      return element(
+        "label",
+        { className: "option" },
+        input,
+        element("span", { textContent: person.label }, element("small", { textContent: notes.join(" · ") })),
+      );
+    }),
+  );
+}
+
+function render({ title, host, auto }) {
+  $("host").textContent = host;
+  $("title").textContent = title;
   $("questions").replaceChildren(
     ...auto.questions.map(({ id, label, hint, multiline, maxLength, options, optional }) => {
       const title = optional ? `${label} (선택)` : label;
@@ -105,27 +143,46 @@ function render({ title, host, fields, auto }, profile) {
 }
 
 async function start() {
-  const { event, profile, submitted } = await Platform.load(eventId);
+  const loaded = await Platform.load(eventId);
+  const { event, profile } = loaded;
+  // 예전 앱·확장은 제출 여부를 true/false로만 준다.
+  let submitted = Array.isArray(loaded.submitted) ? loaded.submitted : loaded.submitted ? [eventId] : [];
   if (!event?.auto) throw new Error("자동 응모를 지원하지 않는 이벤트예요.");
   if (event.deadline < today()) throw new Error("마감된 이벤트예요.");
 
-  const missing = event.fields.filter((field) => !profile?.[field]);
-  if (missing.length > 0) {
+  const people = peopleOf(profile);
+  if (people.length === 0 || people.every((person) => missingOf(event, person).length > 0)) {
+    const missing = people.length === 0 ? event.fields : missingOf(event, people[0]);
     throw new Error(`내 정보에서 먼저 저장해 주세요: ${missing.map((field) => LABELS[field] ?? field).join(", ")}`);
   }
-  render(event, profile);
-  if (submitted) {
-    say("이미 한 번 제출한 이벤트예요. 1인 1회라면 다시 응모하지 마세요.");
+  let selected = (people.find((person) => missingOf(event, person).length === 0) ?? people[0]).key;
+  const personOf = () => people.find((person) => person.key === selected);
+
+  function pick(key) {
+    selected = key;
+    renderPeople(event, people, submitted, selected, pick);
+    renderProfile(event.fields, personOf());
+    say(submitted.includes(key) ? "이 사람으로 이미 한 번 제출한 이벤트예요. 1인 1회라면 다시 응모하지 마세요." : "");
   }
+  render(event);
+  pick(selected);
 
   $("form").onsubmit = async (submitEvent) => {
     submitEvent.preventDefault();
-    const { __phone: phone, ...answers } = Object.fromEntries(
+    const person = personOf();
+    const missing = missingOf(event, person);
+    if (missing.length > 0) {
+      return say(`이 사람의 정보를 먼저 저장해 주세요: ${missing.map((field) => LABELS[field] ?? field).join(", ")}`);
+    }
+    const { __phone: phone, __person: _, ...answers } = Object.fromEntries(
       [...new FormData($("form"))].map(([key, value]) => [key, value.trim()]),
     );
-    // 고른 번호가 저장된 번호 중 하나일 때만 쓴다.
-    const phones = [profile.phone, ...(profile.otherPhones ?? "").split(",")];
-    const chosen = { ...profile, phone: phone && phones.includes(phone) ? phone : profile.phone };
+    // 고른 번호가 그 사람의 저장된 번호 중 하나일 때만 쓴다.
+    const phones = [person.profile.phone, ...(person.profile.otherPhones ?? "").split(",")];
+    const chosen = { ...person.profile, phone: phone && phones.includes(phone) ? phone : person.profile.phone };
+    delete chosen.id;
+    delete chosen.relation;
+    delete chosen.agreedAt;
     const blank = event.auto.questions.find(({ id, optional }) => !optional && !answers[id]);
     if (blank) return say(`"${blank.label}"에 답해 주세요.`);
     // 권한 요청은 클릭 직후에만 할 수 있어 가장 먼저 한다.
@@ -135,9 +192,18 @@ async function start() {
     $("primary").disabled = true;
     say("응모하고 있어요. 열린 이벤트 페이지를 확인해 주세요.");
     try {
-      if (await Platform.apply(event, collectValues(chosen, answers))) {
-        $("form").hidden = true;
-        say("응모함에 기록했어요.");
+      if (await Platform.apply(event, collectValues(chosen, answers), person.key)) {
+        submitted = [...submitted, person.key];
+        const next = people.find((item) => !submitted.includes(item.key) && missingOf(event, item).length === 0);
+        if (next) {
+          // 다른 사람으로도 응모할 수 있게 답과 동의를 비우고 다음 사람을 골라 둔다.
+          $("form").reset();
+          pick(next.key);
+          say(`${person.label}: 응모함에 기록했어요. 다른 사람으로도 응모하려면 답과 동의를 다시 채워 주세요.`);
+        } else {
+          $("form").hidden = true;
+          say("응모함에 기록했어요.");
+        }
       } else {
         say("접수되지 않았다면 이벤트 페이지에서 직접 확인해 주세요. 응모함에는 기록하지 않았어요.");
       }

@@ -83,7 +83,7 @@ async function fillAll(tabId, recipe, values) {
   throw new Error("응모 화면이 너무 많아요. 제출하지 않았어요.");
 }
 
-async function apply(event, values) {
+async function apply(event, values, key) {
   const { origin } = new URL(formUrl(event));
   const tab = await chrome.tabs.create({ url: "about:blank", active: true });
   const opened = whenLoaded(tab.id, origin, 30_000, "이벤트 페이지가 열리지 않았어요. 제출하지 않았어요.");
@@ -95,7 +95,7 @@ async function apply(event, values) {
 
   // 제출을 시도한 순간부터는 중복 응모를 막기 위해 기록해 둔다.
   const { submitted = [] } = await chrome.storage.local.get("submitted");
-  await chrome.storage.local.set({ submitted: [...new Set([...submitted, event.id])] });
+  await chrome.storage.local.set({ submitted: [...new Set([...submitted, key ?? event.id])] });
   const { recipe } = event.auto;
   if (recipe.confirm) {
     // 사용자는 확인 화면에서 이미 응모에 동의했다. 설명서에 적힌 문구의 확인 창 한 번만 대신 누른다.
@@ -137,19 +137,21 @@ async function waitDone(tabId, recipe) {
 
 globalThis.Platform = {
   async load(eventId) {
-    const [response, { profile, submitted = [] }] = await Promise.all([
+    const [response, { profile, companions = [], submitted = [] }] = await Promise.all([
       fetch(`${SITE_URL}/events.json`, { cache: "no-store" }),
-      chrome.storage.local.get(["profile", "submitted"]),
+      chrome.storage.local.get(["profile", "companions", "submitted"]),
     ]);
     if (!response.ok) throw new Error("이벤트 정보를 불러오지 못했어요.");
     const event = (await response.json()).find(
       (item) => item.id === eventId && item.url.startsWith("https://") && (!item.auto || formUrl(item).startsWith("https://")),
     );
-    return { event, profile, submitted: submitted.includes(eventId) };
+    // 함께 응모할 사람별 제출 기록은 "이벤트id:사람id"로 남긴다.
+    const mine = submitted.filter((key) => key === eventId || key.startsWith(`${eventId}:`));
+    return { event, profile: profile && { ...profile, companions }, submitted: mine };
   },
   allow: (event) => chrome.permissions.request({ origins: [`${new URL(formUrl(event)).origin}/*`] }),
   /** 입력하고 제출한 뒤, 접수됐다고 사용자가 답하면 true를 돌려준다. */
-  apply: (event, values) => apply(event, values).finally(showSelf),
+  apply: (event, values, key) => apply(event, values, key).finally(showSelf),
   goHome() {
     location.href = SITE_URL;
   },

@@ -299,6 +299,21 @@ try {
   assert.deepEqual(oxReceived, [{ name: "김테스트", phone: "01012345678", answer: "O", word: "시민" }]);
   console.log("폼 없는 페이지, 확인 창, 같은 페이지 접수 안내 확인");
 
+  // 함께 응모할 사람: 본인 동의를 확인해야 저장된다.
+  await page.goto(`${SITE}/profile`);
+  await page.getByRole("button", { name: "+ 함께 응모할 사람" }).click();
+  await page.getByLabel("어떤 사이인가요?").fill("엄마");
+  await page.getByLabel("이름").fill("박엄마");
+  await page.getByLabel("휴대폰 번호").fill("010-5555-6666");
+  await page.getByRole("button", { name: "저장", exact: true }).click();
+  await page.getByText("본인이 동의한 사람의 정보만 저장할 수 있어요.").waitFor();
+  await page.getByLabel("이 사람이 자기 정보로 이벤트에 응모하는 데 동의했어요.").check();
+  await page.getByRole("button", { name: "저장", exact: true }).click();
+  await page.getByText("저장했어요.").waitFor();
+  await page.getByRole("button", { name: "엄마 (박엄마)" }).waitFor();
+  await page.getByRole("button", { name: "나 (김테스트)" }).click();
+  assert.equal(await page.getByLabel("이름").inputValue(), "김테스트");
+
   // 여러 화면 폼: 고른 답에 따라 끼어드는 화면까지 채우고, 다음 페이지의 접수 안내를 보고 기록한다.
   const gformConfirm = await context.newPage();
   await gformConfirm.goto(`chrome-extension://${extensionId}/apply.html#test-gform`);
@@ -311,7 +326,20 @@ try {
   for (const box of await gformConfirm.getByRole("checkbox").all()) await box.check();
   await gformConfirm.getByRole("button", { name: "동의하고 응모하기" }).click();
   await gformOpening;
-  await gformConfirm.getByText("응모함에 기록했어요.").waitFor({ timeout: 30_000 });
+  // 나로 응모한 뒤, 바로 엄마로도 응모한다. 답과 동의는 사람마다 다시 채운다.
+  await gformConfirm.getByText("나 (김테스트): 응모함에 기록했어요.").waitFor({ timeout: 30_000 });
+  assert.equal(await gformConfirm.getByLabel(/엄마 \(박엄마\)/).isChecked(), true);
+  await gformConfirm.getByLabel("여성", { exact: true }).check();
+  await gformConfirm.getByLabel("아니오", { exact: true }).check();
+  const momOpening = context.waitForEvent("page");
+  for (const box of await gformConfirm.getByRole("checkbox").all()) await box.check();
+  await gformConfirm.getByRole("button", { name: "동의하고 응모하기" }).click();
+  await momOpening;
+  await gformConfirm.getByText("응모함에 기록했어요.", { exact: true }).waitFor({ timeout: 30_000 });
+  assert.equal(gformReceived[1]["entry.444"], "01055556666");
+  assert.equal(gformReceived[1]["entry.222"], "아니오");
+  assert.equal("entry.333" in gformReceived[1], false);
+  gformReceived.splice(1);
   assert.deepEqual(gformReceived, [{
     "entry.111": "여성", "entry.222": "예", "entry.333": "", "entry.444": "01099998888",
     "entry.555": "동의합니다", "entry.666": "",
@@ -331,7 +359,7 @@ try {
   assert.deepEqual(lockedOnly, { filled: false, problem: "입력할 수 없게 잠긴 칸이 있어요." });
   await locked.close();
   console.log("로그인이 필요한 폼과 잠긴 칸에서는 멈춤 확인");
-  console.log("여러 화면, 끼어드는 화면, 구글 폼식 선택지, 다음 페이지 접수 안내, 다른 번호로 응모 확인");
+  console.log("여러 화면, 끼어드는 화면, 구글 폼식 선택지, 다음 페이지 접수 안내, 다른 번호, 함께 응모할 사람으로 이어서 응모 확인");
   console.log("자동 응모 흐름 통과");
 } finally {
   await context.close();

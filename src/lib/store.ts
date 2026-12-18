@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import type { Profile, Records, Status } from "./types";
+import type { Companion, Profile, Records, Status } from "./types";
 
 /** 브라우저(localStorage)에만 저장하는 작은 저장소. 서버로는 아무것도 보내지 않는다. */
 function createStore<T>(key: string, parse: (raw: string | null) => T) {
@@ -89,4 +89,16 @@ export function saveProfile(value: Profile) {
 export function deleteProfile() {
   profile.clear();
   window.dispatchEvent(new CustomEvent("dangcheomgak:profile-deleted"));
+}
+
+const companions = createStore<Companion[]>("dangcheomgak.companions", (raw) => {
+  const value = parseJson(raw);
+  return Array.isArray(value) ? (value as Companion[]) : [];
+});
+
+export const useCompanions = companions.use;
+/** 함께 응모할 사람 목록을 저장한다. 확장 프로그램도 내 정보와 같은 신호로 다시 읽어 간다. */
+export function saveCompanions(value: Companion[]) {
+  companions.write(value);
+  window.dispatchEvent(new CustomEvent("dangcheomgak:profile-saved"));
 }

@@ -36,6 +36,8 @@ class ApplyActivity : ComponentActivity() {
     private var previousScreen = -1
     private var event: JSONObject? = null
     private var values = JSONObject()
+    /** 누구로 응모하는지. 중복 응모 기록에 쓴다. */
+    private var personKey = ""
     private var step = Step.IDLE
     /** 제출할 때 대신 '확인'을 누를 확인 창 문구. 한 번 쓰면 비운다. */
     private var expectedConfirm: String? = null
@@ -86,7 +88,7 @@ class ApplyActivity : ComponentActivity() {
         }
         when (message.getString("type")) {
             "load" -> load(message.getString("eventId"), respond)
-            "apply" -> apply(message.getJSONObject("values"), respond)
+            "apply" -> apply(message.getJSONObject("values"), message.optString("key"), respond)
             "home" -> finish()
         }
     }
@@ -102,7 +104,7 @@ class ApplyActivity : ComponentActivity() {
                 val profile = intent.getStringExtra(MainActivity.EXTRA_PROFILE)?.let(::JSONObject)
                 respond(
                     JSONObject().put("event", event).put("profile", profile)
-                        .put("submitted", store.isSubmitted(eventId)),
+                        .put("submitted", org.json.JSONArray(store.submittedFor(eventId))),
                     null,
                 )
             }
@@ -148,11 +150,14 @@ class ApplyActivity : ComponentActivity() {
         }
     }
 
-    private fun apply(newValues: JSONObject, respond: (Any?, String?) -> Unit) {
+    private fun apply(newValues: JSONObject, key: String, respond: (Any?, String?) -> Unit) {
         val url = event?.let(::formUrl) ?: return respond(null, "이벤트 정보를 다시 불러와 주세요.")
         if (step != Step.IDLE) return respond(null, "이미 응모하고 있어요.")
         answer = respond
         values = newValues
+        val eventId = event!!.getString("id")
+        // 확인 화면이 준 값이 이 이벤트의 것일 때만 쓴다.
+        personKey = key.takeIf { it == eventId || it.startsWith("$eventId:") } ?: eventId
         step = Step.OPENING
         views.page.status.setText(R.string.working)
         views.page.primary.visibility = View.GONE
@@ -232,7 +237,7 @@ class ApplyActivity : ComponentActivity() {
 
     private fun submit() {
         // 제출을 시도한 순간부터는 중복 응모를 막기 위해 기록해 둔다.
-        store.markSubmitted(event!!.getString("id"))
+        store.markSubmitted(personKey)
         step = Step.SUBMITTING
         expectedConfirm = recipe().optString("confirm").ifEmpty { null }
         val waitsForDone = recipe().has("done")

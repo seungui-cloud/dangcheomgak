@@ -21,7 +21,7 @@
   globalThis.Platform = {
     load: (eventId) => call("load", { eventId }),
     allow: async () => true,
-    apply: (event, values) => call("apply", { values }),
+    apply: (event, values, key) => call("apply", { values, key }),
     goHome: () => call("home"),
   };
 })();

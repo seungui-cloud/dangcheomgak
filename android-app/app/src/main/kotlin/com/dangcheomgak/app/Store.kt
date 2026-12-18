@@ -9,7 +9,10 @@ class Store(context: Context) {
 
     /** 제출을 시도한 이벤트. 중복 응모를 경고할 때 쓴다. */
     fun isSubmitted(id: String) = id in read("submitted")
-    fun markSubmitted(id: String) = write("submitted", read("submitted") + id)
+    fun markSubmitted(key: String) = write("submitted", read("submitted") + key)
+
+    /** 이 이벤트에 제출한 사람들. 나는 "이벤트id", 함께 응모할 사람은 "이벤트id:사람id" */
+    fun submittedFor(eventId: String) = read("submitted").filter { it == eventId || it.startsWith("$eventId:") }
 
     /** 접수됐지만 아직 사이트의 응모함에 옮기지 못한 이벤트 */
     val applied get() = read("applied")

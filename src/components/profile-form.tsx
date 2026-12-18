@@ -3,8 +3,8 @@
 import { useState, type ChangeEvent, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
 import { daysUntil } from "@/lib/dates";
 import { checkReadiness } from "@/lib/readiness";
-import { deleteProfile, saveProfile, useProfile } from "@/lib/store";
-import { PROFILE_LABELS, type CatalogEvent, type Profile } from "@/lib/types";
+import { deleteProfile, saveCompanions, saveProfile, useCompanions, useProfile } from "@/lib/store";
+import { PROFILE_LABELS, type CatalogEvent, type Companion, type Profile } from "@/lib/types";
 import { AddressSearch } from "./address-search";
 
 const EMPTY: Profile = {
@@ -78,16 +78,104 @@ function Section({ title, hint, children }: { title: string; hint: string; child
   );
 }
 
-export function ProfileForm({ catalog }: { catalog: CatalogEvent[] }) {
-  const profile = useProfile();
-  if (profile === undefined) return <p className="py-16 text-center text-sub">불러오는 중이에요.</p>;
-  return <ProfileEditor saved={profile} catalog={catalog} />;
+const MAX_COMPANIONS = 5;
+
+/** 저장할 때 함께 응모할 사람의 구분 정보는 빼고 내 정보 항목만 남긴다. */
+function profileOf(person: Profile): Profile {
+  return Object.fromEntries((Object.keys(EMPTY) as (keyof Profile)[]).map((key) => [key, person[key] ?? ""])) as Profile;
 }
 
-function ProfileEditor({ saved, catalog }: { saved: Profile | null; catalog: CatalogEvent[] }) {
+function today() {
+  const now = new Date();
+  return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+}
+
+export function ProfileForm({ catalog }: { catalog: CatalogEvent[] }) {
+  const profile = useProfile();
+  const companions = useCompanions();
+  // "me" 또는 함께 응모할 사람의 id. 새로 추가할 때는 미리 만든 id를 쓴다.
+  const [who, setWho] = useState("me");
+  if (profile === undefined || companions === undefined) {
+    return <p className="py-16 text-center text-sub">불러오는 중이에요.</p>;
+  }
+  const companion = companions.find(({ id }) => id === who);
+
+  return (
+    <>
+      <div role="group" aria-label="누구의 정보" className="-mx-4 mt-5 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none]">
+        <PersonChip label={profile?.name ? `나 (${profile.name})` : "나"} on={who === "me"} onClick={() => setWho("me")} />
+        {companions.map((person) => (
+          <PersonChip
+            key={person.id}
+            label={`${person.relation} (${person.name})`}
+            on={who === person.id}
+            onClick={() => setWho(person.id)}
+          />
+        ))}
+        {profile && companions.length < MAX_COMPANIONS && (
+          <PersonChip
+            label="+ 함께 응모할 사람"
+            on={who !== "me" && !companion}
+            onClick={() => setWho(crypto.randomUUID())}
+          />
+        )}
+      </div>
+      {who === "me" ? (
+        <ProfileEditor key="me" saved={profile} catalog={catalog} onSave={saveProfile} onRemove={deleteProfile} />
+      ) : (
+        <ProfileEditor
+          key={who}
+          saved={companion ?? null}
+          catalog={catalog}
+          companion={{ relation: companion?.relation ?? "", agreed: Boolean(companion) }}
+          onSave={(person, relation = "") => {
+            const next: Companion = { ...profileOf(person), id: who, relation, agreedAt: companion?.agreedAt ?? today() };
+            saveCompanions(companion ? companions.map((item) => (item.id === who ? next : item)) : [...companions, next]);
+          }}
+          onRemove={() => {
+            saveCompanions(companions.filter(({ id }) => id !== who));
+            setWho("me");
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+function PersonChip({ label, on, onClick }: { label: string; on: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onClick}
+      className={`inline-flex min-h-10 shrink-0 items-center rounded-full border px-3.5 text-sm font-semibold whitespace-nowrap ${
+        on ? "border-ink bg-ink text-white" : "border-line bg-card text-sub"
+      }`}
+    >
+      {label}
+    </button>
+  );
+}
+
+function ProfileEditor({
+  saved,
+  catalog,
+  companion,
+  onSave,
+  onRemove,
+}: {
+  saved: Profile | null;
+  catalog: CatalogEvent[];
+  /** 함께 응모할 사람을 고칠 때만 */
+  companion?: { relation: string; agreed: boolean };
+  onSave: (profile: Profile, relation?: string) => void;
+  onRemove: () => void;
+}) {
+  const [relation, setRelation] = useState(companion?.relation ?? "");
+  const [agreed, setAgreed] = useState(companion?.agreed ?? false);
   const [draft, setDraft] = useState<Profile>(() => ({
     ...EMPTY,
-    ...saved,
+    ...(saved && profileOf(saved)),
     phone: formatPhone(saved?.phone ?? ""),
     birth: formatBirth(saved?.birth ?? ""),
   }));
@@ -97,7 +185,9 @@ function ProfileEditor({ saved, catalog }: { saved: Profile | null; catalog: Cat
   const [message, setMessage] = useState("");
 
   const current: Profile = { ...draft, otherPhones: others.filter((phone) => digits(phone)).join(",") };
-  const errors = validate(current);
+  const errors: Partial<Record<keyof Profile | "relation" | "agreed", string>> = validate(current);
+  if (companion && !relation.trim()) errors.relation = "어떤 사이인지 적어 주세요. 예: 엄마, 남편";
+  if (companion && !agreed) errors.agreed = "본인이 동의한 사람의 정보만 저장할 수 있어요.";
   const open = catalog.filter((event) => (daysUntil(event.deadline) ?? 0) >= 0);
   const usable = {
     ...toProfile(current),
@@ -113,7 +203,8 @@ function ProfileEditor({ saved, catalog }: { saved: Profile | null; catalog: Cat
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const firstError = (Object.keys(EMPTY) as (keyof Profile)[]).find((key) => errors[key]);
+    const order = ["relation", ...Object.keys(EMPTY), "agreed"] as (keyof typeof errors)[];
+    const firstError = order.find((key) => errors[key]);
     if (firstError) {
       setShowErrors(true);
       document.getElementById(firstError)?.focus();
@@ -121,14 +212,17 @@ function ProfileEditor({ saved, catalog }: { saved: Profile | null; catalog: Cat
     }
     setShowErrors(false);
     const next = toProfile(current);
-    saveProfile(next);
+    onSave(next, companion ? relation.trim() : undefined);
     setOthers(splitPhones(next.otherPhones).map(formatPhone));
     setMessage("저장했어요.");
   }
 
   function remove() {
-    if (!window.confirm("저장된 내 정보를 모두 삭제할까요? 되돌릴 수 없어요.")) return;
-    deleteProfile();
+    const question = companion
+      ? "이 사람의 정보를 삭제할까요? 되돌릴 수 없어요."
+      : "저장된 내 정보를 모두 삭제할까요? 되돌릴 수 없어요.";
+    if (!window.confirm(question)) return;
+    onRemove();
     setDraft(EMPTY);
     setOthers([]);
     setShowErrors(false);
@@ -178,7 +272,34 @@ function ProfileEditor({ saved, catalog }: { saved: Profile | null; catalog: Cat
   }
 
   return (
-    <form noValidate onSubmit={submit} className="mt-6 overflow-clip rounded-2xl bg-card">
+    <form noValidate onSubmit={submit} className="mt-4 overflow-clip rounded-2xl bg-card">
+      {companion && (
+        <section className="border-b border-line px-5 py-7 sm:px-8">
+          <h2 className="text-lg font-bold">함께 응모할 사람</h2>
+          <p className="mt-0.5 text-sm text-sub">
+            가족처럼 본인이 직접 응모를 맡긴 사람만 추가해 주세요. 한 사람이 다른 이름으로 여러 번 응모하면 당첨이
+            취소될 수 있어요.
+          </p>
+          <div className="mt-5">
+            <label htmlFor="relation" className="mb-1.5 block text-[15px] font-semibold">
+              어떤 사이인가요?<span className="font-normal text-sub"> 필수</span>
+            </label>
+            <input
+              id="relation"
+              className="field"
+              value={relation}
+              maxLength={10}
+              placeholder="엄마, 남편, 동생"
+              onChange={({ target }) => {
+                setRelation(target.value);
+                setMessage("");
+              }}
+              aria-invalid={showErrors && errors.relation ? true : undefined}
+            />
+            {showErrors && errors.relation && <p className="mt-1.5 text-sm text-stamp">{errors.relation}</p>}
+          </div>
+        </section>
+      )}
       <Section title="기본 정보" hint="이름과 휴대폰 번호는 거의 모든 이벤트에서 물어봐요.">
         {field("name", { required: true, autoComplete: "name", placeholder: "홍길동" })}
         {field("phone", {
@@ -235,6 +356,30 @@ function ProfileEditor({ saved, catalog }: { saved: Profile | null; catalog: Cat
         {field("instagram", { placeholder: "@ 없이 입력", autoCapitalize: "none", className: "sm:col-span-2" })}
       </Section>
 
+      {companion && (
+        <div className="border-b border-line px-5 py-6 sm:px-8">
+          <label className="flex cursor-pointer items-start gap-3">
+            <input
+              id="agreed"
+              type="checkbox"
+              className="mt-0.5 size-5 shrink-0 accent-ink"
+              checked={agreed}
+              onChange={({ target }) => {
+                setAgreed(target.checked);
+                setMessage("");
+              }}
+            />
+            <span className="text-[15px] font-semibold">
+              이 사람이 자기 정보로 이벤트에 응모하는 데 동의했어요.
+              <span className="block text-sm font-normal text-sub">
+                응모할 때마다 확인 화면에서 이 사람으로 낼지 한 번 더 골라요.
+              </span>
+            </span>
+          </label>
+          {showErrors && errors.agreed && <p className="mt-1.5 text-sm text-stamp">{errors.agreed}</p>}
+        </div>
+      )}
+
       {/* 휴대폰에서는 저장 버튼이 하단 메뉴 바로 위에 붙어 있어 긴 폼 중간에서도 누를 수 있다. */}
       <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 border-t border-line bg-card/95 px-5 pt-3 pb-4 backdrop-blur sm:static sm:border-0 sm:px-8 sm:pt-6 sm:pb-0">
         <p className="text-sm font-semibold sm:text-base" aria-live="polite">
@@ -251,7 +396,7 @@ function ProfileEditor({ saved, catalog }: { saved: Profile | null; catalog: Cat
           </p>
           {saved && (
             <button type="button" className="link min-h-11 px-1 text-sm text-sub" onClick={remove}>
-              저장된 정보 모두 삭제
+              {companion ? "이 사람 삭제" : "저장된 정보 모두 삭제"}
             </button>
           )}
         </div>
