@@ -16,4 +16,14 @@
     <string name="accepted">네, 접수됐어요</string>
     <string name="not_accepted">아니요</string>
     <string name="channel_events">새 이벤트</string>
+    <string name="channel_update">앱 업데이트</string>
+    <string name="update_ready">당첨각 새 버전이 있어요</string>
+    <string name="update_tap">눌러서 업데이트해 주세요.</string>
+    <string name="update_downloading">당첨각 새 버전을 받고 있어요.</string>
+    <string name="update_allow_title">새 버전 %1$s</string>
+    <string name="update_allow_text">자동으로 업데이트하려면 이 앱의 \'출처를 알 수 없는 앱 설치\'를 한 번만 허용해 주세요.</string>
+    <string name="update_allow_button">허용하러 가기</string>
+    <string name="update_now_text">업데이트하는 동안 앱이 잠시 닫혀요. 다시 열면 새 버전이에요.</string>
+    <string name="update_now">업데이트</string>
+    <string name="later">나중에</string>
 </resources>

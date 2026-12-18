@@ -1,10 +1,14 @@
 package com.dangcheomgak.app
 
 import android.Manifest
+import android.app.AlertDialog
+import android.provider.Settings
+import android.widget.Toast
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
@@ -26,6 +30,7 @@ import com.kakao.sdk.common.model.ClientErrorCause
 import com.kakao.sdk.user.UserApiClient
 import org.json.JSONArray
 import org.json.JSONObject
+import kotlin.concurrent.thread
 
 /** 당첨각 사이트를 보여 주고, 이벤트 페이지와 자동 응모 화면을 연다. */
 class MainActivity : ComponentActivity() {
@@ -77,14 +82,80 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        // 업데이트 알림처럼 이미 열린 화면으로 들어온 요청을 onResume에서 읽는다.
+        setIntent(intent)
+    }
+
     override fun onResume() {
         super.onResume()
+        visible = true
         reportApplied()
+        checkUpdate()
     }
 
     override fun onPause() {
         super.onPause()
+        visible = false
         CookieManager.getInstance().flush()
+    }
+
+    /** 설치 허용을 기다리는 새 버전 */
+    private var waitingRelease: Updater.Release? = null
+
+    /**
+     * 앱을 쓰는 중에는 설치가 앱을 닫아 버리므로, 새 버전이 있으면 한 번 묻고 설치한다.
+     * 앱을 쓰지 않을 때는 NewEventsWorker가 묻지 않고 설치한다.
+     */
+    private fun checkUpdate() {
+        if (!BuildConfig.SELF_UPDATE) return
+        waitingRelease?.let { release ->
+            if (Updater.canInstall(this)) startUpdate(release)
+            return
+        }
+        // 업데이트 알림을 눌러 들어왔으면 바로 확인한다.
+        val fromNotice = intent.getBooleanExtra(Updater.EXTRA_UPDATE, false)
+        intent.removeExtra(Updater.EXTRA_UPDATE)
+        if (!fromNotice && !Updater.dueForCheck(this)) return
+        thread {
+            val release = runCatching { Updater.latest() }
+                .onFailure { Log.w("Updater", "새 버전을 확인하지 못했습니다.", it) }
+                .getOrNull() ?: return@thread
+            runOnUiThread { offerUpdate(release, fromNotice) }
+        }
+    }
+
+    private fun offerUpdate(release: Updater.Release, fromNotice: Boolean) {
+        if (isFinishing) return
+        if (Updater.canInstall(this)) {
+            if (fromNotice) return startUpdate(release)
+            AlertDialog.Builder(this)
+                .setTitle(getString(R.string.update_allow_title, release.versionName))
+                .setMessage(R.string.update_now_text)
+                .setPositiveButton(R.string.update_now) { _, _ -> startUpdate(release) }
+                .setNegativeButton(R.string.later, null)
+                .show()
+            return
+        }
+        waitingRelease = release
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.update_allow_title, release.versionName))
+            .setMessage(R.string.update_allow_text)
+            .setPositiveButton(R.string.update_allow_button) { _, _ ->
+                startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:$packageName".toUri()))
+            }
+            .setNegativeButton(R.string.later) { _, _ -> waitingRelease = null }
+            .show()
+    }
+
+    private fun startUpdate(release: Updater.Release) {
+        waitingRelease = null
+        Toast.makeText(this, R.string.update_downloading, Toast.LENGTH_SHORT).show()
+        thread {
+            runCatching { Updater.install(applicationContext, release) }
+                .onFailure { Log.w("Updater", "업데이트를 받지 못했습니다.", it) }
+        }
     }
 
     private fun onSiteMessage(message: JSONObject) {
@@ -184,6 +255,10 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_PROFILE = "profile"
+
+        /** 앱이 화면에 떠 있는지. 업데이트 확인 화면을 바로 띄울지 알림으로 알릴지 정한다. */
+        @Volatile
+        var visible = false
 
         private fun isKakaoLogin(uri: Uri) =
             uri.scheme == "https" && uri.host in listOf("kauth.kakao.com", "accounts.kakao.com")

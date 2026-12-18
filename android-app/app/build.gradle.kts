@@ -13,8 +13,8 @@ android {
         applicationId = "com.dangcheomgak.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.4.0"
         // 개발 서버로 시험할 때: ./gradlew assembleDebug -PsiteUrl=http://localhost:3210
         val siteUrl = providers.gradleProperty("siteUrl").getOrElse("https://dangcheomgak.vercel.app")
         buildConfigField("String", "SITE_URL", "\"$siteUrl\"")
@@ -26,6 +26,9 @@ android {
         val kakaoKey = providers.gradleProperty("kakaoNativeKey").orNull ?: localProperties.getProperty("kakao.nativeKey", "")
         require(kakaoKey.matches(Regex("[0-9a-f]*"))) { "kakao.nativeKey 형식이 맞지 않습니다." }
         buildConfigField("String", "KAKAO_NATIVE_KEY", "\"$kakaoKey\"")
+        // Play 스토어용으로 만들 때는 -PplayStore 를 붙여 스스로 업데이트하는 기능을 끈다(스토어 정책).
+        val selfUpdate = !providers.gradleProperty("playStore").isPresent
+        buildConfigField("boolean", "SELF_UPDATE", selfUpdate.toString())
     }
     buildFeatures {
         buildConfig = true

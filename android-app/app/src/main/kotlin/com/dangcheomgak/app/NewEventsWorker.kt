@@ -35,7 +35,25 @@ class NewEventsWorker(context: Context, params: WorkerParameters) : Worker(conte
         // 설치 직후에는 알리지 않는다.
         val fresh = if (known == null) emptyList() else events.filter { it.getString("id") !in known }
         if (fresh.isNotEmpty()) notify(fresh.map { it.getString("title") })
+        updateInBackground()
         return Result.success()
+    }
+
+    /** 앱을 쓰지 않을 때 새 버전을 받아 둔다. 설치 확인이 필요하면 알림으로 알린다. */
+    private fun updateInBackground() {
+        val context = applicationContext
+        // 앱을 쓰는 중이면 앱이 직접 묻는다.
+        if (!BuildConfig.SELF_UPDATE || MainActivity.visible || !Updater.dueForCheck(context)) return
+        try {
+            val release = Updater.latest() ?: return
+            if (Updater.canInstall(context)) {
+                Updater.install(context, release)
+            } else {
+                Updater.notify(context, context.getString(R.string.update_tap), Updater.openIntent(context))
+            }
+        } catch (error: Exception) {
+            Log.w(TAG, "새 버전을 받지 못했습니다.", error)
+        }
     }
 
     private fun notify(titles: List<String>) {

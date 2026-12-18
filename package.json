@@ -12,7 +12,8 @@
     "test:e2e": "node tests/e2e.mjs",
     "vercel-build": "node scripts/migrate.mjs && next build",
     "test:login": "node tests/login.mjs",
-    "test:apply": "node tests/auto-apply.mjs"
+    "test:apply": "node tests/auto-apply.mjs",
+    "publish:app": "node scripts/publish-app.mjs"
   },
   "dependencies": {
     "next": "16.5.3",

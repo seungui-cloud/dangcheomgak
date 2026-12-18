@@ -1,0 +1,160 @@
+package com.dangcheomgak.app
+
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageInstaller
+import android.os.Build
+import android.util.Log
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.edit
+import org.json.JSONObject
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.security.MessageDigest
+
+/**
+ * 당첨각 사이트에 올린 새 앱을 받아 설치한다.
+ * - 사이트의 /app/version.json에 적힌 SHA-256과 받은 파일이 같을 때만 설치한다.
+ * - 안드로이드도 지금 앱과 같은 서명인지 다시 확인하므로, 다른 사람이 만든 앱으로 바뀌지 않는다.
+ * - 처음 한 번은 사용자가 '이 앱에서 설치 허용'과 설치 확인을 눌러야 한다. 그 뒤로는 안드로이드 12부터 묻지 않고 설치될 수 있다.
+ * - Play 스토어로 배포하면 스토어가 업데이트하므로 이 기능은 꺼야 한다(스토어 정책).
+ */
+object Updater {
+    private const val TAG = "Updater"
+    private const val CHANNEL = "app-update"
+    private const val CHECK_EVERY = 6 * 60 * 60 * 1000L
+
+    /** 업데이트 알림을 눌러 앱을 열었음을 알린다. */
+    const val EXTRA_UPDATE = "update"
+
+    fun openIntent(context: Context) = Intent(context, MainActivity::class.java)
+        .putExtra(EXTRA_UPDATE, true)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+
+    data class Release(val versionCode: Int, val versionName: String, val url: String, val sha256: String)
+
+    /** 새 버전이 있으면 알려 준다. 네트워크를 쓰므로 백그라운드에서 부른다. */
+    fun latest(): Release? {
+        val json = JSONObject(get("${BuildConfig.SITE_URL}/app/version.json").decodeToString())
+        val release = Release(
+            versionCode = json.getInt("versionCode"),
+            versionName = json.getString("versionName"),
+            url = json.getString("url"),
+            sha256 = json.getString("sha256").lowercase(),
+        )
+        return release.takeIf { it.versionCode > BuildConfig.VERSION_CODE }
+    }
+
+    fun dueForCheck(context: Context): Boolean {
+        val prefs = context.getSharedPreferences("update", Context.MODE_PRIVATE)
+        val now = System.currentTimeMillis()
+        if (now - prefs.getLong("checkedAt", 0) < CHECK_EVERY) return false
+        prefs.edit { putLong("checkedAt", now) }
+        return true
+    }
+
+    fun canInstall(context: Context) = context.packageManager.canRequestPackageInstalls()
+
+    /** 받아서 검사한 뒤 설치를 시작한다. 사용자 확인이 필요하면 UpdateReceiver가 처리한다. */
+    fun install(context: Context, release: Release) {
+        val apkUrl = URL(URL(BuildConfig.SITE_URL), release.url)
+        // 앱은 당첨각 사이트에서만 받는다.
+        require(apkUrl.toString().startsWith("${BuildConfig.SITE_URL}/")) { "다른 곳의 앱 주소" }
+        val file = File(context.cacheDir, "update.apk")
+        file.writeBytes(get(apkUrl.toString()))
+        val digest = MessageDigest.getInstance("SHA-256").digest(file.readBytes()).joinToString("") { "%02x".format(it) }
+        if (digest != release.sha256) {
+            file.delete()
+            error("받은 앱이 version.json과 다릅니다.")
+        }
+
+        val installer = context.packageManager.packageInstaller
+        val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
+            setAppPackageName(context.packageName)
+            if (Build.VERSION.SDK_INT >= 31) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+        }
+        val sessionId = installer.createSession(params)
+        installer.openSession(sessionId).use { session ->
+            session.openWrite("base.apk", 0, file.length()).use { out ->
+                file.inputStream().use { it.copyTo(out) }
+                session.fsync(out)
+            }
+            val callback = PendingIntent.getBroadcast(
+                context,
+                sessionId,
+                Intent(context, UpdateReceiver::class.java),
+                PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0),
+            )
+            session.commit(callback.intentSender)
+        }
+        file.delete()
+        Log.i(TAG, "새 버전 ${release.versionName} 설치를 시작했습니다.")
+    }
+
+    /** 앱이 화면에 없을 때: 눌러서 업데이트하도록 알린다. */
+    fun notify(context: Context, text: String, open: Intent) {
+        val manager = NotificationManagerCompat.from(context)
+        if (!manager.areNotificationsEnabled()) return
+        manager.createNotificationChannel(
+            NotificationChannel(CHANNEL, context.getString(R.string.channel_update), NotificationManager.IMPORTANCE_DEFAULT),
+        )
+        val pending = PendingIntent.getActivity(context, 2, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        try {
+            manager.notify(
+                2,
+                NotificationCompat.Builder(context, CHANNEL)
+                    .setSmallIcon(R.drawable.ic_notification)
+                    .setContentTitle(context.getString(R.string.update_ready))
+                    .setContentText(text)
+                    .setContentIntent(pending)
+                    .setAutoCancel(true)
+                    .build(),
+            )
+        } catch (error: SecurityException) {
+            Log.w(TAG, "알림을 보낼 수 없습니다.", error)
+        }
+    }
+
+    private fun get(url: String): ByteArray {
+        val connection = URL(url).openConnection() as HttpURLConnection
+        connection.connectTimeout = 15_000
+        connection.readTimeout = 60_000
+        connection.useCaches = false
+        try {
+            check(connection.responseCode == 200) { "응답 ${connection.responseCode}" }
+            return connection.inputStream.use { it.readBytes() }
+        } finally {
+            connection.disconnect()
+        }
+    }
+}
+
+/** 설치 결과를 받는다. 안드로이드가 사용자 확인을 요구하면 확인 화면을 띄운다. */
+class UpdateReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        when (intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
+            PackageInstaller.STATUS_PENDING_USER_ACTION -> {
+                @Suppress("DEPRECATION")
+                val confirm = (if (Build.VERSION.SDK_INT >= 33) {
+                    intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
+                } else {
+                    intent.getParcelableExtra(Intent.EXTRA_INTENT)
+                }) ?: return
+                confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                if (MainActivity.visible) {
+                    context.startActivity(confirm)
+                } else {
+                    Updater.notify(context, context.getString(R.string.update_tap), Updater.openIntent(context))
+                }
+            }
+            PackageInstaller.STATUS_SUCCESS -> Log.i("Updater", "업데이트를 설치했습니다.")
+            else -> Log.w("Updater", "업데이트 실패: ${intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)}")
+        }
+    }
+}
