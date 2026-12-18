@@ -100,7 +100,20 @@ function Details({ event, profile }: { event: EventItem; profile: Profile | null
           {event.tasks.length > 0 && (
             <>
               <dt className="text-sub">직접 할 일</dt>
-              <dd>{event.tasks.join(", ")}</dd>
+              <dd>
+                {event.tasks.map((task, index) => (
+                  <span key={index}>
+                    {index > 0 && ", "}
+                    {typeof task === "string" ? (
+                      task
+                    ) : (
+                      <a href={task.url} target="_blank" rel="noopener noreferrer" className="link font-semibold text-ink">
+                        {task.text}
+                      </a>
+                    )}
+                  </span>
+                ))}
+              </dd>
             </>
           )}
         </dl>

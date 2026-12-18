@@ -19,6 +19,9 @@ test("위험하거나 틀린 값은 막는다", () => {
   assert.notDeepEqual(broken((event) => (event.auto.recipe.url = "http://example.com")), []);
   assert.notDeepEqual(broken((event) => (event.applyUrl = "data:text/html,hi")), []);
   assert.deepEqual(broken((event) => (event.applyUrl = "https://forms.gle/example")), []);
+  assert.deepEqual(broken((event) => event.tasks.push({ text: "인스타 팔로우", url: "https://www.instagram.com/example/" })), []);
+  assert.notDeepEqual(broken((event) => event.tasks.push({ text: "팔로우", url: "javascript:alert(1)" })), []);
+  assert.notDeepEqual(broken((event) => event.tasks.push({ text: "", url: "https://example.com" })), []);
   assert.notDeepEqual(broken((event) => (event.auto.recipe.fields[0].value = "answer.없는질문")), []);
   assert.notDeepEqual(broken((event) => (event.auto.recipe.fields[0].value = "profile.password")), []);
   assert.notDeepEqual(broken((event) => (event.deadline = "12월 20일")), []);

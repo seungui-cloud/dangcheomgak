@@ -77,7 +77,11 @@ export function checkEvent(event: Value): string[] {
   if (typeof event.method !== "string" || !Object.hasOwn(METHOD_KEYS, event.method)) problem("method가 정해진 값이 아니에요");
   if (!Array.isArray(event.fields) || !event.fields.every((field) => typeof field === "string" && Object.hasOwn(PROFILE_KEYS, field)))
     problem("fields에 모르는 정보가 있어요");
-  if (!Array.isArray(event.tasks) || !event.tasks.every((task) => isFilled(task, 300))) problem("tasks는 글자 목록이어야 해요");
+  const isTask = (task: Value) =>
+    isFilled(task, 300) ||
+    (isObject(task) && Object.keys(task).every((key) => key === "text" || key === "url") && isFilled(task.text, 300) && isHttps(task.url));
+  if (!Array.isArray(event.tasks) || !event.tasks.every(isTask))
+    problem("tasks는 글자나 { text, url(https) } 목록이어야 해요");
 
   if (event.target !== undefined) {
     const target = event.target;

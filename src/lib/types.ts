@@ -107,6 +107,9 @@ export type AutoApply = {
   };
 };
 
+/** 직접 할 일. 팔로우나 이웃 추가처럼 들를 페이지가 있으면 url을 단다. */
+export type Task = string | { text: string; url: string };
+
 export type CatalogEvent = {
   id: string;
   title: string;
@@ -125,7 +128,7 @@ export type CatalogEvent = {
   /** 참여 대상 조건. 공고에 있을 때만 적는다. */
   target?: { minAge?: number; regions?: string[] };
   /** 자동 입력으로 끝나지 않아 본인이 직접 해야 하는 일 */
-  tasks: string[];
+  tasks: Task[];
   auto?: AutoApply;
   /** 사용자가 댓글이나 폼에 직접 옮겨 적을 정답. 문항마다 복사 버튼이 붙는다. */
   answers?: { label: string; text: string }[];
