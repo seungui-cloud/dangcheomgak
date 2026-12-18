@@ -91,7 +91,7 @@ try {
   await page.getByRole("button", { name: "저장", exact: true }).click();
   await page.getByText("저장했어요.").waitFor();
 
-  await (await card("서초구")).getByText("내 정보로 응모할 수 있어요").waitFor();
+  await (await card("새해 소원 보내기")).getByText("내 정보로 응모할 수 있어요").waitFor();
   await (await card("하반기호 초성 퀴즈")).getByText("정보가 더 필요해요: 이메일").waitFor();
   await shot("3-detail-missing");
   await page.getByRole("link", { name: "입력하기" }).click();

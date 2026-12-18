@@ -263,7 +263,7 @@ try {
   async function openConfirm() {
     await page.goto(SITE);
     await page.bringToFront();
-    await page.getByRole("link", { name: /서초구/ }).click();
+    await page.locator("a[href=\"/events/seocho-2026-12-wish\"]").click();
     await page.waitForURL(/\/events\//);
     const opening = context.waitForEvent("page");
     await page.getByRole("button", { name: "자동 응모하기" }).click();
@@ -405,7 +405,7 @@ try {
   await page.goto(SITE);
   await page.getByRole("button", { name: /^엄마/ }).click();
   await page.getByRole("button", { name: "응모 완료 0" }).waitFor();
-  await page.getByRole("link", { name: /서초구/ }).click();
+  await page.locator("a[href=\"/events/seocho-2026-12-wish\"]").click();
   await page.getByRole("button", { name: /^나.*응모함/ }).waitFor();
   const momConfirmOpening = context.waitForEvent("page");
   await page.getByRole("button", { name: "자동 응모하기" }).click();
