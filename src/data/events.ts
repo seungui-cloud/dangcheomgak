@@ -114,12 +114,54 @@ export const CATALOG: CatalogEvent[] = [
     title: "국민연금 웹진 2026 하반기호 초성 퀴즈",
     host: "국민연금공단",
     url: "https://www.npswebzine.kr/html/vol206/event-02.php",
+    applyUrl: "https://form.naver.com/response/85CTF0wqK8r",
     prize: "커피 기프티콘, 15명",
     deadline: "2026-12-25",
     announceDate: "2026-12-31",
     method: "quiz",
     fields: ["name", "phone", "email"],
-    tasks: ["웹진 읽고 퀴즈 풀기"],
+    tasks: [],
+    auto: {
+      questions: [
+        { id: "subscribe", label: "<내 곁에 국민연금> 구독 여부", hint: "웹진 소식지를 받고 있는지 골라 주세요. 이 폼에는 미구독이 '미구'로 적혀 있어요.", maxLength: 10, options: ["기존 구독", "신규 구독", "미구"] },
+      ],
+      consents: [
+        { label: "정답을 '치매안심재산관리서비스'로 적어 응모해요", detail: "웹진 본문에 나온 서비스 이름이에요." },
+        {
+          label: "개인정보 수집·이용과 제3자 제공에 동의해요",
+          detail: "항목: 이름, 연락처, 이메일, 답변. 목적: 이벤트 진행과 당첨 안내, 소식지 발송과 구독 관리. 받는 곳: 국민연금공단, 큐라인. 보관: 당첨자 안내 후 1개월.",
+        },
+      ],
+      recipe: {
+        url: "https://form.naver.com/response/85CTF0wqK8r",
+        pages: [
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              { selector: "#nsv_page_control_next", text: "다음" },
+              { selector: "form.nsv_survey_reply", text: "이 서비스의 이름은 무엇일까요?" },
+            ],
+            fields: [{ selector: "#nsv-survey-question-2-short-text-input", value: "text:치매안심재산관리서비스" }],
+            checks: [],
+            next: "#nsv_page_control_next",
+          },
+        ],
+        form: "form.nsv_survey_reply",
+        expect: [
+          { selector: "#nsv_page_control_submit", text: "제출" },
+          { selector: "form.nsv_survey_reply", text: "참여 정보 입력" },
+          { selector: "form.nsv_survey_reply", text: "개인정보 제 3자 제공 동의" },
+        ],
+        fields: [
+          { selector: "input[type=text].nsv_survey_question_respondent_input", value: "profile.name" },
+          { selector: "input[type=tel].nsv_survey_question_respondent_input", value: "profile.phone" },
+          { selector: "input[type=email].nsv_survey_question_respondent_input", value: "profile.email" },
+          { question: "구독 여부 확인", value: "answer.subscribe" },
+        ],
+        checks: [{ selector: "#nsv-survey-question-personal-info-agree-v2-7-0" }, { selector: "#nsv-survey-question-personal-info-agree-v2-8-0" }],
+        submit: "#nsv_page_control_submit",
+      },
+    },
     answers: [
       { label: "초성 퀴즈 정답", text: "치매안심재산관리서비스" },
     ],
@@ -252,12 +294,60 @@ export const CATALOG: CatalogEvent[] = [
     title: "국민연금 웹진 2026 하반기호 OX 퀴즈",
     host: "국민연금공단",
     url: "https://www.npswebzine.kr/html/vol206/event-03.php",
+    applyUrl: "https://form.naver.com/response/GPydxAZDVPH",
     prize: "편의점 기프티콘, 15명",
     deadline: "2026-12-25",
     announceDate: "2026-12-31",
     method: "quiz",
-    fields: [],
-    tasks: ["웹진 읽고 OX 퀴즈 3문항 풀기"],
+    fields: ["name", "phone", "email"],
+    tasks: [],
+    auto: {
+      questions: [
+        { id: "subscribe", label: "<내 곁에 국민연금> 구독 여부", hint: "웹진 소식지를 받고 있는지 골라 주세요.", maxLength: 10, options: ["기존 구독", "신규 구독", "미구독"] },
+      ],
+      consents: [
+        { label: "OX 퀴즈 3문항 모두 O로 골라 응모해요", detail: "세 문장 모두 웹진 본문 내용과 맞아요." },
+        {
+          label: "개인정보 수집·이용과 제3자 제공에 동의해요",
+          detail: "항목: 이름, 연락처, 이메일, 답변. 목적: 이벤트 진행과 당첨 안내, 소식지 발송과 구독 관리. 받는 곳: 국민연금공단, 큐라인. 보관: 당첨자 안내 후 1개월.",
+        },
+      ],
+      recipe: {
+        url: "https://form.naver.com/response/GPydxAZDVPH",
+        pages: [
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              { selector: "#nsv_page_control_next", text: "다음" },
+              { selector: "form.nsv_survey_reply", text: "생애 첫 연금보험료 지원제도" },
+              { selector: "form.nsv_survey_reply", text: "군복무 크레딧" },
+              { selector: "form.nsv_survey_reply", text: "치매안심 재산관리서비스" },
+            ],
+            fields: [
+              { question: "생애 첫 연금보험료 지원제도", value: "text:O" },
+              { question: "군복무 크레딧은 실제 복무기간", value: "text:O" },
+              { question: "치매안심 재산관리서비스는", value: "text:O" },
+            ],
+            checks: [],
+            next: "#nsv_page_control_next",
+          },
+        ],
+        form: "form.nsv_survey_reply",
+        expect: [
+          { selector: "#nsv_page_control_submit", text: "제출" },
+          { selector: "form.nsv_survey_reply", text: "참여 정보 입력" },
+          { selector: "form.nsv_survey_reply", text: "개인정보 제 3자 제공 동의" },
+        ],
+        fields: [
+          { selector: "input[type=text].nsv_survey_question_respondent_input", value: "profile.name" },
+          { selector: "input[type=tel].nsv_survey_question_respondent_input", value: "profile.phone" },
+          { selector: "input[type=email].nsv_survey_question_respondent_input", value: "profile.email" },
+          { question: "구독 여부 확인", value: "answer.subscribe" },
+        ],
+        checks: [{ selector: "#nsv-survey-question-personal-info-agree-v2-9-0" }, { selector: "#nsv-survey-question-personal-info-agree-v2-10-0" }],
+        submit: "#nsv_page_control_submit",
+      },
+    },
     answers: [
       { label: "문장 1", text: "O" },
       { label: "문장 2", text: "O" },
