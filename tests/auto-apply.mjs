@@ -461,7 +461,13 @@ try {
   await naverConfirm.goto(`chrome-extension://${extensionId}/apply.html#test-naver`);
   await naverConfirm.getByText("가짜 네이버 폼 퀴즈").waitFor();
   await naverConfirm.getByText("남은 칸을 채우고 직접 제출해 주세요").waitFor();
-  for (const box of await naverConfirm.getByRole("checkbox").all()) await box.check();
+  // 모두 동의: 한 번에 모두 체크되고, 하나를 풀면 모두 동의도 풀린다.
+  await naverConfirm.getByLabel("모두 동의해요").check();
+  assert.equal(await naverConfirm.locator("#consents input:not(:checked)").count(), 0);
+  await naverConfirm.getByLabel("정답을 ②로 골라 응모해요").uncheck();
+  assert.equal(await naverConfirm.getByLabel("모두 동의해요").isChecked(), false);
+  await naverConfirm.getByLabel("정답을 ②로 골라 응모해요").check();
+  assert.equal(await naverConfirm.getByLabel("모두 동의해요").isChecked(), true);
   const naverOpening = context.waitForEvent("page");
   await naverConfirm.getByRole("button", { name: "동의하고 채우기" }).click();
   const naverPageTab = await naverOpening;

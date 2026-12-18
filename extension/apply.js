@@ -169,12 +169,22 @@ function render({ title, host, auto }) {
       return element("label", { className: "question" }, title, element("small", { textContent: hint }), input);
     }),
   );
+  // 질문이 없는 이벤트는 빈 칸을 보이지 않는다.
+  $("questions").hidden = auto.questions.length === 0;
+  const boxes = auto.consents.map(() => element("input", { type: "checkbox", required: true }));
+  // 모두 동의: 동의가 둘 이상이면 한 번에 체크한다. 하나씩 바꾸면 모두 동의도 따라 바뀐다.
+  const all = element("input", { type: "checkbox", id: "all-consents" });
+  all.onchange = () => boxes.forEach((box) => (box.checked = all.checked));
+  boxes.forEach((box) => (box.onchange = () => (all.checked = boxes.every((item) => item.checked))));
   $("consents").replaceChildren(
-    ...auto.consents.map(({ label, detail }) =>
+    ...(boxes.length > 1
+      ? [element("label", { className: "consent all" }, all, element("span", { textContent: "모두 동의해요" }))]
+      : []),
+    ...auto.consents.map(({ label, detail }, index) =>
       element(
         "label",
         { className: "consent" },
-        element("input", { type: "checkbox", required: true }),
+        boxes[index],
         element("span", {}, label, element("small", { textContent: detail })),
       ),
     ),
