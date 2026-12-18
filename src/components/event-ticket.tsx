@@ -242,16 +242,6 @@ export function EventTicket({ event, profile }: { event: EventItem; profile: Pro
             )}
           </>
         )}
-        {event.status === "applied" && (
-          <>
-            <button type="button" className="btn" onClick={() => mark("won")}>
-              당첨
-            </button>
-            <button type="button" className="btn" onClick={() => mark("lost")}>
-              미당첨
-            </button>
-          </>
-        )}
         {!todo && (
           <div className="col-span-2 flex items-center justify-between">
             <a href={event.url} target="_blank" rel="noopener noreferrer" className="link min-h-11 content-center text-sm text-sub">
@@ -260,7 +250,7 @@ export function EventTicket({ event, profile }: { event: EventItem; profile: Pro
             <button
               type="button"
               className="link min-h-11 px-2 text-sm text-sub"
-              onClick={() => mark(event.status === "applied" ? "todo" : "applied")}
+              onClick={() => mark("todo")}
             >
               되돌리기
             </button>

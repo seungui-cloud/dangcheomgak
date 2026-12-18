@@ -8,22 +8,22 @@ import { useExtensionConnected } from "@/lib/extension";
 import { checkReadiness } from "@/lib/readiness";
 import { useProfile, useRecords } from "@/lib/store";
 import { METHODS, type CatalogEvent, type EventItem, type Method } from "@/lib/types";
+import { AnnounceCalendar } from "./announce-calendar";
 import { EventTicket } from "./event-ticket";
 
 const TABS = [
   { id: "todo", label: "응모 전", empty: "지금 응모할 수 있는 이벤트를 모두 확인했어요. 새 이벤트가 올라오면 알려 드릴게요." },
-  { id: "applied", label: "발표 기다리는 중", empty: "응모를 마치면 여기에서 발표일을 챙겨 드려요." },
-  { id: "done", label: "결과", empty: "당첨과 미당첨 기록이 여기에 모여요." },
+  { id: "applied", label: "응모 완료", empty: "응모를 마친 이벤트가 여기에 모여요. 당첨 발표일도 함께 보여 드려요." },
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
 
-const tabOf = (event: EventItem): TabId =>
-  event.status === "won" || event.status === "lost" ? "done" : event.status;
+/** 예전에 당첨·미당첨으로 적어 둔 기록도 응모 완료로 본다. */
+const tabOf = (event: EventItem): TabId => (event.status === "todo" ? "todo" : "applied");
 
 /** 임박한 순서. 지난 날짜와 날짜 미정은 뒤로 보낸다. */
 function urgency(event: EventItem) {
-  const days = daysUntil(event.status === "applied" ? event.announceDate : event.deadline);
+  const days = daysUntil(event.status === "todo" ? event.deadline : event.announceDate);
   if (days === null) return 10_000;
   return days >= 0 ? days : 20_000 - days;
 }
@@ -90,6 +90,7 @@ export function EventBoard({ catalog }: { catalog: CatalogEvent[] }) {
   const [kind, setKind] = useState<string | null>(null);
   const [prize, setPrize] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  const [announceOn, setAnnounceOn] = useState<string | null>(null);
 
   if (!records || profile === undefined) {
     return <p className="py-16 text-center text-sub">이벤트를 불러오는 중이에요.</p>;
@@ -103,10 +104,12 @@ export function EventBoard({ catalog }: { catalog: CatalogEvent[] }) {
   const activePrize = PRIZE_CHOICES.find(({ id }) => id === prize);
   const byKind = inTab.filter((event) => !activeKind || activeKind.test(event));
   const byPrize = inTab.filter((event) => !activePrize || activePrize.test(event));
-  const visible = byKind
-    .filter((event) => !activePrize || activePrize.test(event))
+  const filtered = byKind.filter((event) => !activePrize || activePrize.test(event));
+  const pickedDay = tab === "applied" ? announceOn : null;
+  const visible = filtered
+    .filter((event) => !pickedDay || event.announceDate === pickedDay)
     .sort((a, b) => urgency(a) - urgency(b));
-  const filtering = Boolean(query.trim() || activeKind || activePrize);
+  const filtering = Boolean(query.trim() || activeKind || activePrize || pickedDay);
   const open = events.filter((event) => event.status === "todo");
   const ready = open.filter((event) => ["ready", "check"].includes(checkReadiness(event, profile).level)).length;
   const dueToday = events.filter((event) => event.status === "todo" && daysUntil(event.deadline) === 0).length;
@@ -114,8 +117,8 @@ export function EventBoard({ catalog }: { catalog: CatalogEvent[] }) {
   return (
     <>
       <SetupNotice />
-      <h1 className="text-2xl font-extrabold tracking-tight">이벤트</h1>
-      <p className="mt-1 text-[15px] text-sub">
+      <h1 className="sr-only">이벤트</h1>
+      <p className="text-[15px] text-sub">
         {profile && open.length > 0
           ? `응모 전 ${open.length}건 중 ${ready}건은 내 정보가 모두 준비됐어요.`
           : "주최 측 공고를 확인한 무료 이벤트예요."}
@@ -139,7 +142,7 @@ export function EventBoard({ catalog }: { catalog: CatalogEvent[] }) {
 
       {/* 스크롤해도 상태 탭이 위에 붙어 있다. */}
       <div className="sticky top-14 z-10 -mx-4 mt-4 bg-ground/95 px-4 pt-2 pb-3 backdrop-blur">
-        <div role="group" aria-label="상태별 보기" className="grid grid-cols-3 gap-1 rounded-xl bg-[#dde2ee] p-1">
+        <div role="group" aria-label="상태별 보기" className="grid grid-cols-2 gap-1 rounded-xl bg-[#dde2ee] p-1">
           {TABS.map(({ id, label }) => (
             <button
               key={id}
@@ -157,6 +160,9 @@ export function EventBoard({ catalog }: { catalog: CatalogEvent[] }) {
       </div>
       <ChoiceRow label="방식" events={byPrize} choices={KIND_CHOICES} value={kind} onChange={setKind} />
       <ChoiceRow label="경품" events={byKind} choices={PRIZE_CHOICES} value={prize} onChange={setPrize} />
+      {tab === "applied" && filtered.length > 0 && (
+        <AnnounceCalendar events={filtered} selected={announceOn} onSelect={setAnnounceOn} />
+      )}
 
       {visible.length > 0 ? (
         <ul className="mt-4 grid gap-3">

@@ -56,7 +56,7 @@ function Member() {
   return (
     <>
       <h2 className="text-lg font-bold">카카오로 로그인했어요</h2>
-      <p className="mt-1 text-sub">응모함, 당첨, 미당첨 기록이 자동으로 저장돼요.</p>
+      <p className="mt-1 text-sub">응모 기록이 자동으로 저장돼요.</p>
       <button
         type="button"
         className="btn mt-6"

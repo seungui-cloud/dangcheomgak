@@ -264,7 +264,7 @@ try {
   await answer(eventPage, "no");
   await confirm.getByText("응모함에는 기록하지 않았어요").waitFor();
   await page.goto(SITE);
-  await page.getByRole("button", { name: "발표 기다리는 중 0" }).waitFor();
+  await page.getByRole("button", { name: "응모 완료 0" }).waitFor();
   await confirm.close();
   console.log("접수 실패 시 기록하지 않음 확인");
 
@@ -275,7 +275,7 @@ try {
   await answer(eventPage, "yes");
   await confirm.getByText("응모함에 기록했어요.").waitFor();
   await page.goto(SITE);
-  await page.getByRole("button", { name: "발표 기다리는 중 1" }).waitFor();
+  await page.getByRole("button", { name: "응모 완료 1" }).waitFor();
   assert.equal(received.length, 2);
   assert.deepEqual(received[1], {
     plIdx: "PL00000250", puHp1: "010", puHp2: "1234", puHp3: "5678", PQ00001724: "가족 모두 건강하게 해 주세요",

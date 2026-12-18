@@ -153,9 +153,9 @@ try {
   await page.getByRole("button", { name: "응모했어요" }).first().click();
   assert.equal(await tickets.count(), total - 1);
   await page.reload();
-  await page.getByRole("button", { name: "발표 기다리는 중 1" }).click();
-  await page.getByRole("button", { name: "당첨", exact: true }).click();
-  await page.getByRole("button", { name: "결과 1" }).waitFor();
+  await page.getByRole("button", { name: "응모 완료 1" }).click();
+  await page.getByRole("button", { name: "되돌리기" }).click();
+  await page.getByRole("button", { name: "응모 완료 0" }).waitFor();
   console.log(`이벤트 ${total}건 표시, 응모 기록 유지 확인`);
 
   const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));

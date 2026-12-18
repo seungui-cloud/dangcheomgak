@@ -73,7 +73,7 @@ try {
     await page.getByRole("link", { name: "카카오 로그인" }).click();
     await page.getByRole("heading", { name: "카카오로 로그인했어요" }).waitFor();
   };
-  const applied = (page, n) => page.getByRole("button", { name: `발표 기다리는 중 ${n}` }).waitFor();
+  const applied = (page, n) => page.getByRole("button", { name: `응모 완료 ${n}` }).waitFor();
 
   // 로그인 전 기록이 로그인하면 서버로 합쳐진다.
   const pc = await open();
@@ -94,12 +94,12 @@ try {
   await login(phone);
   await phone.goto(SITE);
   await applied(phone, 1);
-  const saved = phone.waitForResponse((r) => r.url().endsWith("/api/records") && r.request().postData().includes("won"));
-  await phone.getByRole("button", { name: /발표 기다리는 중/ }).click();
-  await phone.getByRole("button", { name: "당첨", exact: true }).click();
+  const saved = phone.waitForResponse((r) => r.url().endsWith("/api/records") && r.request().postData().includes("todo"));
+  await phone.getByRole("button", { name: /응모 완료/ }).click();
+  await phone.getByRole("button", { name: "되돌리기" }).click();
   await saved;
   await pc.goto(SITE);
-  await pc.getByRole("button", { name: "결과 1" }).waitFor();
+  await applied(pc, 0);
   console.log("다른 기기와 동기화 확인");
 
   // 쿠키와 저장 내용: 개인정보와 토큰 원문이 없어야 한다.
@@ -147,7 +147,7 @@ try {
   kakao.userId = 2002;
   await login(phone);
   await phone.goto(SITE);
-  await phone.getByRole("button", { name: "결과 0" }).waitFor();
+  await applied(phone, 0);
   assert.equal(await count("users"), 2);
   console.log("로그아웃과 계정 분리 확인");
 
