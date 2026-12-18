@@ -59,8 +59,11 @@ export const canAskAppUpdate = (version: string) => atLeast(version, [0, 6, 1]);
 
 export const askAppUpdate = () => window.dispatchEvent(new CustomEvent("dangcheomgak:update"));
 
-export const openAutoApply = (id: string) =>
-  window.dispatchEvent(new CustomEvent("dangcheomgak:apply", { detail: id }));
+/** 확인 화면에서 사이트가 고른 사람을 미리 골라 두는 것은 0.7.0부터다. 그 전 버전에는 이벤트 id만 보낸다. */
+export const openAutoApply = (id: string, personId: string, version: string) => {
+  const withPerson = personId !== "me" && atLeast(version, [0, 7, 0]);
+  window.dispatchEvent(new CustomEvent("dangcheomgak:apply", { detail: withPerson ? `${id}:${personId}` : id }));
+};
 
 const subscribeNothing = () => () => {};
 

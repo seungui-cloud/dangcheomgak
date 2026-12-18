@@ -341,6 +341,25 @@ try {
   assert.equal(gformReceived[1]["entry.444"], "01055556666");
   assert.equal(gformReceived[1]["entry.222"], "아니오");
   assert.equal("entry.333" in gformReceived[1], false);
+  // 사이트에는 사람까지 담은 키로 기록된다(이름은 담지 않는다).
+  const momId = await page.evaluate(() => JSON.parse(localStorage.getItem("dangcheomgak.companions"))[0].id);
+  await page.waitForFunction(
+    (keys) => keys.every((key) => JSON.parse(localStorage.getItem("dangcheomgak.records") || "{}")[key]?.status === "applied"),
+    ["test-gform", `test-gform:${momId}`],
+  );
+  // 메인에서 사람을 바꾸면 그 사람 기준으로 보이고, 상세 화면의 자동 응모는 그 사람을 미리 골라 둔다.
+  await page.goto(SITE);
+  await page.getByRole("button", { name: /^엄마/ }).click();
+  await page.getByRole("button", { name: "응모 완료 0" }).waitFor();
+  await page.getByRole("link", { name: /서초구/ }).click();
+  await page.getByRole("button", { name: /^나.*응모함/ }).waitFor();
+  const momConfirmOpening = context.waitForEvent("page");
+  await page.getByRole("button", { name: "자동 응모하기" }).click();
+  const momConfirm = await momConfirmOpening;
+  await momConfirm.getByLabel(/엄마 \(박엄마\)/).waitFor();
+  assert.equal(await momConfirm.getByLabel(/엄마 \(박엄마\)/).isChecked(), true);
+  await momConfirm.close();
+  await page.getByRole("button", { name: /^나/ }).click();
   gformReceived.splice(1);
   assert.deepEqual(gformReceived, [{
     "entry.111": "여성", "entry.222": "예", "entry.333": "", "entry.444": "01099998888",
@@ -362,6 +381,7 @@ try {
   await locked.close();
   console.log("로그인이 필요한 폼과 잠긴 칸에서는 멈춤 확인");
   console.log("여러 화면, 끼어드는 화면, 구글 폼식 선택지, 다음 페이지 접수 안내, 다른 번호, 함께 응모할 사람으로 이어서 응모 확인");
+  console.log("사람별 응모 기록, 메인 사람 전환, 상세에서 고른 사람으로 자동 응모 확인");
   console.log("자동 응모 흐름 통과");
 } finally {
   await context.close();

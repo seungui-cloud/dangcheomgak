@@ -1,6 +1,7 @@
 // 자동 응모 확인 화면. 확장 프로그램과 앱이 함께 쓰며, 서로 다른 부분은 platform.js에 있다.
 const $ = (id) => document.getElementById(id);
-const eventId = location.hash.slice(1);
+// 주소의 #는 '이벤트 id' 또는 사이트에서 고른 사람까지 담은 'id:사람'이다.
+const [eventId, wantedPerson] = decodeURIComponent(location.hash.slice(1)).split(":");
 
 const LABELS = {
   name: "이름", phone: "휴대폰 번호", email: "이메일", birth: "생년월일", gender: "성별",
@@ -155,7 +156,8 @@ async function start() {
     const missing = people.length === 0 ? event.fields : missingOf(event, people[0]);
     throw new Error(`내 정보에서 먼저 저장해 주세요: ${missing.map((field) => LABELS[field] ?? field).join(", ")}`);
   }
-  let selected = (people.find((person) => missingOf(event, person).length === 0) ?? people[0]).key;
+  const wanted = wantedPerson && people.find((person) => person.key === `${eventId}:${wantedPerson}`);
+  let selected = (wanted ?? people.find((person) => missingOf(event, person).length === 0) ?? people[0]).key;
   const personOf = () => people.find((person) => person.key === selected);
 
   function pick(key) {

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { prizeEmoji } from "@/lib/categories";
 import { daysUntil, formatDate } from "@/lib/dates";
 import { changeStatus } from "@/lib/account";
+import { ME, recordKey } from "@/lib/store";
 import {
   askAppUpdate,
   canAskAppUpdate,
@@ -207,7 +208,7 @@ function Answers({ answers, applyHref }: { answers: NonNullable<EventItem["answe
   );
 }
 
-function AutoApplyButton({ event }: { event: EventItem }) {
+function AutoApplyButton({ event, personId }: { event: EventItem; personId: string }) {
   const state = useAutoApplyState(requiredRunner(event.auto?.recipe));
   const isApp = useIsApp();
   const version = useVersion();
@@ -215,7 +216,7 @@ function AutoApplyButton({ event }: { event: EventItem }) {
 
   if (state === "ready") {
     return (
-      <button type="button" className={`btn btn-primary ${wide}`} onClick={() => openAutoApply(event.id)}>
+      <button type="button" className={`btn btn-primary ${wide}`} onClick={() => openAutoApply(event.id, personId, version)}>
         자동 응모하기
       </button>
     );
@@ -243,13 +244,22 @@ function AutoApplyButton({ event }: { event: EventItem }) {
   );
 }
 
-export function EventTicket({ event, profile }: { event: EventItem; profile: Profile | null }) {
+/** personId: 누구로 응모하는지. 응모 기록과 자동 응모 확인 화면의 기본 선택에 쓴다. */
+export function EventTicket({
+  event,
+  profile,
+  personId = ME,
+}: {
+  event: EventItem;
+  profile: Profile | null;
+  personId?: string;
+}) {
   const applyHref = event.applyUrl ?? event.url;
   // 정답을 적을 곳이 응모 폼이면 응모 버튼 하나로 복사와 이동을 함께 한다.
   const applyAnswer = event.answers?.find((answer) => answer.url && sameUrl(answer.url, applyHref));
   const todo = event.status === "todo";
   const offersAuto = todo && event.auto !== undefined;
-  const mark = (status: Status) => changeStatus(event.id, status);
+  const mark = (status: Status) => changeStatus(recordKey(event.id, personId), status);
   const facts = [event.host, METHODS[event.method], event.prize && `${prizeEmoji(event)} ${event.prize}`].filter(Boolean);
 
   return (
@@ -269,7 +279,7 @@ export function EventTicket({ event, profile }: { event: EventItem; profile: Pro
       </div>
 
       <div className="ticket-actions grid grid-cols-2 gap-2 px-4 py-3 sm:px-5">
-        {offersAuto && <AutoApplyButton event={event} />}
+        {offersAuto && <AutoApplyButton event={event} personId={personId} />}
         {todo && (
           <>
             <a

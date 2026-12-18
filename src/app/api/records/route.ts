@@ -4,12 +4,21 @@ import { missingSettings, query } from "@/server/db";
 import { getCatalog } from "@/server/catalog";
 import { getUserId, isSameOrigin } from "@/server/session";
 
+/** 함께 응모할 사람은 기기에서 만든 무작위 id로만 구분한다. 이름이나 관계는 서버로 오지 않는다. */
+const PERSON_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** '이벤트 id'(나) 또는 '이벤트 id:사람 id'(함께 응모할 사람) */
+function isRecordKey(key: string, eventIds: Set<string>) {
+  const [eventId, personId, ...rest] = key.split(":");
+  return rest.length === 0 && eventIds.has(eventId) && (personId === undefined || PERSON_ID.test(personId));
+}
+
 /** 이벤트 목록에 있는 id와 정해진 상태만 받는다. 그 밖의 값은 버린다. */
 function sanitize(value: unknown, eventIds: Set<string>): [string, Status, number][] {
   if (!value || typeof value !== "object") return [];
   return Object.entries(value).flatMap(([id, record]): [string, Status, number][] => {
     const { status, at } = (record ?? {}) as { status?: unknown; at?: unknown };
-    const valid = eventIds.has(id) && typeof status === "string" && Object.hasOwn(STATUSES, status);
+    const valid = isRecordKey(id, eventIds) && typeof status === "string" && Object.hasOwn(STATUSES, status);
     if (!valid || typeof at !== "number" || !Number.isFinite(at)) return [];
     return [[id, status as Status, Math.min(Math.max(0, Math.trunc(at)), Date.now())]];
   });

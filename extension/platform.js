@@ -110,7 +110,9 @@ async function apply(event, values, key) {
   const accepted = recipe.done ? await waitDone(tab.id, recipe) : (await finished, await askResult(tab.id));
   if (accepted) {
     const { applied = [] } = await chrome.storage.local.get("applied");
-    await chrome.storage.local.set({ applied: [...new Set([...applied, event.id])] });
+    // 누구로 응모했는지 사이트가 알 수 있게 사람까지 담은 키(이벤트 id 또는 id:사람)를 남긴다.
+    const recorded = key === event.id || key?.startsWith(`${event.id}:`) ? key : event.id;
+    await chrome.storage.local.set({ applied: [...new Set([...applied, recorded])] });
   }
   return accepted;
 }

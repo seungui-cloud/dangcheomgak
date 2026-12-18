@@ -121,9 +121,14 @@ try {
   assert.ok(forged.headers.get("location").endsWith("/account#failed"));
   const junk = await fetch(`${SITE}/api/records`, {
     method: "PUT", headers: { ...headers, origin: SITE },
-    body: JSON.stringify({ records: { nope: { status: "won", at: 1 }, "seocho-2026-12-wish": { status: "hacked", at: 1 } } }),
+    body: JSON.stringify({ records: {
+      nope: { status: "won", at: 1 }, "seocho-2026-12-wish": { status: "hacked", at: 1 },
+      // 함께 응모할 사람은 무작위 id로만 받는다. 이름 같은 값은 버린다.
+      "seocho-2026-12-wish:엄마": { status: "applied", at: 1 },
+      "seocho-2026-12-wish:0b5c4b8e-4a3d-4f7e-9a51-2f6a1c9d8e70": { status: "applied", at: 1 },
+    } }),
   }).then((r) => r.json());
-  assert.deepEqual(Object.keys(junk.records).length, 1);
+  assert.deepEqual(Object.keys(junk.records).sort(), [Object.keys(junk.records).find((key) => !key.includes(":")), "seocho-2026-12-wish:0b5c4b8e-4a3d-4f7e-9a51-2f6a1c9d8e70"].sort());
   console.log("위조 요청 차단과 저장 항목 확인");
 
   // 안드로이드 앱의 카카오톡 로그인: 우리 카카오 앱의 토큰만 받는다.

@@ -69,6 +69,20 @@ export const clearRecords = records.clear;
 export const setStatus = (id: string, status: Status) =>
   records.write({ ...records.read(), [id]: { status, at: Date.now() } });
 
+/** 나. 함께 응모할 사람은 저장할 때 만든 무작위 id로 구분한다. */
+export const ME = "me";
+
+/** 사람별 응모 기록의 키: 나는 이벤트 id, 함께 응모할 사람은 '이벤트 id:사람 id'. 확장·앱도 같은 키를 쓴다. */
+export const recordKey = (eventId: string, personId: string) => (personId === ME ? eventId : `${eventId}:${personId}`);
+
+/** 메인과 상세 화면에서 지금 누구 기준으로 보고 있는지 */
+const person = createStore<string>("dangcheomgak.person", (raw) => {
+  const value = parseJson(raw);
+  return typeof value === "string" ? value : ME;
+});
+export const usePersonId = person.use;
+export const choosePerson = (id: string) => person.write(id);
+
 // 이전 이름(응모메이트)으로 저장한 내 정보를 옮긴다. 정식 공개 전에 지워도 된다.
 if (typeof window !== "undefined") {
   const old = localStorage.getItem("eungmo.profile");

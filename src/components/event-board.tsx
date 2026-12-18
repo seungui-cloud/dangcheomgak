@@ -5,7 +5,8 @@ import { useState } from "react";
 import { PRIZE_KINDS, prizeKinds } from "@/lib/categories";
 import { daysUntil } from "@/lib/dates";
 import { useExtensionConnected } from "@/lib/extension";
-import { useProfile, useRecords } from "@/lib/store";
+import { usePeople, type Person } from "@/lib/people";
+import { choosePerson, recordKey, useProfile, useRecords } from "@/lib/store";
 import { METHODS, type CatalogEvent, type EventItem, type Method } from "@/lib/types";
 import { AnnounceCalendar } from "./announce-calendar";
 import { EventCard } from "./event-card";
@@ -86,19 +87,21 @@ function SetupNotice() {
 
 export function EventBoard({ catalog }: { catalog: CatalogEvent[] }) {
   const records = useRecords();
-  const profile = useProfile();
+  const loaded = usePeople();
   const [tab, setTab] = useState<TabId>("todo");
   const [kind, setKind] = useState<string | null>(null);
   const [prize, setPrize] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [announceOn, setAnnounceOn] = useState<string | null>(null);
 
-  if (!records || profile === undefined) {
+  if (!records || !loaded) {
     return <p className="py-16 text-center text-sub">이벤트를 불러오는 중이에요.</p>;
   }
 
+  // 고른 사람 기준으로 응모 전·응모 완료를 나눈다.
+  const { people, current } = loaded;
   const events = catalog
-    .map((event): EventItem => ({ ...event, status: records[event.id]?.status ?? "todo" }))
+    .map((event): EventItem => ({ ...event, status: records[recordKey(event.id, current.id)]?.status ?? "todo" }))
     .filter((event) => event.status !== "todo" || (daysUntil(event.deadline) ?? 0) >= 0);
   const inTab = events.filter((event) => tabOf(event) === tab && matchesSearch(event, query.trim()));
   const activeKind = KIND_CHOICES.find(({ id }) => id === kind);
@@ -116,6 +119,7 @@ export function EventBoard({ catalog }: { catalog: CatalogEvent[] }) {
     <>
       <SetupNotice />
       <h1 className="sr-only">이벤트</h1>
+      {people.length > 1 && <PersonSwitch people={people} current={current} />}
 
       <label className="flex min-h-12 items-center gap-2 rounded-xl border border-line bg-card px-3.5 focus-within:border-ink">
         <svg aria-hidden viewBox="0 0 24 24" className="size-5 shrink-0 fill-none stroke-sub stroke-2">
@@ -170,6 +174,28 @@ export function EventBoard({ catalog }: { catalog: CatalogEvent[] }) {
         </p>
       )}
     </>
+  );
+}
+
+/** 메인에서 누구 기준으로 볼지 고른다. 함께 응모할 사람이 있을 때만 보인다. */
+function PersonSwitch({ people, current }: { people: Person[]; current: Person }) {
+  return (
+    <div role="group" aria-label="누구로 볼까요" className="-mx-4 mb-3 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none]">
+      {people.map((person) => (
+        <button
+          key={person.id}
+          type="button"
+          aria-pressed={person.id === current.id}
+          onClick={() => choosePerson(person.id)}
+          className={`inline-flex min-h-10 shrink-0 items-center rounded-full border px-4 text-sm font-bold whitespace-nowrap ${
+            person.id === current.id ? "border-ink bg-ink text-white" : "border-line bg-card text-sub"
+          }`}
+        >
+          {person.label}
+          {person.profile?.name && <span className="ml-1 font-normal opacity-80">{person.profile.name}</span>}
+        </button>
+      ))}
+    </div>
   );
 }
 

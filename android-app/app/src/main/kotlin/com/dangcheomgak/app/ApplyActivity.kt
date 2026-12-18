@@ -118,7 +118,8 @@ class ApplyActivity : ComponentActivity() {
         page.primary.setText(R.string.accepted)
         page.secondary.setText(R.string.not_accepted)
         page.primary.setOnClickListener {
-            event?.let { store.addApplied(it.getString("id")) }
+            // 누구로 응모했는지 사이트가 알 수 있게 사람까지 담은 키를 남긴다.
+            if (event != null) store.addApplied(personKey)
             finishWith(true, null)
         }
         page.secondary.setOnClickListener { finishWith(false, null) }
@@ -262,7 +263,7 @@ class ApplyActivity : ComponentActivity() {
             views.page.web.runScript("recipe-runner.js", "DangcheomgakRecipe.isDone(${recipe()})") { result ->
                 if (step != Step.SUBMITTING) return@runScript
                 if (result?.optBoolean("done") == true) {
-                    store.addApplied(event!!.getString("id"))
+                    store.addApplied(personKey)
                     finishWith(true, null)
                 } else {
                     checkDone()
