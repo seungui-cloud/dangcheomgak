@@ -206,42 +206,9 @@ export const CATALOG: CatalogEvent[] = [
     announceDate: "2026-12-23",
     method: "quiz",
     fields: ["name", "phone"],
-    tasks: [],
-    auto: {
-      questions: [],
-      consents: [
-        {
-          label: "정답 O로 응모해요",
-          detail: "문제: 2024년 우리나라 방송 프로그램 수출액은 수입액보다 많다. 방송통계포털 대시보드 기준 수출이 수입보다 많아요.",
-        },
-        {
-          label: "방송통계포털의 개인정보 수집·이용에 동의해요",
-          detail:
-            "목적: 경품 지급. 항목: 이름, 휴대전화번호. 보유: 당첨자 발표 완료 후 파기. 동의하지 않을 수 있지만 그러면 응모할 수 없어요.",
-        },
-      ],
-      recipe: {
-        form: "#mForm",
-        expect: [
-          { selector: "#mTitle", text: "정답 응모하기" },
-          { selector: "#mForm .note", text: "방송 프로그램 수출액은 수입액보다 많다" },
-          { selector: "label[for=uName]", text: "이름" },
-          { selector: "label[for=uPhone]", text: "휴대전화번호" },
-          { selector: "label.agree", text: "개인정보 활용에 동의합니다" },
-          { selector: "#mForm .consent", text: "이름, 휴대전화번호" },
-          { selector: "#mForm .consent", text: "당첨자 발표 완료 후 파기" },
-        ],
-        fields: [
-          { selector: "#uName", value: "profile.name" },
-          { selector: "#uPhone", value: "profile.phone" },
-        ],
-        checks: [{ selector: "input[name=apAns][value=O]" }, { selector: "#agree" }],
-        submit: "#mSubmit",
-        confirm: "이벤트에 참여하시겠습니까?",
-        done: { selector: "#mDone", text: "응모가 완료되었습니다" },
-      },
-    },
-    note: "정답자 중에서 추첨해요. 힌트는 방송통계포털 대시보드의 '방송사 수출입 총괄'이에요. 2024년 수출이 약 6억 1천만 달러, 수입이 약 7천4백만 달러라 정답은 O예요. 휴대폰 번호 하나로 한 번만 응모할 수 있어요.",
+    tasks: ["이벤트 페이지에서 정답 O 고르고 이름·휴대전화번호 입력 후 응모"],
+    answers: [{ label: "퀴즈 정답", text: "O" }],
+    note: "정답자 중에서 추첨해요. 힌트는 방송통계포털 대시보드의 '방송사 수출입 총괄'이에요. 2024년 수출이 약 6억 1천만 달러, 수입이 약 7천4백만 달러라 정답은 O예요. 휴대폰 번호 하나로 한 번만 응모할 수 있어요. 방송통계포털이 자동 응모를 막고 있어 직접 응모해야 해요.",
     verifiedAt: "2026-12-18",
   },
   {
