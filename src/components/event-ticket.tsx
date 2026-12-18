@@ -4,7 +4,15 @@ import Link from "next/link";
 import { useState } from "react";
 import { daysUntil, formatDate } from "@/lib/dates";
 import { changeStatus } from "@/lib/account";
-import { openAutoApply, requiredRunner, useAutoApplyState, useIsApp } from "@/lib/extension";
+import {
+  askAppUpdate,
+  canAskAppUpdate,
+  openAutoApply,
+  requiredRunner,
+  useAutoApplyState,
+  useIsApp,
+  useVersion,
+} from "@/lib/extension";
 import { checkReadiness, describeReadiness } from "@/lib/readiness";
 import { METHODS, PROFILE_LABELS, STATUSES, type EventItem, type Profile, type Status } from "@/lib/types";
 
@@ -152,6 +160,7 @@ function Answers({ answers }: { answers: NonNullable<EventItem["answers"]> }) {
 function AutoApplyButton({ event }: { event: EventItem }) {
   const state = useAutoApplyState(requiredRunner(event.auto?.recipe));
   const isApp = useIsApp();
+  const version = useVersion();
   const wide = "col-span-2 h-12 text-base";
 
   if (state === "ready") {
@@ -161,8 +170,21 @@ function AutoApplyButton({ event }: { event: EventItem }) {
       </button>
     );
   }
+  if (state === "update" && isApp && canAskAppUpdate(version)) {
+    return (
+      <button type="button" className={`btn btn-primary ${wide}`} onClick={askAppUpdate}>
+        앱 업데이트하고 자동 응모하기
+      </button>
+    );
+  }
   if (state === "update" && isApp) {
-    return <p className="col-span-2 py-2 text-center text-sm text-sub">앱을 업데이트하면 자동 응모할 수 있어요.</p>;
+    // 0.6.0까지의 앱은 앱 안에서 새 버전을 받을 수 없다.
+    return (
+      <p className="col-span-2 py-2 text-center text-sm leading-relaxed text-sub">
+        앱을 업데이트하면 자동 응모할 수 있어요. 휴대폰의 Chrome에서 dangcheomgak.vercel.app/install 을 열고
+        안드로이드 앱 받기를 눌러 설치해 주세요. 내 정보와 기록은 그대로 남아요.
+      </p>
+    );
   }
   return (
     <Link href="/install" className={`btn btn-primary ${wide}`}>

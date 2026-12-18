@@ -8,7 +8,7 @@ export default function InstallPage() {
   return (
     <>
       <h1 className="text-2xl font-extrabold tracking-tight">자동 입력 설치</h1>
-      <p className="mt-1 text-sub">컴퓨터용 Chrome에서 쓸 수 있어요.</p>
+      <p className="mt-1 text-sub">컴퓨터용 Chrome 확장 프로그램과 안드로이드 앱이 있어요.</p>
       <ExtensionStatus />
       <section className="mt-4 rounded-xl bg-card p-5 sm:p-7">
         <h2 className="text-lg font-bold">설치 방법</h2>
@@ -29,6 +29,21 @@ export default function InstallPage() {
         <p className="mt-4 text-sm text-sub">
           이미 설치했는데 자동 응모하기를 눌러 이 페이지가 열렸다면, 파일을 새로 받아 다시 설치해 주세요.
         </p>
+      </section>
+      <section id="android" className="mt-4 scroll-mt-20 rounded-xl bg-card p-5 sm:p-7">
+        <h2 className="text-lg font-bold">안드로이드 앱</h2>
+        <ol className="mt-3 grid list-decimal gap-3 pl-5">
+          <li>
+            휴대폰의 Chrome에서{" "}
+            <a href="/app/dangcheomgak.apk" download className="link font-semibold">
+              안드로이드 앱 받기
+            </a>
+            를 눌러요.
+          </li>
+          <li>받은 파일을 열고, 출처를 알 수 없는 앱 설치를 묻으면 Chrome에 한 번 허용해요.</li>
+          <li>설치를 누르면 끝이에요. 이미 앱이 있으면 그 위에 업데이트되고, 내 정보와 기록은 그대로 남아요.</li>
+        </ol>
+        <p className="mt-4 text-sm text-sub">설치한 뒤에는 앱이 새 버전을 스스로 확인해서 업데이트를 안내해요.</p>
       </section>
       <section className="mt-4 rounded-xl bg-card p-5 sm:p-7">
         <h2 className="text-lg font-bold">사용 방법</h2>

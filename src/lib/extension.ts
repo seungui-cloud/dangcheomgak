@@ -15,7 +15,7 @@ function subscribe(listener: () => void) {
   return () => window.removeEventListener("dangcheomgak:connected", onConnected);
 }
 
-const useVersion = () => useSyncExternalStore(subscribe, () => version, () => "");
+export const useVersion = () => useSyncExternalStore(subscribe, () => version, () => "");
 
 /** 이 브라우저에 확장 프로그램이 연결돼 있는지 여부 */
 /** 당첨각 앱 안에서는 앱이 같은 일을 하므로 연결된 것으로 본다. */
@@ -53,6 +53,11 @@ export const useAutoApplyState = (required: number[]): "ready" | "install" | "up
   if (version === "") return isApp ? "ready" : "install";
   return atLeast(version, required) ? "ready" : "update";
 };
+
+/** 앱이 버전을 바로 확인하고 업데이트를 안내하는 것은 0.6.1부터다. */
+export const canAskAppUpdate = (version: string) => atLeast(version, [0, 6, 1]);
+
+export const askAppUpdate = () => window.dispatchEvent(new CustomEvent("dangcheomgak:update"));
 
 export const openAutoApply = (id: string) =>
   window.dispatchEvent(new CustomEvent("dangcheomgak:apply", { detail: id }));

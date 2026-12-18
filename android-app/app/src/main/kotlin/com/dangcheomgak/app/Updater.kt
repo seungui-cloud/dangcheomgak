@@ -28,7 +28,11 @@ import java.security.MessageDigest
 object Updater {
     private const val TAG = "Updater"
     private const val CHANNEL = "app-update"
-    private const val CHECK_EVERY = 6 * 60 * 60 * 1000L
+    /** 앱을 쓰지 않을 때(NewEventsWorker) 확인하는 간격 */
+    const val CHECK_EVERY = 6 * 60 * 60 * 1000L
+
+    /** 앱을 열 때 확인하는 간격. 배포 직후에도 너무 늦지 않게 안내한다. */
+    const val CHECK_ON_OPEN_EVERY = 30 * 60 * 1000L
 
     /** 업데이트 알림을 눌러 앱을 열었음을 알린다. */
     const val EXTRA_UPDATE = "update"
@@ -51,10 +55,10 @@ object Updater {
         return release.takeIf { it.versionCode > BuildConfig.VERSION_CODE }
     }
 
-    fun dueForCheck(context: Context): Boolean {
+    fun dueForCheck(context: Context, every: Long = CHECK_EVERY): Boolean {
         val prefs = context.getSharedPreferences("update", Context.MODE_PRIVATE)
         val now = System.currentTimeMillis()
-        if (now - prefs.getLong("checkedAt", 0) < CHECK_EVERY) return false
+        if (now - prefs.getLong("checkedAt", 0) < every) return false
         prefs.edit { putLong("checkedAt", now) }
         return true
     }

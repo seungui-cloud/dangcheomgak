@@ -25,5 +25,6 @@
     <string name="update_allow_button">허용하러 가기</string>
     <string name="update_now_text">업데이트하는 동안 앱이 잠시 닫혀요. 다시 열면 새 버전이에요.</string>
     <string name="update_now">업데이트</string>
+    <string name="update_latest">이미 최신 버전이에요. 앱을 닫았다가 다시 열어 주세요.</string>
     <string name="later">나중에</string>
 </resources>

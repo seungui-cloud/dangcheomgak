@@ -108,7 +108,7 @@ class MainActivity : ComponentActivity() {
      * 앱을 쓰는 중에는 설치가 앱을 닫아 버리므로, 새 버전이 있으면 한 번 묻고 설치한다.
      * 앱을 쓰지 않을 때는 NewEventsWorker가 묻지 않고 설치한다.
      */
-    private fun checkUpdate() {
+    private fun checkUpdate(asked: Boolean = false) {
         if (!BuildConfig.SELF_UPDATE) return
         waitingRelease?.let { release ->
             if (Updater.canInstall(this)) startUpdate(release)
@@ -117,12 +117,17 @@ class MainActivity : ComponentActivity() {
         // 업데이트 알림을 눌러 들어왔으면 바로 확인한다.
         val fromNotice = intent.getBooleanExtra(Updater.EXTRA_UPDATE, false)
         intent.removeExtra(Updater.EXTRA_UPDATE)
-        if (!fromNotice && !Updater.dueForCheck(this)) return
+        if (!asked && !fromNotice && !Updater.dueForCheck(this, Updater.CHECK_ON_OPEN_EVERY)) return
         thread {
             val release = runCatching { Updater.latest() }
                 .onFailure { Log.w("Updater", "새 버전을 확인하지 못했습니다.", it) }
-                .getOrNull() ?: return@thread
-            runOnUiThread { offerUpdate(release, fromNotice) }
+                .getOrNull()
+            runOnUiThread {
+                when {
+                    release != null -> offerUpdate(release, fromNotice || asked)
+                    asked -> Toast.makeText(this, R.string.update_latest, Toast.LENGTH_SHORT).show()
+                }
+            }
         }
     }
 
@@ -161,6 +166,7 @@ class MainActivity : ComponentActivity() {
     private fun onSiteMessage(message: JSONObject) {
         when (message.optString("type")) {
             "ready" -> reportApplied()
+            "update" -> checkUpdate(asked = true)
             "apply" -> withProfile { profile ->
                 startActivity(
                     Intent(this, ApplyActivity::class.java)

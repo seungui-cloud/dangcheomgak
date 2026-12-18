@@ -3,9 +3,11 @@
   if (window !== window.top) return;
   const send = (message) => DangcheomgakApp.postMessage(JSON.stringify(message));
   const announce = () => {
-    window.dispatchEvent(new CustomEvent("dangcheomgak:connected", { detail: "0.6.0" }));
+    window.dispatchEvent(new CustomEvent("dangcheomgak:connected", { detail: "0.6.1" }));
     send({ type: "ready" });
   };
   window.addEventListener("dangcheomgak:ping", announce);
+  // 0.6.1부터: 사이트의 '앱 업데이트' 버튼
+  window.addEventListener("dangcheomgak:update", () => send({ type: "update" }));
   window.addEventListener("dangcheomgak:apply", ({ detail }) => send({ type: "apply", id: String(detail) }));
 })();
