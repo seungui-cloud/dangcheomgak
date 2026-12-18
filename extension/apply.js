@@ -2,7 +2,11 @@
 const $ = (id) => document.getElementById(id);
 const eventId = location.hash.slice(1);
 
-const LABELS = { name: "이름", phone: "휴대폰 번호", email: "이메일" };
+const LABELS = {
+  name: "이름", phone: "휴대폰 번호", email: "이메일", birth: "생년월일", gender: "성별",
+  zip: "우편번호", address: "주소", addressDetail: "상세주소", instagram: "인스타그램 아이디",
+};
+const SHOWN = { gender: { female: "여성", male: "남성" } };
 
 function element(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
@@ -22,14 +26,35 @@ function today() {
 
 /** 설명서의 값 이름에 실제 값을 연결한다. */
 function collectValues(profile, answers) {
-  const { phone } = profile;
+  const { phone, otherPhones, ...rest } = profile;
   return {
-    ...Object.fromEntries(Object.entries(profile).map(([key, value]) => [`profile.${key}`, value])),
+    "profile.phone": phone,
+    ...Object.fromEntries(Object.entries(rest).map(([key, value]) => [`profile.${key}`, value])),
     "phone.1": phone.slice(0, 3),
     "phone.2": phone.slice(3, -4),
     "phone.3": phone.slice(-4),
     ...Object.fromEntries(Object.entries(answers).map(([key, value]) => [`answer.${key}`, value])),
   };
+}
+
+const formatPhone = (phone) => phone.replace(/^(\d{3})(\d{3,4})(\d{4})$/, "$1-$2-$3");
+
+/** 번호가 여럿이면 이번 응모에 쓸 번호를 고른다. 처음에는 기본 번호 */
+function phoneChoice(profile) {
+  const phones = [profile.phone, ...(profile.otherPhones ?? "").split(",")].filter(Boolean);
+  if (phones.length < 2) return formatPhone(profile.phone);
+  return element(
+    "span",
+    { className: "phones" },
+    ...phones.map((phone, index) =>
+      element(
+        "label",
+        { className: "option" },
+        element("input", { type: "radio", name: "__phone", value: phone, checked: index === 0 }),
+        element("span", { textContent: index === 0 ? `${formatPhone(phone)} (기본)` : formatPhone(phone) }),
+      ),
+    ),
+  );
 }
 
 function render({ title, host, fields, auto }, profile) {
@@ -38,7 +63,7 @@ function render({ title, host, fields, auto }, profile) {
   $("profile").replaceChildren(
     ...fields.flatMap((field) => [
       element("dt", { textContent: LABELS[field] ?? field }),
-      element("dd", { textContent: profile[field] }),
+      field === "phone" ? element("dd", {}, phoneChoice(profile)) : element("dd", { textContent: SHOWN[field]?.[profile[field]] ?? profile[field] }),
     ]),
   );
   $("questions").replaceChildren(
@@ -95,7 +120,12 @@ async function start() {
 
   $("form").onsubmit = async (submitEvent) => {
     submitEvent.preventDefault();
-    const answers = Object.fromEntries([...new FormData($("form"))].map(([key, value]) => [key, value.trim()]));
+    const { __phone: phone, ...answers } = Object.fromEntries(
+      [...new FormData($("form"))].map(([key, value]) => [key, value.trim()]),
+    );
+    // 고른 번호가 저장된 번호 중 하나일 때만 쓴다.
+    const phones = [profile.phone, ...(profile.otherPhones ?? "").split(",")];
+    const chosen = { ...profile, phone: phone && phones.includes(phone) ? phone : profile.phone };
     const blank = event.auto.questions.find(({ id, optional }) => !optional && !answers[id]);
     if (blank) return say(`"${blank.label}"에 답해 주세요.`);
     // 권한 요청은 클릭 직후에만 할 수 있어 가장 먼저 한다.
@@ -105,7 +135,7 @@ async function start() {
     $("primary").disabled = true;
     say("응모하고 있어요. 열린 이벤트 페이지를 확인해 주세요.");
     try {
-      if (await Platform.apply(event, collectValues(profile, answers))) {
+      if (await Platform.apply(event, collectValues(chosen, answers))) {
         $("form").hidden = true;
         say("응모함에 기록했어요.");
       } else {

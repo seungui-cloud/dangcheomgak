@@ -36,6 +36,12 @@
       (el) => !IGNORED_TYPES.includes(el.type) && !known(el),
     );
     if (unknown) return "처음 보는 질문이 생겼어요.";
+    // 구글 폼은 로그인해야 하는 폼이면 칸을 잠가 둔다. 잠긴 칸은 값을 넣어도 보내지지 않는다.
+    if (clean(document.body.textContent).includes("로그인해야 합니다")) return "로그인이 필요한 폼이에요.";
+    const locked = [...form.querySelectorAll(CONTROLS)].find(
+      (el) => !IGNORED_TYPES.includes(el.type) && (el.disabled || el.getAttribute("aria-disabled") === "true"),
+    );
+    if (locked) return "입력할 수 없게 잠긴 칸이 있어요.";
     if (form.querySelector("[class*=captcha i], [id*=captcha i], [src*=captcha i]")) {
       return "자동 입력 방지 문자가 있어요.";
     }

@@ -22,3 +22,5 @@ label.consent input { width: 20px; height: 20px; margin-top: 2px; accent-color: 
 #message { padding: 14px 16px; border-radius: 10px; background: #ffe08a; font-weight: 600; }
 button { min-height: 52px; }
 #back { margin-top: 12px; }
+.phones { display: grid; gap: 6px; font-weight: 400; }
+.phones label.option { margin-top: 0; }

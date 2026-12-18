@@ -8,7 +8,7 @@ import { PROFILE_LABELS, type CatalogEvent, type Profile } from "@/lib/types";
 import { AddressSearch } from "./address-search";
 
 const EMPTY: Profile = {
-  name: "", phone: "", email: "", birth: "", gender: "", zip: "", address: "", addressDetail: "", instagram: "",
+  name: "", phone: "", otherPhones: "", email: "", birth: "", gender: "", zip: "", address: "", addressDetail: "", instagram: "",
 };
 
 const GENDERS = [
@@ -42,17 +42,27 @@ function parseBirth(value: string) {
 }
 
 const isPhone = (value: string) => /^01\d{8,9}$/.test(digits(value));
+
+/** 다른 번호는 화면에서 하이픈 넣은 모양으로, 쉼표로 이어 둔다. */
+const MAX_OTHER_PHONES = 3;
+const splitPhones = (value: string) => (value ? value.split(",") : []);
 const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
 function toProfile(draft: Profile): Profile {
   const trimmed = Object.fromEntries(Object.entries(draft).map(([key, value]) => [key, value.trim()])) as Profile;
-  return { ...trimmed, phone: digits(draft.phone), birth: parseBirth(draft.birth) };
+  const otherPhones = [...new Set(splitPhones(draft.otherPhones).map(digits))]
+    .filter((phone) => phone && phone !== digits(draft.phone))
+    .join(",");
+  return { ...trimmed, phone: digits(draft.phone), otherPhones, birth: parseBirth(draft.birth) };
 }
 
 function validate(draft: Profile) {
   const errors: Partial<Record<keyof Profile, string>> = {};
   if (!draft.name.trim()) errors.name = "이름을 입력해 주세요.";
   if (!isPhone(draft.phone)) errors.phone = "010으로 시작하는 번호를 끝까지 입력해 주세요.";
+  if (splitPhones(draft.otherPhones).some((phone) => !isPhone(phone))) {
+    errors.otherPhones = "다른 번호도 010으로 시작하는 번호를 끝까지 입력해 주세요. 안 쓰는 칸은 지워 주세요.";
+  }
   if (draft.email.trim() && !isEmail(draft.email.trim())) errors.email = "이메일 주소를 다시 확인해 주세요.";
   if (draft.birth && !parseBirth(draft.birth)) errors.birth = "1990.03.07처럼 여덟 자리로 입력해 주세요.";
   return errors;
@@ -81,13 +91,16 @@ function ProfileEditor({ saved, catalog }: { saved: Profile | null; catalog: Cat
     phone: formatPhone(saved?.phone ?? ""),
     birth: formatBirth(saved?.birth ?? ""),
   }));
+  // 빈 칸도 하나의 줄이어야 해서 다른 번호는 따로 둔다.
+  const [others, setOthers] = useState<string[]>(() => splitPhones(saved?.otherPhones ?? "").map(formatPhone));
   const [showErrors, setShowErrors] = useState(false);
   const [message, setMessage] = useState("");
 
-  const errors = validate(draft);
+  const current: Profile = { ...draft, otherPhones: others.filter((phone) => digits(phone)).join(",") };
+  const errors = validate(current);
   const open = catalog.filter((event) => (daysUntil(event.deadline) ?? 0) >= 0);
   const usable = {
-    ...toProfile(draft),
+    ...toProfile(current),
     phone: errors.phone ? "" : digits(draft.phone),
     email: errors.email ? "" : draft.email.trim(),
   };
@@ -107,7 +120,9 @@ function ProfileEditor({ saved, catalog }: { saved: Profile | null; catalog: Cat
       return;
     }
     setShowErrors(false);
-    saveProfile(toProfile(draft));
+    const next = toProfile(current);
+    saveProfile(next);
+    setOthers(splitPhones(next.otherPhones).map(formatPhone));
     setMessage("저장했어요.");
   }
 
@@ -115,12 +130,13 @@ function ProfileEditor({ saved, catalog }: { saved: Profile | null; catalog: Cat
     if (!window.confirm("저장된 내 정보를 모두 삭제할까요? 되돌릴 수 없어요.")) return;
     deleteProfile();
     setDraft(EMPTY);
+    setOthers([]);
     setShowErrors(false);
     setMessage("삭제했어요.");
   }
 
   function field(
-    name: Exclude<keyof Profile, "gender">,
+    name: Exclude<keyof Profile, "gender" | "otherPhones">,
     {
       format,
       required,
@@ -168,6 +184,14 @@ function ProfileEditor({ saved, catalog }: { saved: Profile | null; catalog: Cat
         {field("phone", {
           required: true, type: "tel", inputMode: "numeric", autoComplete: "tel", placeholder: "010-0000-0000", format: formatPhone,
         })}
+        <OtherPhones
+          phones={others}
+          error={showErrors ? errors.otherPhones : undefined}
+          onChange={(next) => {
+            setOthers(next);
+            setMessage("");
+          }}
+        />
         {field("email", { type: "email", autoComplete: "email", placeholder: "name@example.com" })}
         {field("birth", { inputMode: "numeric", autoComplete: "bday", placeholder: "1990.03.07", format: formatBirth })}
         <fieldset className="sm:col-span-2">
@@ -233,5 +257,72 @@ function ProfileEditor({ saved, catalog }: { saved: Profile | null; catalog: Cat
         </div>
       </div>
     </form>
+  );
+}
+
+/** 번호가 여럿인 사람을 위한 다른 번호. 자동 응모 확인 화면에서 이번에 쓸 번호를 고른다. */
+function OtherPhones({
+  phones,
+  error,
+  onChange,
+}: {
+  phones: string[];
+  error?: string;
+  onChange: (phones: string[]) => void;
+}) {
+  const set = onChange;
+  return (
+    <div className="sm:col-span-2">
+      {phones.length > 0 && (
+        <fieldset aria-describedby={error ? "otherPhones-error" : undefined}>
+          <legend id="otherPhones" tabIndex={-1} className="mb-1.5 text-[15px] font-semibold">
+            {PROFILE_LABELS.otherPhones}
+          </legend>
+          <div className="grid gap-2">
+            {phones.map((phone, index) => (
+              <div key={index} className="flex gap-2">
+                <input
+                  aria-label={`다른 번호 ${index + 1}`}
+                  className="field"
+                  type="tel"
+                  inputMode="numeric"
+                  placeholder="010-0000-0000"
+                  value={phone}
+                  onChange={({ target }) => {
+                    // 중간을 고칠 때 커서가 튀지 않도록, 끝에 입력할 때만 바로 모양을 맞춘다.
+                    const atEnd = target.selectionStart === target.value.length;
+                    const next = atEnd ? formatPhone(target.value) : target.value;
+                    set(phones.map((item, i) => (i === index ? next : item)));
+                  }}
+                  onBlur={() => set(phones.map((item, i) => (i === index ? formatPhone(item) : item)))}
+                />
+                <button
+                  type="button"
+                  className="btn h-[52px] shrink-0 px-3.5 text-sm"
+                  onClick={() => set(phones.filter((_, i) => i !== index))}
+                >
+                  빼기
+                </button>
+              </div>
+            ))}
+          </div>
+        </fieldset>
+      )}
+      {error && (
+        <p id="otherPhones-error" className="mt-1.5 text-sm text-stamp">
+          {error}
+        </p>
+      )}
+      {phones.length < MAX_OTHER_PHONES && (
+        <button type="button" className="link mt-1 min-h-11 text-sm font-semibold" onClick={() => set([...phones, ""])}>
+          + 다른 번호 추가
+        </button>
+      )}
+      {phones.length > 0 && (
+        <p className="text-sm text-sub">
+          자동 응모할 때 이번에 쓸 번호를 골라요. 대부분 1인 1회라, 같은 이벤트에 번호만 바꿔 여러 번 내면 당첨이 취소될 수 있어요.
+        </p>
+      )}
+    </div>
   );
 }

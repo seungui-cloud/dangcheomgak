@@ -18,8 +18,10 @@ export type Status = keyof typeof STATUSES;
 
 export type Profile = {
   name: string;
-  /** 숫자만 */
+  /** 숫자만. 응모에 기본으로 쓰는 번호 */
   phone: string;
+  /** 다른 휴대폰 번호들. 숫자만, 쉼표로 구분. 자동 응모 때 어느 번호로 낼지 고른다. */
+  otherPhones: string;
   email: string;
   /** YYYY-MM-DD */
   birth: string;
@@ -33,6 +35,7 @@ export type Profile = {
 export const PROFILE_LABELS: Record<keyof Profile, string> = {
   name: "이름",
   phone: "휴대폰 번호",
+  otherPhones: "다른 휴대폰 번호",
   email: "이메일",
   birth: "생년월일",
   gender: "성별",

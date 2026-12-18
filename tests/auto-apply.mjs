@@ -197,6 +197,11 @@ try {
   await page.goto(`${SITE}/profile`);
   await page.getByLabel("이름").fill("김테스트");
   await page.getByLabel("휴대폰 번호").pressSequentially("01012345678");
+  await page.getByRole("button", { name: "+ 다른 번호 추가" }).click();
+  await page.getByLabel("다른 번호 1").pressSequentially("0109999");
+  await page.getByRole("button", { name: "저장", exact: true }).click();
+  await page.getByText("다른 번호도 010으로 시작하는").waitFor();
+  await page.getByLabel("다른 번호 1").fill("010-9999-8888");
   await page.getByRole("button", { name: "저장", exact: true }).click();
   await page.getByText("저장했어요.").waitFor();
 
@@ -300,16 +305,33 @@ try {
   await gformConfirm.getByText("가짜 구글 폼 설문").waitFor();
   await gformConfirm.getByLabel("여성", { exact: true }).check();
   await gformConfirm.getByLabel("예", { exact: true }).check();
+  // 번호가 여럿이면 이번에 쓸 번호를 고른다.
+  await gformConfirm.getByLabel("010-9999-8888").check();
   const gformOpening = context.waitForEvent("page");
   for (const box of await gformConfirm.getByRole("checkbox").all()) await box.check();
   await gformConfirm.getByRole("button", { name: "동의하고 응모하기" }).click();
   await gformOpening;
   await gformConfirm.getByText("응모함에 기록했어요.").waitFor({ timeout: 30_000 });
   assert.deepEqual(gformReceived, [{
-    "entry.111": "여성", "entry.222": "예", "entry.333": "", "entry.444": "01012345678",
+    "entry.111": "여성", "entry.222": "예", "entry.333": "", "entry.444": "01099998888",
     "entry.555": "동의합니다", "entry.666": "",
   }]);
-  console.log("여러 화면, 끼어드는 화면, 구글 폼식 선택지, 다음 페이지 접수 안내 확인");
+  // 로그인해야 하는 구글 폼은 칸이 잠겨 있다. 채우지 않고 멈춘다.
+  const locked = await context.newPage();
+  await locked.goto("https://www.seocho.go.kr/gform/viewform");
+  await locked.evaluate(() => {
+    document.querySelectorAll("[role=radio]").forEach((el) => el.setAttribute("aria-disabled", "true"));
+    document.body.insertAdjacentHTML("afterbegin", "<p>이 설문지를 작성하려면 로그인해야 합니다.</p>");
+  });
+  await locked.addScriptTag({ path: resolve("extension/recipe-runner.js") });
+  const lockedResult = await locked.evaluate((recipe) => DangcheomgakRecipe.fill(recipe, {}, 0), gformEvent.auto.recipe);
+  assert.deepEqual(lockedResult, { filled: false, problem: "로그인이 필요한 폼이에요." });
+  await locked.evaluate(() => document.querySelector("p").remove());
+  const lockedOnly = await locked.evaluate((recipe) => DangcheomgakRecipe.fill(recipe, { "answer.gender": "여성", "answer.aware": "예" }, 0), gformEvent.auto.recipe);
+  assert.deepEqual(lockedOnly, { filled: false, problem: "입력할 수 없게 잠긴 칸이 있어요." });
+  await locked.close();
+  console.log("로그인이 필요한 폼과 잠긴 칸에서는 멈춤 확인");
+  console.log("여러 화면, 끼어드는 화면, 구글 폼식 선택지, 다음 페이지 접수 안내, 다른 번호로 응모 확인");
   console.log("자동 응모 흐름 통과");
 } finally {
   await context.close();
