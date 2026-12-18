@@ -592,7 +592,7 @@ export const CATALOG: CatalogEvent[] = [
     fields: [],
     tasks: ["네이버 로그인", { text: "한국환경공단 블로그 이웃 추가와 게시물 좋아요", url: "https://blog.naver.com/kecoprumy/224515796822" }, { text: "정답과 인증샷을 네이버 폼에 제출", url: "https://form.naver.com/response/U5jXn9p7Uj" }, { text: "댓글로 친구 태그", url: "https://blog.naver.com/kecoprumy/224515796822" }],
     answers: [
-      { label: "퀴즈 정답", text: "② 깨끗한 환경을 미래 세대까지 이어가는 것" },
+      { label: "퀴즈 정답", text: "② 깨끗한 환경을 미래 세대까지 이어가는 것", url: "https://form.naver.com/response/U5jXn9p7Uj" },
     ],
     note: "공단 미션 '지속가능한 미래, 함께 누리는 환경'이 미래세대까지 깨끗한 환경을 누리게 하겠다는 뜻이라고 같은 글에 나와요. 당첨자는 12월 중 문자로 알려 줘요.",
     verifiedAt: "2026-12-18",
@@ -741,7 +741,7 @@ export const CATALOG: CatalogEvent[] = [
       },
     },
     answers: [
-      { label: "인스타그램 댓글로 남길 정답", text: "X" },
+      { label: "인스타그램 댓글로 남길 정답", text: "X", url: "https://www.instagram.com/daeguwater/" },
     ],
     note: "언 수도관에 뜨거운 물을 바로 부으면 관이 터질 수 있어, 미지근한 물이나 헤어드라이어로 천천히 녹이라는 것이 일반적인 동파 대처 안내예요. 당첨자는 12월 28일 대구상수도사업본부 SNS에 알려요.",
     verifiedAt: "2026-12-18",
@@ -881,7 +881,7 @@ export const CATALOG: CatalogEvent[] = [
     fields: [],
     tasks: [{ text: "NIPA 블로그 이웃 추가", url: "https://blog.naver.com/with_nipa" }, { text: "비밀댓글로 정답 남기기", url: "https://blog.naver.com/with_nipa/224512099145" }, "이웃 추가와 댓글 캡처", { text: "구글 로그인 후 구글 폼에 이름, 연락처, 캡처 제출", url: "https://forms.gle/2WSyp6mXYpMr5HW59" }],
     answers: [
-      { label: "비밀댓글로 남길 정답 (한 번에)", text: "1. 기반 2. 플라이휠 3. 수직 계열화" },
+      { label: "비밀댓글로 남길 정답 (한 번에)", text: "1. 기반 2. 플라이휠 3. 수직 계열화", url: "https://blog.naver.com/with_nipa/224512099145" },
       { label: "자물쇠 1", text: "기반" },
       { label: "자물쇠 2", text: "플라이휠" },
       { label: "자물쇠 3", text: "수직 계열화" },
