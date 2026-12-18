@@ -131,7 +131,7 @@ export type CatalogEvent = {
   tasks: Task[];
   auto?: AutoApply;
   /** 사용자가 댓글이나 폼에 직접 옮겨 적을 정답. 문항마다 복사 버튼이 붙는다. */
-  answers?: { label: string; text: string }[];
+  answers?: { label: string; text: string; url?: string }[];
   note: string;
   /** 주최 측 원문을 마지막으로 확인한 날 */
   verifiedAt: string;

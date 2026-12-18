@@ -97,8 +97,15 @@ export function checkEvent(event: Value): string[] {
     const ok =
       Array.isArray(event.answers) &&
       event.answers.length > 0 &&
-      event.answers.every((answer) => isObject(answer) && isFilled(answer.label, 100) && isFilled(answer.text, 1000));
-    if (!ok) problem("answers는 label과 text가 있는 목록이어야 해요");
+      event.answers.every(
+        (answer) =>
+          isObject(answer) &&
+          Object.keys(answer).every((key) => ["label", "text", "url"].includes(key)) &&
+          isFilled(answer.label, 100) &&
+          isFilled(answer.text, 1000) &&
+          (answer.url === undefined || isHttps(answer.url)),
+      );
+    if (!ok) problem("answers는 label, text, url(https, 선택)이 있는 목록이어야 해요");
   }
 
   if (event.auto !== undefined) checkAuto(event.auto, problem);

@@ -123,22 +123,35 @@ function Details({ event, profile }: { event: EventItem; profile: Profile | null
   );
 }
 
-/** 앱의 WebView처럼 Clipboard API를 막아 둔 곳에서는 예전 방식으로 복사한다. */
+/** 누른 그 순간에 바로 복사한다. 이어서 다른 앱을 열어도 복사가 끝나 있도록 기다리지 않는 방식을 먼저 쓴다. */
+function copyNow(text: string): boolean {
+  const area = document.createElement("textarea");
+  area.value = text;
+  area.setAttribute("readonly", "");
+  area.style.position = "fixed";
+  area.style.opacity = "0";
+  document.body.append(area);
+  area.select();
+  const ok = document.execCommand("copy");
+  area.remove();
+  return ok;
+}
+
 async function writeClipboard(text: string) {
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    const area = document.createElement("textarea");
-    area.value = text;
-    area.setAttribute("readonly", "");
-    area.style.position = "fixed";
-    area.style.opacity = "0";
-    document.body.append(area);
-    area.select();
-    const ok = document.execCommand("copy");
-    area.remove();
-    if (!ok) throw new Error("복사하지 못했어요.");
-  }
+  if (copyNow(text)) return;
+  await navigator.clipboard.writeText(text);
+}
+
+/** 정답을 적을 곳의 이름. 버튼에 '정답 복사하고 인스타 열기'처럼 쓴다. */
+function placeName(url: string) {
+  const host = new URL(url).hostname;
+  const is = (domain: string) => host === domain || host.endsWith(`.${domain}`);
+  if (is("instagram.com")) return "인스타";
+  if (is("blog.naver.com")) return "블로그";
+  if (is("form.naver.com")) return "네이버 폼";
+  if (is("youtube.com") || is("youtu.be")) return "유튜브";
+  if (is("docs.google.com") || is("forms.gle")) return "구글 폼";
+  return "";
 }
 
 /** 댓글이나 폼에 직접 적어야 하는 정답. 찾아 옮겨 적지 않도록 크게 보여 주고 복사하게 한다. */
@@ -155,17 +168,36 @@ function Answers({ answers }: { answers: NonNullable<EventItem["answers"]> }) {
   };
   return (
     <ul className="mt-3 grid gap-2" aria-label="정답">
-      {answers.map((answer, index) => (
-        <li key={index} className="flex items-center gap-3 rounded-lg bg-mark/40 py-2 pr-2 pl-3.5">
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold text-sub">{answer.label}</p>
-            <p className="text-lg leading-snug font-extrabold break-words">{answer.text}</p>
-          </div>
-          <button type="button" className="btn shrink-0 px-3 text-sm" onClick={() => copy(index, answer.text)}>
-            <span aria-live="polite">{copied === index ? "복사했어요" : "정답 복사"}</span>
-          </button>
-        </li>
-      ))}
+      {answers.map((answer, index) => {
+        const done = copied === index;
+        const place = answer.url ? placeName(answer.url) : "";
+        return (
+          <li key={index} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg bg-mark/40 py-2 pr-2 pl-3.5">
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-semibold text-sub">{answer.label}</p>
+              <p className="text-lg leading-snug font-extrabold break-words">{answer.text}</p>
+            </div>
+            {answer.url ? (
+              // 복사를 먼저 하고, 링크가 그대로 새 창(앱에서는 해당 앱)을 연다.
+              <a
+                href={answer.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary w-full text-sm"
+                onClick={() => void copy(index, answer.text)}
+              >
+                <span aria-live="polite">
+                  {done ? "복사했어요. 붙여넣어 주세요" : `정답 복사하고 ${place ? `${place} ` : ""}열기`}
+                </span>
+              </a>
+            ) : (
+              <button type="button" className="btn shrink-0 px-3 text-sm" onClick={() => copy(index, answer.text)}>
+                <span aria-live="polite">{done ? "복사했어요" : "정답 복사"}</span>
+              </button>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }

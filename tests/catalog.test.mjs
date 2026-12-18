@@ -27,6 +27,8 @@ test("위험하거나 틀린 값은 막는다", () => {
   assert.notDeepEqual(broken((event) => (event.deadline = "12월 20일")), []);
   assert.notDeepEqual(broken((event) => (event.typo = 1)), []);
   assert.notDeepEqual(broken((event) => (event.answers = [{ label: "정답", text: "" }])), []);
+  assert.notDeepEqual(broken((event) => (event.answers = [{ label: "정답", text: "X", url: "http://instagram.com" }])), []);
+  assert.deepEqual(broken((event) => (event.answers = [{ label: "정답", text: "X", url: "https://www.instagram.com/x/" }])), []);
   assert.notDeepEqual(checkCatalog([base, base]), []);
 });
 

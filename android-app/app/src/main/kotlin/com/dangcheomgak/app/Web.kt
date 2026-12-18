@@ -25,6 +25,14 @@ val siteOrigin = BuildConfig.SITE_URL.toUri().origin
 /** 이벤트 페이지는 https만 앱에서 연다. 개발용 빌드는 개발 서버도 허용한다. */
 fun canOpenInApp(uri: Uri) = uri.scheme == "https" || (BuildConfig.DEBUG && uri.origin == siteOrigin)
 
+/** 로그인해 둔 전용 앱에서 해야 하는 곳(팔로우, 댓글). 앱 안 화면 대신 그 앱이나 브라우저로 연다. */
+private val OWN_APP_HOSTS = listOf("instagram.com", "youtube.com", "youtu.be", "facebook.com", "threads.net", "threads.com")
+
+fun opensInOwnApp(uri: Uri): Boolean {
+    val host = uri.host?.lowercase() ?: return false
+    return uri.scheme == "https" && OWN_APP_HOSTS.any { host == it || host.endsWith(".$it") }
+}
+
 fun Context.readAsset(name: String) = assets.open(name).bufferedReader().use { it.readText() }
 
 @SuppressLint("SetJavaScriptEnabled")

@@ -43,7 +43,8 @@ class EventActivity : ComponentActivity() {
         views.web.setUp()
         views.web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                if (request.url.scheme in listOf("http", "https")) return false
+                val ownApp = request.isForMainFrame && opensInOwnApp(request.url)
+                if (!ownApp && request.url.scheme in listOf("http", "https")) return false
                 openOutside(request.url)
                 return true
             }

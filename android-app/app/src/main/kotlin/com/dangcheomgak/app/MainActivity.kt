@@ -245,7 +245,9 @@ class MainActivity : ComponentActivity() {
             }
             val staysHere = !request.isForMainFrame || uri.origin == siteOrigin || isKakaoLogin(uri)
             if (staysHere && uri.scheme in listOf("http", "https")) return false
-            if (canOpenInApp(uri)) {
+            if (opensInOwnApp(uri)) {
+                openOutside(uri)
+            } else if (canOpenInApp(uri)) {
                 withProfile { profile ->
                     startActivity(
                         Intent(this@MainActivity, EventActivity::class.java).setData(uri).putExtra(EXTRA_PROFILE, profile),
