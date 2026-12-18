@@ -13,8 +13,8 @@ android {
         applicationId = "com.dangcheomgak.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 10
-        versionName = "0.7.0"
+        versionCode = 11
+        versionName = "0.7.1"
         // 개발 서버로 시험할 때: ./gradlew assembleDebug -PsiteUrl=http://localhost:3210
         val siteUrl = providers.gradleProperty("siteUrl").getOrElse("https://dangcheomgak.vercel.app")
         buildConfigField("String", "SITE_URL", "\"$siteUrl\"")
