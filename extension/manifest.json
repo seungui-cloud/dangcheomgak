@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "당첨각 자동 입력",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "이벤트 응모 폼에 내 정보를 채우고, 확인한 내용으로 응모를 대신 제출하고, 새 이벤트를 알려 줍니다.",
   "minimum_chrome_version": "121",
   "permissions": [

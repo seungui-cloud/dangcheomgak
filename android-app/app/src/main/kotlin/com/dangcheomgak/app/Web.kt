@@ -44,6 +44,12 @@ fun WebView.setUp() {
     settings.domStorageEnabled = true
     settings.allowFileAccess = false
     settings.allowContentAccess = false
+    // 폭을 고정한 페이지(예: width=720)도 화면에 맞게 줄여 다 보이게 하고, 손가락으로 확대할 수 있게 한다.
+    settings.useWideViewPort = true
+    settings.loadWithOverviewMode = true
+    settings.setSupportZoom(true)
+    settings.builtInZoomControls = true
+    settings.displayZoomControls = false
 }
 
 /** 나 */
