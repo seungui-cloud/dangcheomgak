@@ -19,6 +19,7 @@
 
 body {
   background: var(--color-ground);
+  -webkit-tap-highlight-color: transparent;
   color: var(--color-ink);
   word-break: keep-all;
   overflow-wrap: anywhere;
@@ -30,45 +31,32 @@ body {
 }
 
 @layer components {
-  /* 응모권: 본문과 마감일 사이에 절취선과 홈이 있다. 좁은 화면에서는 마감일이 위로 올라간다. */
+  /* 응모권: 내용과 버튼 사이에 절취선이 있고, 양쪽 끝에 반원 홈이 파여 있다. */
   .ticket {
-    --notch: 9px;
-    --stub: 3.25rem;
-    display: grid;
-    grid-template-rows: var(--stub) auto;
+    overflow: clip;
+    border-radius: 14px;
     background: var(--color-card);
-    border-radius: 12px;
-    mask:
-      radial-gradient(circle var(--notch) at 0 var(--stub), #0000 98%, #000) left / 51% 100% no-repeat,
-      radial-gradient(circle var(--notch) at 100% var(--stub), #0000 98%, #000) right / 51% 100% no-repeat;
+    box-shadow: 0 1px 2px rgb(28 33 64 / 6%);
   }
-  .ticket-stub {
-    order: -1;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-inline: 16px;
-    border-bottom: 2px dashed var(--color-line);
+  .ticket-actions {
+    position: relative;
+    border-top: 2px dashed var(--color-line);
   }
-  @media (width >= 40rem) {
-    .ticket {
-      --stub: 6.5rem;
-      grid-template: auto / minmax(0, 1fr) var(--stub);
-      mask:
-        radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, #0000 98%, #000) top / 100% 51% no-repeat,
-        radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
-    }
-    .ticket-stub {
-      order: 0;
-      flex-direction: column;
-      justify-content: center;
-      gap: 0;
-      margin: 14px 0;
-      border-bottom: 0;
-      border-left: 2px dashed var(--color-line);
-      padding-inline: 8px;
-      text-align: center;
-    }
+  .ticket-actions::before,
+  .ticket-actions::after {
+    content: "";
+    position: absolute;
+    top: -10px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--color-ground);
+  }
+  .ticket-actions::before {
+    left: -9px;
+  }
+  .ticket-actions::after {
+    right: -9px;
   }
   .btn {
     display: inline-flex;
@@ -85,6 +73,9 @@ body {
   }
   .btn:hover {
     border-color: var(--color-ink);
+  }
+  .btn:active {
+    transform: scale(0.98);
   }
   .btn-primary {
     border-color: var(--color-ink);

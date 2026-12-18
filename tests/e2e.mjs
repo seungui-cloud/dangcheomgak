@@ -68,7 +68,9 @@ try {
   await shot("1-home-first");
 
   const card = (title) => page.locator("li.ticket", { hasText: title });
-  await card("국민연금").getByText("내 정보를 저장하면").waitFor();
+  // 접어 둔 응모 조건을 펼치면 필요한 정보가 보인다.
+  await card("하반기호 초성 퀴즈").getByText("응모 조건과 안내").click();
+  await card("하반기호 초성 퀴즈").getByText("필요한 정보").waitFor();
 
   await page.goto(`${SITE}/profile`);
   await shot("2-profile-empty");
@@ -86,10 +88,10 @@ try {
   await page.getByText("저장했어요.").waitFor();
 
   await page.goto(SITE);
-  await card("국민연금").getByText("정보가 더 필요해요: 이메일").waitFor();
+  await card("하반기호 초성 퀴즈").getByText("정보가 더 필요해요: 이메일").waitFor();
   await card("서초구").getByText("내 정보로 응모할 수 있어요").waitFor();
   await shot("3-home-missing");
-  await card("국민연금").getByRole("link", { name: "입력하기" }).click();
+  await card("하반기호 초성 퀴즈").getByRole("link", { name: "입력하기" }).click();
   await page.waitForURL(/profile#email/);
   await page.getByLabel("이메일").fill("tester@example.com");
   await page.getByText("여성", { exact: true }).click();
@@ -101,7 +103,7 @@ try {
   await page.getByRole("button", { name: "저장", exact: true }).click();
   await page.getByText("저장했어요.").waitFor();
   await page.goto(SITE);
-  await card("국민연금").getByText("내 정보로 응모할 수 있어요").waitFor();
+  await card("하반기호 초성 퀴즈").getByText("내 정보로 응모할 수 있어요").waitFor();
   console.log("참여 가능 여부 표시 확인");
 
   await page.goto(`${SITE}/install`);

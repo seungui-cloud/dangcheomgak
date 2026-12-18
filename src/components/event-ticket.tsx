@@ -7,7 +7,8 @@ import { openAutoApply, useAutoApplyState, useIsApp } from "@/lib/extension";
 import { checkReadiness, describeReadiness } from "@/lib/readiness";
 import { METHODS, PROFILE_LABELS, STATUSES, type EventItem, type Profile, type Status } from "@/lib/types";
 
-function Stub({ event }: { event: EventItem }) {
+/** 마감일(응모함에서는 발표일)까지 남은 날. 하루 이내면 빨갛게 보인다. */
+function Due({ event }: { event: EventItem }) {
   const announcing = event.status === "applied";
   const date = announcing ? event.announceDate : event.deadline;
   const days = daysUntil(date);
@@ -19,122 +20,163 @@ function Stub({ event }: { event: EventItem }) {
   else if (days !== null) headline = days > 0 ? `D-${days}` : announcing ? "발표됨" : "마감";
 
   const urgent = !finished && days !== null && days >= 0 && days <= 1;
+  const tone = urgent ? "bg-stamp text-white" : event.status === "won" ? "bg-ok text-white" : "bg-ink text-white";
   return (
-    <div className="ticket-stub">
-      <span className="text-xs text-sub">{finished ? "결과" : announcing ? "당첨 발표" : "응모 마감"}</span>
-      <strong
-        className={`text-xl font-extrabold tabular-nums ${
-          urgent ? "text-stamp" : event.status === "won" ? "text-ok" : ""
-        }`}
-      >
-        {headline}
-      </strong>
-      {!finished && date && <span className="text-xs text-sub">{formatDate(date)}</span>}
+    <div className="flex items-center gap-2 text-[13px]">
+      <strong className={`rounded-md px-2 py-0.5 font-extrabold tabular-nums ${tone}`}>{headline}</strong>
+      <span className="text-sub">
+        {finished ? "결과" : announcing ? "당첨 발표" : "응모 마감"}
+        {!finished && date && ` ${formatDate(date)}`}
+      </span>
     </div>
   );
 }
 
 const LEVEL_STYLE = {
-  ready: "text-ok",
-  check: "text-ink",
-  missing: "text-stamp",
-  blocked: "text-stamp",
+  ready: { text: "text-ok", dot: "bg-ok" },
+  check: { text: "text-ink", dot: "bg-[#d29b00]" },
+  missing: { text: "text-stamp", dot: "bg-stamp" },
+  blocked: { text: "text-stamp", dot: "bg-stamp" },
 } as const;
 
-/** 필요한 정보와, 저장한 정보로 응모할 수 있는지를 보여 준다. */
-function Requirements({ event, profile }: { event: EventItem; profile: Profile | null }) {
+/** 저장한 정보로 응모할 수 있는지 한 줄로 알려 준다. */
+function Readiness({ event, profile }: { event: EventItem; profile: Profile | null }) {
+  if (!profile) return null;
   const readiness = checkReadiness(event, profile);
+  const style = LEVEL_STYLE[readiness.level];
   return (
-    <div className="mt-3 rounded-lg bg-ground/60 px-3.5 py-3 text-sm">
-      {profile ? (
-        <p className={`font-bold ${LEVEL_STYLE[readiness.level]}`}>
-          {describeReadiness(readiness)}
-          {readiness.missing.length > 0 && (
-            <Link href={`/profile#${readiness.missing[0]}`} className="link ml-2 inline-block py-1 text-ink">
-              입력하기
-            </Link>
+    <p className={`mt-3 flex items-start gap-2 text-sm font-semibold ${style.text}`}>
+      <span aria-hidden="true" className={`mt-[7px] size-1.5 shrink-0 rounded-full ${style.dot}`} />
+      <span>
+        {describeReadiness(readiness)}
+        {readiness.missing.length > 0 && (
+          <Link href={`/profile#${readiness.missing[0]}`} className="link ml-2 text-ink">
+            입력하기
+          </Link>
+        )}
+      </span>
+    </p>
+  );
+}
+
+/** 필요한 정보, 직접 할 일, 주최 측 안내. 목록이 길어지지 않게 접어 둔다. */
+function Details({ event, profile }: { event: EventItem; profile: Profile | null }) {
+  return (
+    <details className="group mt-3 rounded-lg bg-ground/60 text-sm">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-3.5 font-semibold text-sub [&::-webkit-details-marker]:hidden">
+        응모 조건과 안내
+        <svg aria-hidden="true" viewBox="0 0 12 8" className="w-3 transition-transform group-open:rotate-180">
+          <path d="m1 1.5 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+      </summary>
+      <div className="px-3.5 pb-3.5">
+        <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5">
+          <dt className="text-sub">필요한 정보</dt>
+          <dd className="flex flex-wrap gap-x-3 gap-y-1">
+            {event.fields.map((field) => {
+              const has = Boolean(profile?.[field]);
+              return (
+                <span key={field} className={has ? "font-semibold text-ok" : "font-semibold"}>
+                  {PROFILE_LABELS[field]}
+                  {profile && (
+                    <>
+                      <span aria-hidden="true"> {has ? "✓" : "✕"}</span>
+                      <span className="sr-only">{has ? " 저장됨" : " 없음"}</span>
+                    </>
+                  )}
+                </span>
+              );
+            })}
+          </dd>
+          {event.tasks.length > 0 && (
+            <>
+              <dt className="text-sub">직접 할 일</dt>
+              <dd>{event.tasks.join(", ")}</dd>
+            </>
           )}
-        </p>
-      ) : (
-        <p className="font-bold">내 정보를 저장하면 응모할 수 있는지 알려 드려요</p>
-      )}
-      <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5">
-        <dt className="text-sub">필요한 정보</dt>
-        <dd className="flex flex-wrap gap-x-3 gap-y-1">
-          {event.fields.map((field) => {
-            const has = Boolean(profile?.[field]);
-            return (
-              <span key={field} className={has ? "font-semibold text-ok" : "font-semibold"}>
-                {PROFILE_LABELS[field]}
-                {profile && (
-                  <>
-                    <span aria-hidden="true"> {has ? "✓" : "✕"}</span>
-                    <span className="sr-only">{has ? " 저장됨" : " 없음"}</span>
-                  </>
-                )}
-              </span>
-            );
-          })}
-        </dd>
-        <dt className="text-sub">직접 할 일</dt>
-        <dd>{event.tasks.join(", ")}</dd>
-      </dl>
-    </div>
+        </dl>
+        {event.note && <p className="mt-2.5 leading-relaxed text-sub">{event.note}</p>}
+      </div>
+    </details>
+  );
+}
+
+function AutoApplyButton({ event }: { event: EventItem }) {
+  const recipe = event.auto?.recipe;
+  const state = useAutoApplyState(Boolean(recipe?.confirm || recipe?.done));
+  const isApp = useIsApp();
+  const wide = "col-span-2 h-12 text-base";
+
+  if (state === "ready") {
+    return (
+      <button type="button" className={`btn btn-primary ${wide}`} onClick={() => openAutoApply(event.id)}>
+        자동 응모하기
+      </button>
+    );
+  }
+  if (state === "update" && isApp) {
+    return <p className="col-span-2 py-2 text-center text-sm text-sub">앱을 업데이트하면 자동 응모할 수 있어요.</p>;
+  }
+  return (
+    <Link href="/install" className={`btn btn-primary ${wide}`}>
+      {state === "update" ? "업데이트하고 자동 응모하기" : "자동 응모하기"}
+    </Link>
   );
 }
 
 export function EventTicket({ event, profile }: { event: EventItem; profile: Profile | null }) {
-  const recipe = event.auto?.recipe;
-  const autoState = useAutoApplyState(Boolean(recipe?.confirm || recipe?.done));
-  const isApp = useIsApp();
-  const offersAuto = event.status === "todo" && event.auto !== undefined;
+  const todo = event.status === "todo";
+  const offersAuto = todo && event.auto !== undefined;
   const mark = (status: Status) => changeStatus(event.id, status);
   const facts = [event.host, METHODS[event.method], event.prize].filter(Boolean);
 
   return (
     <li className="ticket">
-      <div className="min-w-0 p-4 sm:p-5">
-        <h3 className="text-[17px] leading-snug font-bold">{event.title}</h3>
-        <p className="mt-1 text-sm text-sub">{facts.join(", ")}</p>
-        {event.status === "todo" && <Requirements event={event} profile={profile} />}
-        {event.note && <p className="mt-2 text-sm text-sub">{event.note}</p>}
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          {offersAuto &&
-            (autoState === "ready" ? (
-              <button type="button" className="btn btn-primary" onClick={() => openAutoApply(event.id)}>
-                자동 응모하기
-              </button>
-            ) : autoState === "update" && isApp ? (
-              <span className="text-sm text-sub">앱을 업데이트하면 자동 응모할 수 있어요.</span>
-            ) : (
-              <Link href="/install" className="btn btn-primary">
-                {autoState === "update" ? "업데이트하고 자동 응모하기" : "자동 응모하기"}
-              </Link>
-            ))}
-          <a
-            href={event.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`btn ${event.status === "todo" && !offersAuto ? "btn-primary" : ""}`}
-          >
-            {event.status === "todo" ? "응모하러 가기" : "페이지 열기"}
-          </a>
-          {event.status === "todo" && (
+      <div className="px-4 pt-4 pb-4 sm:px-5">
+        <div className="flex items-center justify-between gap-2">
+          <Due event={event} />
+          {offersAuto && (
+            <span className="rounded-md bg-mark px-2 py-0.5 text-xs font-bold whitespace-nowrap">자동 응모</span>
+          )}
+        </div>
+        <h3 className="mt-2.5 text-[17px] leading-snug font-bold">{event.title}</h3>
+        <p className="mt-1 text-sm text-sub">{facts.join(" · ")}</p>
+        {todo && <Readiness event={event} profile={profile} />}
+        <Details event={event} profile={profile} />
+      </div>
+
+      <div className="ticket-actions grid grid-cols-2 gap-2 px-4 py-3 sm:px-5">
+        {offersAuto && <AutoApplyButton event={event} />}
+        {todo && (
+          <>
+            <a
+              href={event.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`btn ${offersAuto ? "" : "btn-primary"}`}
+            >
+              {offersAuto ? "직접 응모하기" : "응모하러 가기"}
+            </a>
             <button type="button" className="btn" onClick={() => mark("applied")}>
               응모했어요
             </button>
-          )}
-          {event.status === "applied" && (
-            <>
-              <button type="button" className="btn" onClick={() => mark("won")}>
-                당첨
-              </button>
-              <button type="button" className="btn" onClick={() => mark("lost")}>
-                미당첨
-              </button>
-            </>
-          )}
-          {event.status !== "todo" && (
+          </>
+        )}
+        {event.status === "applied" && (
+          <>
+            <button type="button" className="btn" onClick={() => mark("won")}>
+              당첨
+            </button>
+            <button type="button" className="btn" onClick={() => mark("lost")}>
+              미당첨
+            </button>
+          </>
+        )}
+        {!todo && (
+          <div className="col-span-2 flex items-center justify-between">
+            <a href={event.url} target="_blank" rel="noopener noreferrer" className="link min-h-11 content-center text-sm text-sub">
+              페이지 열기
+            </a>
             <button
               type="button"
               className="link min-h-11 px-2 text-sm text-sub"
@@ -142,10 +184,9 @@ export function EventTicket({ event, profile }: { event: EventItem; profile: Pro
             >
               되돌리기
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
-      <Stub event={event} />
     </li>
   );
 }

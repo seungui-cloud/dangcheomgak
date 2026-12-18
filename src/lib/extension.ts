@@ -41,7 +41,8 @@ const atLeast = (version: string, min: number[]) => {
 export const useAutoApplyState = (needsLatest: boolean): "ready" | "install" | "update" => {
   const isApp = useIsApp();
   const version = useVersion();
-  if (version === "") return isApp ? (needsLatest ? "update" : "ready") : "install";
+  // 앱은 열리자마자 연결을 알리므로, 그 사이에는 바로 쓸 수 있는 것으로 보여 준다.
+  if (version === "") return isApp ? "ready" : "install";
   if (version === "0.1.0") return "update";
   return needsLatest && !atLeast(version, LATEST_RUNNER) ? "update" : "ready";
 };

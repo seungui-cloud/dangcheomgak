@@ -9,7 +9,7 @@ export default function ProfilePage() {
     <>
       <h1 className="text-2xl font-extrabold tracking-tight">내 정보</h1>
       <p className="mt-1 max-w-prose text-sub">
-        응모 폼에 채울 정보예요. 서버로 보내지 않고 이 브라우저에만 저장하니, 함께 쓰는 컴퓨터에서는 저장하지
+        응모 폼에 채울 정보예요. 서버로 보내지 않고 이 기기에만 저장하니, 여럿이 함께 쓰는 기기에서는 저장하지
         마세요.
       </p>
       <ProfileForm catalog={CATALOG} />

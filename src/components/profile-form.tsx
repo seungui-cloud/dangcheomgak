@@ -162,7 +162,7 @@ function ProfileEditor({ saved, catalog }: { saved: Profile | null; catalog: Cat
   }
 
   return (
-    <form noValidate onSubmit={submit} className="mt-6 overflow-hidden rounded-2xl bg-card">
+    <form noValidate onSubmit={submit} className="mt-6 overflow-clip rounded-2xl bg-card">
       <Section title="기본 정보" hint="이름과 휴대폰 번호는 거의 모든 이벤트에서 물어봐요.">
         {field("name", { required: true, autoComplete: "name", placeholder: "홍길동" })}
         {field("phone", {
@@ -211,13 +211,16 @@ function ProfileEditor({ saved, catalog }: { saved: Profile | null; catalog: Cat
         {field("instagram", { placeholder: "@ 없이 입력", autoCapitalize: "none", className: "sm:col-span-2" })}
       </Section>
 
-      <div className="px-5 py-6 sm:px-8">
-        <p className="font-semibold" aria-live="polite">
-          지금 입력한 정보로 이벤트 {open.length}건 중 <span className="text-ok">{ready}건</span>의 응모 정보가 준비돼요.
+      {/* 휴대폰에서는 저장 버튼이 하단 메뉴 바로 위에 붙어 있어 긴 폼 중간에서도 누를 수 있다. */}
+      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 border-t border-line bg-card/95 px-5 pt-3 pb-4 backdrop-blur sm:static sm:border-0 sm:px-8 sm:pt-6 sm:pb-0">
+        <p className="text-sm font-semibold sm:text-base" aria-live="polite">
+          이벤트 {open.length}건 중 <span className="text-ok">{ready}건</span>의 응모 정보가 준비돼요.
         </p>
-        <button type="submit" className="btn btn-primary mt-4 h-[52px] w-full text-base">
+        <button type="submit" className="btn btn-primary mt-3 h-[52px] w-full text-base sm:mt-4">
           저장
         </button>
+      </div>
+      <div className="px-5 pb-4 sm:px-8 sm:pb-6">
         <div className="mt-2 flex min-h-11 items-center justify-between">
           <p role="status" className="font-semibold text-ok">
             {message}
