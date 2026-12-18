@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { prizeEmoji } from "@/lib/categories";
 import { daysUntil, formatDate } from "@/lib/dates";
 import { changeStatus } from "@/lib/account";
 import {
@@ -242,7 +243,7 @@ export function EventTicket({ event, profile }: { event: EventItem; profile: Pro
   const todo = event.status === "todo";
   const offersAuto = todo && event.auto !== undefined;
   const mark = (status: Status) => changeStatus(event.id, status);
-  const facts = [event.host, METHODS[event.method], event.prize].filter(Boolean);
+  const facts = [event.host, METHODS[event.method], event.prize && `${prizeEmoji(event)} ${event.prize}`].filter(Boolean);
 
   return (
     <li className="ticket">

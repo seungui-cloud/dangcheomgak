@@ -5,7 +5,6 @@ import { useState } from "react";
 import { PRIZE_KINDS, prizeKinds } from "@/lib/categories";
 import { daysUntil } from "@/lib/dates";
 import { useExtensionConnected } from "@/lib/extension";
-import { checkReadiness } from "@/lib/readiness";
 import { useProfile, useRecords } from "@/lib/store";
 import { METHODS, type CatalogEvent, type EventItem, type Method } from "@/lib/types";
 import { AnnounceCalendar } from "./announce-calendar";
@@ -28,12 +27,14 @@ function urgency(event: EventItem) {
   return days >= 0 ? days : 20_000 - days;
 }
 
-type Choice = { id: string; label: string; test: (event: EventItem) => boolean };
+/** urgent: 오늘 마감처럼 놓치면 안 되는 분류. 빨갛게 보인다. */
+type Choice = { id: string; label: string; test: (event: EventItem) => boolean; urgent?: boolean };
 
 const SOON_DAYS = 3;
 
 /** 응모 방식 줄: 자동 응모, 마감 임박, 퀴즈·설문 등. 경품 줄과 하나씩 함께 고를 수 있다. */
 const KIND_CHOICES: Choice[] = [
+  { id: "today", label: "오늘 마감", urgent: true, test: (event) => event.status === "todo" && daysUntil(event.deadline) === 0 },
   { id: "auto", label: "자동 응모", test: (event) => Boolean(event.auto) },
   {
     id: "soon",
@@ -50,9 +51,9 @@ const KIND_CHOICES: Choice[] = [
   })),
 ];
 
-const PRIZE_CHOICES: Choice[] = PRIZE_KINDS.map(({ id, label }) => ({
+const PRIZE_CHOICES: Choice[] = PRIZE_KINDS.map(({ id, emoji, label }) => ({
   id,
-  label,
+  label: `${emoji} ${label}`,
   test: (event: EventItem) => prizeKinds(event).includes(id),
 }));
 
@@ -110,22 +111,13 @@ export function EventBoard({ catalog }: { catalog: CatalogEvent[] }) {
     .filter((event) => !pickedDay || event.announceDate === pickedDay)
     .sort((a, b) => urgency(a) - urgency(b));
   const filtering = Boolean(query.trim() || activeKind || activePrize || pickedDay);
-  const open = events.filter((event) => event.status === "todo");
-  const ready = open.filter((event) => ["ready", "check"].includes(checkReadiness(event, profile).level)).length;
-  const dueToday = events.filter((event) => event.status === "todo" && daysUntil(event.deadline) === 0).length;
 
   return (
     <>
       <SetupNotice />
       <h1 className="sr-only">이벤트</h1>
-      <p className="text-[15px] text-sub">
-        {profile && open.length > 0
-          ? `응모 전 ${open.length}건 중 ${ready}건은 내 정보가 모두 준비됐어요.`
-          : "주최 측 공고를 확인한 무료 이벤트예요."}
-        {dueToday > 0 && <strong className="text-stamp"> 오늘 마감 {dueToday}건</strong>}
-      </p>
 
-      <label className="mt-4 flex min-h-12 items-center gap-2 rounded-xl border border-line bg-card px-3.5 focus-within:border-ink">
+      <label className="flex min-h-12 items-center gap-2 rounded-xl border border-line bg-card px-3.5 focus-within:border-ink">
         <svg aria-hidden viewBox="0 0 24 24" className="size-5 shrink-0 fill-none stroke-sub stroke-2">
           <circle cx="11" cy="11" r="7" />
           <path d="m20 20-3.5-3.5" strokeLinecap="round" />
@@ -207,6 +199,7 @@ function ChoiceRow({
           key={choice.id}
           label={choice.label}
           count={choice.count}
+          urgent={choice.urgent}
           on={choice.id === value}
           onClick={() => onChange(choice.id === value ? null : choice.id)}
         />
@@ -215,14 +208,33 @@ function ChoiceRow({
   );
 }
 
-function FilterChip({ label, count, on, onClick }: { label: string; count: number; on: boolean; onClick: () => void }) {
+function FilterChip({
+  label,
+  count,
+  on,
+  urgent = false,
+  onClick,
+}: {
+  label: string;
+  count: number;
+  on: boolean;
+  urgent?: boolean;
+  onClick: () => void;
+}) {
+  const tone = urgent
+    ? on
+      ? "border-stamp bg-stamp text-white"
+      : "border-stamp/40 bg-card text-stamp"
+    : on
+      ? "border-ink bg-ink text-white"
+      : "border-line bg-card text-sub";
   return (
     <button
       type="button"
       aria-pressed={on}
       onClick={onClick}
       className={`inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full border px-3 text-sm font-semibold whitespace-nowrap ${
-        on ? "border-ink bg-ink text-white" : "border-line bg-card text-sub"
+        tone
       }`}
     >
       {label} <span className="tabular-nums font-normal">{count}</span>
