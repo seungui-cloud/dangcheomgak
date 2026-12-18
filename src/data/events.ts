@@ -1130,4 +1130,53 @@ export const CATALOG: CatalogEvent[] = [
     note: "정답자 중 뉴스레터를 실제로 구독한 사람만 추첨해요. 구독한 이메일과 응모 이메일이 같아야 해요. 당첨자는 12월 중 따로 알려요.",
     verifiedAt: "2026-12-18",
   },
+  {
+    id: "rda-green-magazine-2026-12-quiz",
+    title: "농촌진흥청 그린매거진 12월호 초성퀴즈",
+    host: "농촌진흥청",
+    url: "https://blog.naver.com/PostView.naver?blogId=rda2448&logNo=224494639692",
+    applyUrl: "https://form.naver.com/response/Jzts7iAoZgG",
+    prize: "지내들영농조합법인 삼색 보리쌀, 5명",
+    deadline: "2026-12-18",
+    announceDate: "",
+    method: "quiz",
+    fields: ["name", "phone", "email", "instagram", "address"],
+    tasks: [
+      { text: "그린매거진 인스타그램 팔로우", url: "https://www.instagram.com/greenmagazine_rda/" },
+      "네이버 폼에서 주소검색으로 주소 넣고 제출",
+      { text: "인스타그램 이벤트 게시물에 '참여 완료' 댓글", url: "https://www.instagram.com/greenmagazine_rda/" },
+    ],
+    auto: {
+      questions: [],
+      consents: [
+        { label: "정답을 '제주흑우'로 적어 응모해요", detail: "제주 토종 검은 소로 2013년 천연기념물로 지정됐어요. 공고의 힌트(제주 재래 소, 농촌진흥청 씨수소 정액 동결 보존)와 맞아요." },
+        { label: "인스타그램 팔로우와 뉴스레터 구독에 '네'로 답해요", detail: "응모 전에 그린매거진 인스타그램을 팔로우해 주세요. 뉴스레터는 적은 이메일로 구독 신청돼요." },
+        { label: "농촌진흥청 그린매거진의 개인정보 수집·이용에 동의해요", detail: "항목: 이름, 연락처, 주소. 경품 발송에만 쓰고 당첨자 발표 후 일주일 뒤 파기해요." },
+      ],
+      recipe: {
+        url: "https://form.naver.com/response/Jzts7iAoZgG",
+        stopBeforeSubmit: true,
+        form: "form.nsv_survey_reply",
+        expect: [
+          { selector: "form.nsv_survey_reply", text: "정답은 무엇일까요?" },
+          { selector: "form.nsv_survey_reply", text: "그린매거진 인스타그램을 팔로우하셨나요?" },
+        ],
+        fields: [
+          { selector: "#nsv-survey-question-2-short-text-input", value: "text:제주흑우" },
+          { selector: "#nsv-survey-question-4-short-text-input", value: "profile.instagram" },
+          { selector: "#nsv-survey-question-6-short-text-input", value: "profile.email" },
+          { selector: "input[type=text][placeholder^='이름']", value: "profile.name" },
+          { selector: "input[type=tel].nsv_survey_question_respondent_input", value: "profile.phone" },
+        ],
+        checks: [
+          { selector: "#nsv-survey-question-3-item-0" },
+          { selector: "#nsv-survey-question-5-item-0" },
+          { selector: "#nsv-survey-question-personal-info-agree-v2-10-0" },
+        ],
+      },
+    },
+    answers: [{ label: "초성퀴즈 정답", text: "제주흑우" }],
+    note: "주소는 폼의 '주소검색'으로만 넣을 수 있어서, 자동 입력은 나머지 칸을 채운 뒤 멈춰요. 주소를 넣고 제출을 눌러 주세요. 인스타그램 이벤트 게시물에 '참여 완료' 댓글도 남겨야 해요. 당첨자는 따로 알려요.",
+    verifiedAt: "2026-12-18",
+  },
 ];
