@@ -14,6 +14,7 @@
     "test:login": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/login.mjs",
     "test:apply": "node tests/auto-apply.mjs",
     "publish:app": "node scripts/publish-app.mjs",
+    "build:play": "node scripts/build-play.mjs",
     "events:publish": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/publish-events.mjs"
   },
   "dependencies": {

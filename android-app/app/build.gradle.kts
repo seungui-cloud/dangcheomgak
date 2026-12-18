@@ -26,9 +26,41 @@ android {
         val kakaoKey = providers.gradleProperty("kakaoNativeKey").orNull ?: localProperties.getProperty("kakao.nativeKey", "")
         require(kakaoKey.matches(Regex("[0-9a-f]*"))) { "kakao.nativeKey 형식이 맞지 않습니다." }
         buildConfigField("String", "KAKAO_NATIVE_KEY", "\"$kakaoKey\"")
-        // Play 스토어용으로 만들 때는 -PplayStore 를 붙여 스스로 업데이트하는 기능을 끈다(스토어 정책).
-        val selfUpdate = !providers.gradleProperty("playStore").isPresent
-        buildConfigField("boolean", "SELF_UPDATE", selfUpdate.toString())
+    }
+
+    /**
+     * site: 당첨각 사이트에서 받는 APK. 사이트의 새 버전으로 스스로 업데이트한다. 지금까지와 같은 서명 키를 써야 업데이트된다.
+     * play: Google Play에 올리는 AAB. Play 정책상 스스로 업데이트하지 않고, 설치 권한도 없다. 업데이트는 Play가 한다.
+     */
+    flavorDimensions += "store"
+    productFlavors {
+        create("site") {
+            dimension = "store"
+            buildConfigField("boolean", "SELF_UPDATE", "true")
+        }
+        create("play") {
+            dimension = "store"
+            buildConfigField("boolean", "SELF_UPDATE", "false")
+        }
+    }
+
+    /**
+     * Play 업로드 키. 저장소 밖의 파일을 가리키는 keystore.properties(커밋하지 않는다)에서 읽는다.
+     * storeFile=/절대/경로/upload.jks, storePassword=..., keyAlias=upload, keyPassword=...
+     * 없으면 Play용 릴리스를 만들 수 없다.
+     */
+    val uploadProperties = Properties().apply {
+        rootProject.file("keystore.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+    }
+    signingConfigs {
+        if (!uploadProperties.isEmpty) {
+            create("upload") {
+                storeFile = file(uploadProperties.getProperty("storeFile"))
+                storePassword = uploadProperties.getProperty("storePassword")
+                keyAlias = uploadProperties.getProperty("keyAlias")
+                keyPassword = uploadProperties.getProperty("keyPassword")
+            }
+        }
     }
     buildFeatures {
         buildConfig = true
@@ -39,9 +71,13 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // 스토어에 올리기 전까지 쓰는 시험용 서명이다. 올릴 때는 전용 키로 바꿔야 한다.
-            signingConfig = signingConfigs.getByName("debug")
+            // 서명 키는 빌드 변형(site/play)마다 정한다. 여기서 정하면 그쪽 설정을 덮어쓴다.
         }
+    }
+    productFlavors {
+        // 사이트용 APK는 처음부터 이 컴퓨터의 시험용 키로 서명해 왔다. 키를 바꾸면 이미 설치한 휴대폰이 업데이트를 받지 못한다.
+        getByName("site") { signingConfig = signingConfigs.getByName("debug") }
+        getByName("play") { signingConfig = signingConfigs.findByName("upload") }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

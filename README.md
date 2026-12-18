@@ -48,7 +48,8 @@ npm run test:e2e
 
 ```bash
 cd android-app
-./gradlew assembleRelease   # app/build/outputs/apk/release/app-release.apk
+./gradlew assembleSiteRelease   # 사이트용 APK: app/build/outputs/apk/site/release/app-site-release.apk
+./gradlew bundlePlayRelease    # Play용 AAB(업로드 키 필요): app/build/outputs/bundle/playRelease/app-play-release.aab
 ```
 
 지금은 시험용 키로 서명합니다. Play 스토어에 올리기 전에 전용 키로 바꿔야 하며, 키 파일은 저장소에 넣지 않습니다.

@@ -109,7 +109,11 @@ class MainActivity : ComponentActivity() {
      * 앱을 쓰지 않을 때는 NewEventsWorker가 묻지 않고 설치한다.
      */
     private fun checkUpdate(asked: Boolean = false) {
-        if (!BuildConfig.SELF_UPDATE) return
+        // Play에서 받은 앱은 Play가 업데이트한다. 사이트에서 업데이트를 누르면 Play의 앱 화면을 연다.
+        if (!BuildConfig.SELF_UPDATE) {
+            if (asked) openOutside("https://play.google.com/store/apps/details?id=$packageName".toUri())
+            return
+        }
         waitingRelease?.let { release ->
             if (Updater.canInstall(this)) startUpdate(release)
             return

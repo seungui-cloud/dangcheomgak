@@ -17,13 +17,17 @@ export default function PrivacyPage() {
   return (
     <>
       <h1 className="text-2xl font-extrabold tracking-tight">개인정보처리방침</h1>
-      <p className="mt-1 text-sub">2026년 12월 17일부터 적용돼요.</p>
+      <p className="mt-1 text-sub">2026년 12월 18일부터 적용돼요.</p>
       <div className="mt-6 grid gap-8 rounded-2xl bg-card p-5 leading-relaxed sm:p-8">
         <Section title="서버에 저장하는 정보">
           <p>카카오 로그인을 한 경우에만 아래 정보를 저장해요. 로그인하지 않으면 서버에 저장하는 정보가 없어요.</p>
           <ul className="list-disc pl-5">
             <li>카카오 회원번호: 사용자를 구분하기 위해</li>
             <li>이벤트별 참여 상태와 바꾼 시각: 여러 기기에서 기록을 이어 보기 위해</li>
+            <li>
+              함께 응모할 사람을 구분하는 무작위 번호: 누구로 응모했는지 기록하기 위해. 그 사람의 이름, 관계, 연락처는
+              저장하지 않아요.
+            </li>
             <li>로그인 유지 정보: 로그인 상태를 유지하기 위해 (최대 90일)</li>
           </ul>
           <p>카카오에서 닉네임, 프로필 사진, 이메일, 전화번호를 받지 않아요.</p>
