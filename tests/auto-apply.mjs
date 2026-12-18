@@ -34,6 +34,7 @@ const oxPage = `<!doctype html><meta charset="utf-8"><title>가짜 OX 퀴즈</ti
 <div id="applyModal" style="display:none">
   <label><input type="radio" name="apAns" value="O">O</label><label><input type="radio" name="apAns" value="X">X</label>
   <label class="agree"><input type="checkbox" id="agree">이벤트를 위한 개인정보 활용에 동의합니다. [필수]</label>
+  <label for="word">정답</label><input id="word" type="text" maxlength="20">
   <label for="uName">이름</label><input id="uName" type="text" maxlength="20">
   <label for="uPhone">휴대전화번호</label><input id="uPhone" type="tel" maxlength="13">
   <p id="mErr"></p><button type="button" id="mSubmit">응모하기</button>
@@ -46,7 +47,7 @@ const oxPage = `<!doctype html><meta charset="utf-8"><title>가짜 OX 퀴즈</ti
     const picked = document.querySelector("input[name=apAns]:checked");
     if (!picked || !document.getElementById("agree").checked) return;
     if (!confirm("이벤트에 참여하시겠습니까?")) return;
-    fetch("/ox-quiz/insert", { method: "POST", body: new URLSearchParams({ name: document.getElementById("uName").value, phone: ph.value.replace(/\\D/g, ""), answer: picked.value }) })
+    fetch("/ox-quiz/insert", { method: "POST", body: new URLSearchParams({ name: document.getElementById("uName").value, phone: ph.value.replace(/\\D/g, ""), answer: picked.value, word: document.getElementById("word").value }) })
       .then(() => { document.getElementById("mDone").style.display = "block"; });
   });
 </script>`;
@@ -59,7 +60,11 @@ const oxEvent = {
     recipe: {
       form: "#applyModal",
       expect: [{ selector: "#q", text: "시험 문제" }, { selector: ".agree", text: "개인정보 활용에 동의" }],
-      fields: [{ selector: "#uName", value: "profile.name" }, { selector: "#uPhone", value: "profile.phone" }],
+      fields: [
+        { selector: "#word", value: "text:시민" },
+        { selector: "#uName", value: "profile.name" },
+        { selector: "#uPhone", value: "profile.phone" },
+      ],
       checks: [{ selector: "input[name=apAns][value=O]" }, { selector: "#agree" }],
       submit: "#mSubmit",
       confirm: "이벤트에 참여하시겠습니까?",
@@ -191,7 +196,7 @@ try {
   await oxConfirm.getByRole("button", { name: "동의하고 응모하기" }).click();
   await oxOpening;
   await oxConfirm.getByText("응모함에 기록했어요.").waitFor({ timeout: 20_000 });
-  assert.deepEqual(oxReceived, [{ name: "김테스트", phone: "01012345678", answer: "O" }]);
+  assert.deepEqual(oxReceived, [{ name: "김테스트", phone: "01012345678", answer: "O", word: "시민" }]);
   console.log("폼 없는 페이지, 확인 창, 같은 페이지 접수 안내 확인");
   console.log("자동 응모 흐름 통과");
 } finally {

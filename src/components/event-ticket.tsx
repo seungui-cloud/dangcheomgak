@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { daysUntil, formatDate } from "@/lib/dates";
 import { changeStatus } from "@/lib/account";
-import { openAutoApply, useAutoApplyState, useIsApp } from "@/lib/extension";
+import { openAutoApply, requiredRunner, useAutoApplyState, useIsApp } from "@/lib/extension";
 import { checkReadiness, describeReadiness } from "@/lib/readiness";
 import { METHODS, PROFILE_LABELS, STATUSES, type EventItem, type Profile, type Status } from "@/lib/types";
 
@@ -102,8 +102,7 @@ function Details({ event, profile }: { event: EventItem; profile: Profile | null
 }
 
 function AutoApplyButton({ event }: { event: EventItem }) {
-  const recipe = event.auto?.recipe;
-  const state = useAutoApplyState(Boolean(recipe?.confirm || recipe?.done));
+  const state = useAutoApplyState(requiredRunner(event.auto?.recipe));
   const isApp = useIsApp();
   const wide = "col-span-2 h-12 text-base";
 

@@ -55,7 +55,11 @@ export type AutoApply = {
     form: string;
     /** 폼이 바뀌지 않았는지 확인할 문구 */
     expect: { selector: string; text: string }[];
-    fields: { selector: string; value: `profile.${string}` | `phone.${1 | 2 | 3}` | `answer.${string}` }[];
+    /** text:는 퀴즈 정답처럼 정해진 글자를 그대로 넣는다. 사용자가 볼 수 있게 consents에도 적는다. */
+    fields: {
+      selector: string;
+      value: `profile.${string}` | `phone.${1 | 2 | 3}` | `answer.${string}` | `text:${string}`;
+    }[];
     checks: { selector: string }[];
     submit: string;
     /** 제출할 때 페이지가 띄우는 확인 창 문구. 정확히 이 문구일 때만 '확인'을 누른다. */

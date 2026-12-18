@@ -42,7 +42,7 @@
 
     for (const { selector, value } of recipe.fields) {
       const el = form.querySelector(selector);
-      const text = values[value];
+      const text = value.startsWith("text:") ? value.slice(5) : values[value];
       if (!text || (el.maxLength > 0 && text.length > el.maxLength)) return "입력한 내용이 폼과 맞지 않아요.";
       setValue(el, text);
       // 전화번호처럼 페이지가 하이픈을 넣어 고치는 칸은 숫자만 같으면 된다.
