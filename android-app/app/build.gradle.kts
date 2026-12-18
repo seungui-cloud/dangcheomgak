@@ -45,20 +45,23 @@ android {
     }
 
     /**
-     * Play 업로드 키. 저장소 밖의 파일을 가리키는 keystore.properties(커밋하지 않는다)에서 읽는다.
-     * storeFile=/절대/경로/upload.jks, storePassword=..., keyAlias=upload, keyPassword=...
-     * 없으면 Play용 릴리스를 만들 수 없다.
+     * Play 업로드 키. 키 파일은 저장소 밖 ~/.dangcheomgak-keys/upload.jks(-PuploadKeystore=경로 로 바꿀 수 있다),
+     * 비밀번호는 macOS 키체인의 "dangcheomgak-upload" 항목에 둔다. 저장소에는 아무것도 남기지 않는다.
+     * Play용 릴리스를 만들 때만 키체인을 읽는다.
      */
-    val uploadProperties = Properties().apply {
-        rootProject.file("keystore.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
-    }
+    val buildsPlayRelease = gradle.startParameter.taskNames.any { it.contains("PlayRelease", ignoreCase = true) }
     signingConfigs {
-        if (!uploadProperties.isEmpty) {
+        if (buildsPlayRelease) {
+            val keystore = providers.gradleProperty("uploadKeystore")
+                .getOrElse("${System.getProperty("user.home")}/.dangcheomgak-keys/upload.jks")
+            val password = providers.exec {
+                commandLine("security", "find-generic-password", "-s", "dangcheomgak-upload", "-a", "upload", "-w")
+            }.standardOutput.asText.get().trim()
             create("upload") {
-                storeFile = file(uploadProperties.getProperty("storeFile"))
-                storePassword = uploadProperties.getProperty("storePassword")
-                keyAlias = uploadProperties.getProperty("keyAlias")
-                keyPassword = uploadProperties.getProperty("keyPassword")
+                storeFile = file(keystore)
+                storePassword = password
+                keyAlias = "upload"
+                keyPassword = password
             }
         }
     }

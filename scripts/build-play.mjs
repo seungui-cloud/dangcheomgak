@@ -1,4 +1,4 @@
-// Google Play에 올릴 AAB를 만든다. 업로드 키는 android-app/keystore.properties(커밋하지 않음)가 가리키는 파일이다.
+// Google Play에 올릴 AAB를 만든다. 업로드 키는 ~/.dangcheomgak-keys/upload.jks, 비밀번호는 macOS 키체인 "dangcheomgak-upload"에 있다.
 //   npm run build:play  →  android-app/app/build/outputs/bundle/playRelease/app-play-release.aab
 // Play Console에서 내부 테스트 트랙의 새 버전으로 이 파일을 올린다. 올릴 때마다 versionCode가 이전보다 커야 한다.
 import { execFileSync } from "node:child_process";
@@ -6,8 +6,8 @@ import { existsSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 
-if (!existsSync("android-app/keystore.properties")) {
-  throw new Error("android-app/keystore.properties가 없습니다. 업로드 키 설정 방법은 docs/play-store.md를 보세요.");
+if (!existsSync(join(homedir(), ".dangcheomgak-keys/upload.jks"))) {
+  throw new Error("업로드 키(~/.dangcheomgak-keys/upload.jks)가 없습니다. 설정 방법은 docs/play-store.md를 보세요.");
 }
 const studioJava = "/Applications/Android Studio.app/Contents/jbr/Contents/Home";
 const env = {
