@@ -715,8 +715,31 @@ export const CATALOG: CatalogEvent[] = [
     deadline: "2026-12-18",
     announceDate: "2026-12-28",
     method: "quiz",
-    fields: [],
-    tasks: ["인스타그램 @daeguwater 팔로우", "인스타그램 이벤트 게시물에 정답 댓글", "네이버 폼에 개인정보 입력"],
+    fields: ["name", "phone"],
+    tasks: ["인스타그램 @daeguwater 팔로우", "인스타그램 이벤트 게시물에 정답 댓글"],
+    auto: {
+      questions: [{ id: "instagram", label: "이벤트에 참여한 인스타그램 아이디", hint: "정답 댓글을 단 계정이에요. @ 없이 적어도 돼요.", maxLength: 40 }],
+      consents: [
+        { label: "OX퀴즈 정답을 X로 골라 응모해요", detail: "언 수도관에 뜨거운 물을 바로 부으면 관이 터질 수 있어 미지근한 물로 녹이라는 것이 일반적인 동파 대처 안내예요." },
+        { label: "대구상수도사업본부의 개인정보 수집·이용에 동의해요", detail: "항목: 이름, 연락처. 목적: 본인 확인, 이벤트 공지 전달, 경품 지급. 보유: 당첨자 발표 후 1개월." },
+      ],
+      recipe: {
+        url: "https://form.naver.com/response/KNGJGVBy05Z",
+        form: "form.nsv_survey_reply",
+        expect: [
+          { selector: "form.nsv_survey_reply", text: "OX퀴즈의 정답은 뭘까요?" },
+          { selector: "form.nsv_survey_reply", text: "이벤트에 참여한 인스타그램 계정 아이디를 알려주세요." },
+          { selector: "form.nsv_survey_reply", text: "당첨자 발표 후 1개월" },
+        ],
+        fields: [
+          { selector: "#nsv-survey-question-2-short-text-input", value: "profile.name" },
+          { selector: "#nsv-survey-question-3-short-text-input", value: "profile.phone" },
+          { selector: "#nsv-survey-question-4-short-text-input", value: "answer.instagram" },
+        ],
+        checks: [{ selector: "#nsv-survey-question-7-item-1" }, { selector: "#nsv-survey-question-personal-info-agree-v2-5-0" }],
+        submit: "#nsv_page_control_submit",
+      },
+    },
     answers: [
       { label: "인스타그램 댓글로 남길 정답", text: "X" },
     ],
