@@ -1,15 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { query } from "@/server/db";
 import { clearPurpose, identify, readPurpose, unlink } from "@/server/kakao";
-import { endSession, getUserId, startSession } from "@/server/session";
+import { endSession, getUserId, logIn } from "@/server/session";
 
 async function login(request: NextRequest, kakaoId: string) {
-  const [user] = await query<{ id: string }>(
-    "insert into users (kakao_id) values ($1) on conflict (kakao_id) do update set kakao_id = excluded.kakao_id returning id",
-    [kakaoId],
-  );
   const response = NextResponse.redirect(new URL("/account#login", request.nextUrl));
-  await startSession(request, response, user.id);
+  await logIn(request, response, kakaoId);
   return response;
 }
 

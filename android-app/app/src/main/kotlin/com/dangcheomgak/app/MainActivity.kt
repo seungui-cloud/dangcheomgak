@@ -19,6 +19,11 @@ import androidx.core.net.toUri
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.dangcheomgak.app.databinding.ActivityMainBinding
+import com.kakao.sdk.auth.TokenManagerProvider
+import com.kakao.sdk.common.KakaoSdk
+import com.kakao.sdk.common.model.ClientError
+import com.kakao.sdk.common.model.ClientErrorCause
+import com.kakao.sdk.user.UserApiClient
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -42,6 +47,8 @@ class MainActivity : ComponentActivity() {
             views.retry.setOnClickListener { recreate() }
             return
         }
+
+        if (BuildConfig.KAKAO_NATIVE_KEY.isNotEmpty()) KakaoSdk.init(applicationContext, BuildConfig.KAKAO_NATIVE_KEY)
 
         val web = views.web
         web.setUp()
@@ -112,6 +119,39 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * 앱 화면 안의 웹페이지에서는 카카오가 카카오톡 로그인을 열어 주지 않는다.
+     * 카카오톡이 있으면 앱이 직접 카카오톡으로 로그인하고, 받은 토큰을 사이트에 넘겨 로그인시킨다.
+     * 토큰은 사이트가 회원번호를 확인하는 데만 쓰고, 앱에도 남기지 않는다.
+     */
+    private fun loginWithKakaoTalk(webLogin: Uri): Boolean {
+        if (BuildConfig.KAKAO_NATIVE_KEY.isEmpty() || !UserApiClient.instance.isKakaoTalkLoginAvailable(this)) return false
+        UserApiClient.instance.loginWithKakaoTalk(this) { token, error ->
+            when {
+                token != null -> {
+                    TokenManagerProvider.instance.manager.clear()
+                    if (views.web.url?.toUri()?.origin != siteOrigin) return@loginWithKakaoTalk
+                    val script = """
+                        fetch('/api/auth/kakao/app', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ accessToken: ${JSONObject.quote(token.accessToken)} }),
+                        }).then((r) => r.ok, () => false).then((ok) => {
+                          const hash = ok ? 'login' : 'failed';
+                          if (location.pathname === '/account') { location.hash = hash; location.reload(); }
+                          else location.href = '/account#' + hash;
+                        });
+                    """.trimIndent()
+                    views.web.evaluateJavascript(script, null)
+                }
+                error is ClientError && error.reason == ClientErrorCause.Cancelled -> Unit
+                // 카카오톡 로그인이 안 되면 웹 로그인 화면으로 넘어간다.
+                else -> views.web.loadUrl(webLogin.toString())
+            }
+        }
+        return true
+    }
+
     private fun showProblem(text: String) {
         views.problemText.text = text
         views.problem.visibility = View.VISIBLE
@@ -120,6 +160,9 @@ class MainActivity : ComponentActivity() {
     private inner class SiteClient : WebViewClient() {
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             val uri = request.url
+            if (request.isForMainFrame && uri.origin == siteOrigin && uri.path == "/api/auth/kakao" && loginWithKakaoTalk(uri)) {
+                return true
+            }
             val staysHere = !request.isForMainFrame || uri.origin == siteOrigin || isKakaoLogin(uri)
             if (staysHere && uri.scheme in listOf("http", "https")) return false
             if (canOpenInApp(uri)) {

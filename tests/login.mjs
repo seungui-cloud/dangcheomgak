@@ -33,7 +33,11 @@ const kakaoServer = createServer(async (request, response) => {
     kakao.tokenBody = Object.fromEntries(new URLSearchParams(body));
     return json({ access_token: `token-${kakao.userId}` });
   }
-  if (url.pathname === "/v1/user/access_token_info") return json({ id: kakao.userId });
+  if (url.pathname === "/v1/user/access_token_info") {
+    const token = request.headers.authorization?.replace("Bearer ", "");
+    if (token === "expired") return response.writeHead(401).end("{}");
+    return json({ id: kakao.userId, app_id: token === "other-app" ? 999 : 777 });
+  }
   if (url.pathname === "/v1/user/unlink") {
     kakao.unlinked.push(request.headers.authorization);
     return json({ id: kakao.userId });
@@ -43,7 +47,7 @@ const kakaoServer = createServer(async (request, response) => {
 
 const env = {
   ...process.env, DATABASE_URL, KAKAO_CLIENT_ID: "test-id", KAKAO_CLIENT_SECRET: "test-secret",
-  CONTACT_EMAIL: "contact@example.com", KAKAO_AUTH_ORIGIN: KAKAO, KAKAO_API_ORIGIN: KAKAO,
+  CONTACT_EMAIL: "contact@example.com", KAKAO_APP_ID: "777", KAKAO_AUTH_ORIGIN: KAKAO, KAKAO_API_ORIGIN: KAKAO,
 };
 let site;
 let browser;
@@ -118,6 +122,22 @@ try {
   }).then((r) => r.json());
   assert.deepEqual(Object.keys(junk.records).length, 1);
   console.log("위조 요청 차단과 저장 항목 확인");
+
+  // 안드로이드 앱의 카카오톡 로그인: 우리 카카오 앱의 토큰만 받는다.
+  const appLogin = (accessToken, origin = SITE) =>
+    fetch(`${SITE}/api/auth/kakao/app`, {
+      method: "POST", headers: { origin, "content-type": "application/json" }, body: JSON.stringify({ accessToken }),
+    });
+  assert.equal((await appLogin("app-token", "https://evil.example")).status, 403);
+  assert.equal((await appLogin("other-app")).status, 401);
+  assert.equal((await appLogin("expired")).status, 401);
+  assert.equal((await appLogin("")).status, 400);
+  const usersBefore = await count("users");
+  const appOk = await appLogin("app-token");
+  assert.equal(appOk.status, 204);
+  assert.match(appOk.headers.get("set-cookie"), /dc_session=.+HttpOnly/i);
+  assert.equal(await count("users"), usersBefore, "같은 카카오 회원은 새로 가입되지 않아야 함");
+  console.log("앱 카카오톡 로그인 확인");
 
   // 로그아웃하면 기기에서 지워지고, 다른 사람 기록과 섞이지 않는다.
   await phone.goto(`${SITE}/account`);

@@ -67,10 +67,23 @@ export async function identify(request: NextRequest, code: string) {
       code,
     }),
   });
-  const { id } = await kakaoFetch<{ id: number }>(`${API}/v1/user/access_token_info`, {
+  const { id } = await tokenInfo(accessToken);
+  return { kakaoId: String(id), accessToken };
+}
+
+const tokenInfo = (accessToken: string) =>
+  kakaoFetch<{ id: number; app_id: number }>(`${API}/v1/user/access_token_info`, {
     headers: { Authorization: `Bearer ${accessToken}` },
   });
-  return { kakaoId: String(id), accessToken };
+
+/**
+ * 당첨각 앱이 카카오톡으로 받은 토큰을 회원번호로 바꾼다.
+ * 다른 카카오 앱에서 받은 토큰으로 로그인하지 못하게, 우리 앱에서 발급된 토큰인지 확인한다.
+ */
+export async function identifyAppToken(accessToken: string) {
+  const { id, app_id: appId } = await tokenInfo(accessToken);
+  if (String(appId) !== process.env.KAKAO_APP_ID) throw new Error("다른 카카오 앱의 토큰");
+  return String(id);
 }
 
 export const unlink = (accessToken: string) =>

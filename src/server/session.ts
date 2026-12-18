@@ -45,3 +45,12 @@ export async function endSession(request: NextRequest, response: NextResponse) {
   if (token) await query("delete from sessions where token_hash = $1", [hash(token)]);
   response.cookies.delete(COOKIE);
 }
+
+/** 카카오 회원번호로 가입하거나 찾아서 로그인시킨다. */
+export async function logIn(request: NextRequest, response: NextResponse, kakaoId: string) {
+  const [user] = await query<{ id: string }>(
+    "insert into users (kakao_id) values ($1) on conflict (kakao_id) do update set kakao_id = excluded.kakao_id returning id",
+    [kakaoId],
+  );
+  await startSession(request, response, user.id);
+}
