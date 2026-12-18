@@ -78,7 +78,9 @@ try {
   // 로그인 전 기록이 로그인하면 서버로 합쳐진다.
   const pc = await open();
   await pc.goto(SITE);
-  await pc.getByRole("button", { name: "응모했어요" }).first().click();
+  await pc.locator("main li a[href^='/events/']").first().click();
+  await pc.getByRole("button", { name: "응모했어요" }).click();
+  await pc.goto(SITE);
   await applied(pc, 1);
   assert.equal(await count("records"), 0);
   await login(pc);
@@ -96,6 +98,7 @@ try {
   await applied(phone, 1);
   const saved = phone.waitForResponse((r) => r.url().endsWith("/api/records") && r.request().postData().includes("todo"));
   await phone.getByRole("button", { name: /응모 완료/ }).click();
+  await phone.locator("main li a[href^='/events/']").first().click();
   await phone.getByRole("button", { name: "되돌리기" }).click();
   await saved;
   await pc.goto(SITE);

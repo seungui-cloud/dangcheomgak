@@ -209,8 +209,10 @@ try {
   async function openConfirm() {
     await page.goto(SITE);
     await page.bringToFront();
+    await page.getByRole("link", { name: /서초구/ }).click();
+    await page.waitForURL(/\/events\//);
     const opening = context.waitForEvent("page");
-    await page.locator("li.ticket", { hasText: "서초구" }).getByRole("button", { name: "자동 응모하기" }).click();
+    await page.getByRole("button", { name: "자동 응모하기" }).click();
     const confirm = await opening;
     await confirm.getByLabel("2027년 새해 소원").fill("가족 모두 건강하게 해 주세요");
     await confirm.getByLabel("거주지").fill("예제1동");

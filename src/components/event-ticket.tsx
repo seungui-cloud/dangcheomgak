@@ -18,7 +18,7 @@ import { checkReadiness, describeReadiness } from "@/lib/readiness";
 import { METHODS, PROFILE_LABELS, STATUSES, type EventItem, type Profile, type Status } from "@/lib/types";
 
 /** 마감일(응모함에서는 발표일)까지 남은 날. 하루 이내면 빨갛게 보인다. */
-function Due({ event }: { event: EventItem }) {
+export function Due({ event }: { event: EventItem }) {
   const announcing = event.status === "applied";
   const date = announcing ? event.announceDate : event.deadline;
   const days = daysUntil(date);
@@ -72,7 +72,7 @@ function Readiness({ event, profile }: { event: EventItem; profile: Profile | nu
 /** 필요한 정보, 직접 할 일, 주최 측 안내. 목록이 길어지지 않게 접어 둔다. */
 function Details({ event, profile }: { event: EventItem; profile: Profile | null }) {
   return (
-    <details className="group mt-3 rounded-lg bg-ground/60 text-sm">
+    <details open className="group mt-3 rounded-lg bg-ground/60 text-sm">
       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-3.5 font-semibold text-sub [&::-webkit-details-marker]:hidden">
         응모 조건과 안내
         <svg aria-hidden="true" viewBox="0 0 12 8" className="w-3 transition-transform group-open:rotate-180">
@@ -83,6 +83,7 @@ function Details({ event, profile }: { event: EventItem; profile: Profile | null
         <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5">
           <dt className="text-sub">필요한 정보</dt>
           <dd className="flex flex-wrap gap-x-3 gap-y-1">
+            {event.fields.length === 0 && <span className="text-sub">없음</span>}
             {event.fields.map((field) => {
               const has = Boolean(profile?.[field]);
               return (
@@ -156,7 +157,9 @@ function placeName(url: string) {
 }
 
 /** 댓글이나 폼에 직접 적어야 하는 정답. 찾아 옮겨 적지 않도록 크게 보여 주고 복사하게 한다. */
-function Answers({ answers }: { answers: NonNullable<EventItem["answers"]> }) {
+const sameUrl = (a: string, b: string) => a.replace(/\/+$/, "") === b.replace(/\/+$/, "");
+
+function Answers({ answers, applyHref }: { answers: NonNullable<EventItem["answers"]>; applyHref: string }) {
   const [copied, setCopied] = useState<number | null>(null);
   const copy = async (index: number, text: string) => {
     try {
@@ -178,7 +181,8 @@ function Answers({ answers }: { answers: NonNullable<EventItem["answers"]> }) {
               <p className="text-xs font-semibold text-sub">{answer.label}</p>
               <p className="text-lg leading-snug font-extrabold break-words">{answer.text}</p>
             </div>
-            {answer.url ? (
+            {/* 응모 주소와 같은 곳이면 아래 응모 버튼이 정답 복사까지 한다. */}
+            {answer.url && !sameUrl(answer.url, applyHref) ? (
               // 복사를 먼저 하고, 링크가 그대로 새 창(앱에서는 해당 앱)을 연다.
               <a
                 href={answer.url}
@@ -240,13 +244,16 @@ function AutoApplyButton({ event }: { event: EventItem }) {
 }
 
 export function EventTicket({ event, profile }: { event: EventItem; profile: Profile | null }) {
+  const applyHref = event.applyUrl ?? event.url;
+  // 정답을 적을 곳이 응모 폼이면 응모 버튼 하나로 복사와 이동을 함께 한다.
+  const applyAnswer = event.answers?.find((answer) => answer.url && sameUrl(answer.url, applyHref));
   const todo = event.status === "todo";
   const offersAuto = todo && event.auto !== undefined;
   const mark = (status: Status) => changeStatus(event.id, status);
   const facts = [event.host, METHODS[event.method], event.prize && `${prizeEmoji(event)} ${event.prize}`].filter(Boolean);
 
   return (
-    <li className="ticket">
+    <article className="ticket">
       <div className="px-4 pt-4 pb-4 sm:px-5">
         <div className="flex items-center justify-between gap-2">
           <Due event={event} />
@@ -254,10 +261,10 @@ export function EventTicket({ event, profile }: { event: EventItem; profile: Pro
             <span className="rounded-md bg-mark px-2 py-0.5 text-xs font-bold whitespace-nowrap">자동 응모</span>
           )}
         </div>
-        <h3 className="mt-2.5 text-[17px] leading-snug font-bold">{event.title}</h3>
+        <h1 className="mt-2.5 text-xl leading-snug font-extrabold">{event.title}</h1>
         <p className="mt-1 text-sm text-sub">{facts.join(" · ")}</p>
         {todo && <Readiness event={event} profile={profile} />}
-        {todo && event.answers && event.answers.length > 0 && <Answers answers={event.answers} />}
+        {todo && event.answers && event.answers.length > 0 && <Answers answers={event.answers} applyHref={applyHref} />}
         <Details event={event} profile={profile} />
       </div>
 
@@ -266,14 +273,16 @@ export function EventTicket({ event, profile }: { event: EventItem; profile: Pro
         {todo && (
           <>
             <a
-              href={event.applyUrl ?? event.url}
+              href={applyHref}
+              onClick={applyAnswer ? () => void writeClipboard(applyAnswer.text).catch(() => {}) : undefined}
               target="_blank"
               rel="noopener noreferrer"
-              className={`btn ${offersAuto ? "" : "btn-primary"}`}
+              className={`btn ${offersAuto ? "" : "btn-primary"} ${applyAnswer ? "col-span-2" : ""}`}
             >
+              {applyAnswer && "정답 복사하고 "}
               {offersAuto ? "직접 응모하기" : "응모하러 가기"}
             </a>
-            <button type="button" className="btn" onClick={() => mark("applied")}>
+            <button type="button" className={`btn ${applyAnswer ? "col-span-2" : ""}`} onClick={() => mark("applied")}>
               응모했어요
             </button>
             {event.applyUrl && (
@@ -303,6 +312,6 @@ export function EventTicket({ event, profile }: { event: EventItem; profile: Pro
           </div>
         )}
       </div>
-    </li>
+    </article>
   );
 }

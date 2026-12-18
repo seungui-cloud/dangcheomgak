@@ -8,7 +8,7 @@ import { useExtensionConnected } from "@/lib/extension";
 import { useProfile, useRecords } from "@/lib/store";
 import { METHODS, type CatalogEvent, type EventItem, type Method } from "@/lib/types";
 import { AnnounceCalendar } from "./announce-calendar";
-import { EventTicket } from "./event-ticket";
+import { EventCard } from "./event-card";
 
 const TABS = [
   { id: "todo", label: "응모 전", empty: "지금 응모할 수 있는 이벤트를 모두 확인했어요. 새 이벤트가 올라오면 알려 드릴게요." },
@@ -159,7 +159,7 @@ export function EventBoard({ catalog }: { catalog: CatalogEvent[] }) {
       {visible.length > 0 ? (
         <ul className="mt-4 grid gap-3">
           {visible.map((event) => (
-            <EventTicket key={event.id} event={event} profile={profile} />
+            <EventCard key={event.id} event={event} />
           ))}
         </ul>
       ) : (

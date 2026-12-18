@@ -67,10 +67,14 @@ try {
   await page.getByText("이름과 연락처를 한 번 저장하면").waitFor();
   await shot("1-home-first");
 
-  const card = (title) => page.locator("li.ticket", { hasText: title });
-  // 접어 둔 응모 조건을 펼치면 필요한 정보가 보인다.
-  await card("하반기호 초성 퀴즈").getByText("응모 조건과 안내").click();
-  await card("하반기호 초성 퀴즈").getByText("필요한 정보").waitFor();
+  // 목록의 카드를 누르면 상세 화면에서 응모 조건과 버튼을 본다.
+  const card = async (title) => {
+    await page.goto(SITE);
+    await page.getByRole("link", { name: new RegExp(title) }).click();
+    await page.waitForURL(/\/events\//);
+    return page.locator("article.ticket");
+  };
+  await (await card("하반기호 초성 퀴즈")).getByText("필요한 정보").waitFor();
 
   await page.goto(`${SITE}/profile`);
   await shot("2-profile-empty");
@@ -87,11 +91,10 @@ try {
   await page.getByRole("button", { name: "저장", exact: true }).click();
   await page.getByText("저장했어요.").waitFor();
 
-  await page.goto(SITE);
-  await card("하반기호 초성 퀴즈").getByText("정보가 더 필요해요: 이메일").waitFor();
-  await card("서초구").getByText("내 정보로 응모할 수 있어요").waitFor();
-  await shot("3-home-missing");
-  await card("하반기호 초성 퀴즈").getByRole("link", { name: "입력하기" }).click();
+  await (await card("서초구")).getByText("내 정보로 응모할 수 있어요").waitFor();
+  await (await card("하반기호 초성 퀴즈")).getByText("정보가 더 필요해요: 이메일").waitFor();
+  await shot("3-detail-missing");
+  await page.getByRole("link", { name: "입력하기" }).click();
   await page.waitForURL(/profile#email/);
   await page.getByLabel("이메일").fill("tester@example.com");
   await page.getByText("여성", { exact: true }).click();
@@ -102,8 +105,7 @@ try {
   await page.getByRole("button", { name: "닫기" }).click();
   await page.getByRole("button", { name: "저장", exact: true }).click();
   await page.getByText("저장했어요.").waitFor();
-  await page.goto(SITE);
-  await card("하반기호 초성 퀴즈").getByText("내 정보로 응모할 수 있어요").waitFor();
+  await (await card("하반기호 초성 퀴즈")).getByText("내 정보로 응모할 수 있어요").waitFor();
   console.log("참여 가능 여부 표시 확인");
 
   await page.goto(`${SITE}/install`);
@@ -137,7 +139,7 @@ try {
   await shot("7-practice");
 
   await page.goto(SITE);
-  const tickets = page.locator("li.ticket");
+  const tickets = page.locator("main li a[href^='/events/']");
   await tickets.first().waitFor();
   const total = await tickets.count();
   assert.ok(total > 0, "진행 중인 이벤트가 없습니다.");
@@ -150,11 +152,17 @@ try {
   await page.getByLabel("이름").waitFor();
   await shot("10-profile-mobile");
   await page.goto(SITE);
-  await page.getByRole("button", { name: "응모했어요" }).first().click();
+  await tickets.first().click();
+  await page.getByRole("button", { name: "응모했어요" }).click();
+  await page.getByRole("button", { name: "되돌리기" }).waitFor();
+  await page.getByRole("link", { name: /이벤트 목록/ }).click();
+  await page.getByRole("button", { name: "응모 완료 1" }).waitFor();
   assert.equal(await tickets.count(), total - 1);
   await page.reload();
   await page.getByRole("button", { name: "응모 완료 1" }).click();
+  await tickets.first().click();
   await page.getByRole("button", { name: "되돌리기" }).click();
+  await page.goto(SITE);
   await page.getByRole("button", { name: "응모 완료 0" }).waitFor();
   console.log(`이벤트 ${total}건 표시, 응모 기록 유지 확인`);
 
