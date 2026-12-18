@@ -1200,4 +1200,26 @@ export const CATALOG: CatalogEvent[] = [
     note: "퀴즈 문제는 네이버 폼 안에만 있고, 폼은 네이버 로그인이 필요해 미리 확인하지 못했어요. 구독 인증 캡처를 첨부해야 하고, 구독은 12월 31일까지 유지해야 해요. 페이스북 페이지(facebook.com/itc980415) 구독도 돼요. 정답자 중 추첨하고, 결과는 12월 22일에 발표해요.",
     verifiedAt: "2026-12-18",
   },
+  {
+    id: "dge-2026-12-depth-quiz",
+    title: "대구교육청 AI 평가 플랫폼 퀴즈",
+    host: "대구광역시교육청",
+    url: "https://blog.naver.com/PostView.naver?blogId=dgeduon&logNo=224508956658",
+    applyUrl: "https://forms.gle/gT8RAbrMFvzXP9U17",
+    prize: "생딸기 프레지에 케이크, 25명",
+    deadline: "2026-12-21",
+    announceDate: "2026-12-24",
+    method: "quiz",
+    fields: [],
+    tasks: [
+      { text: "대구교육청 SNS 팔로우 (블로그 이웃 추가 등)", url: "https://blog.naver.com/dgeduon" },
+      { text: "구글 로그인 후 구글 폼에 정답 응답", url: "https://forms.gle/gT8RAbrMFvzXP9U17" },
+    ],
+    answers: [
+      { label: "퀴즈 정답", text: "뎁스(DEPTH)", url: "https://forms.gle/gT8RAbrMFvzXP9U17" },
+      { label: "영어로만 적을 때", text: "DEPTH" },
+    ],
+    note: "정답은 대구교육청이 개발한 AI 기반 서·논·구술형 평가 플랫폼 '뎁스(DEPTH)'예요. 힌트(영어로 '깊이')와 매일신문 등 보도에서 확인했어요. 응모 구글 폼은 구글 로그인이 필요해 자동 응모는 하지 않아요. 당첨자는 12월 24일에 발표해요.",
+    verifiedAt: "2026-12-18",
+  },
 ];
