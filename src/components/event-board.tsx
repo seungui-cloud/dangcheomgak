@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { PRIZE_KINDS, prizeKinds } from "@/lib/categories";
 import { daysUntil } from "@/lib/dates";
 import { useExtensionConnected } from "@/lib/extension";
 import { checkReadiness } from "@/lib/readiness";
 import { useProfile, useRecords } from "@/lib/store";
-import type { CatalogEvent, EventItem } from "@/lib/types";
+import { METHODS, type CatalogEvent, type EventItem, type Method } from "@/lib/types";
 import { EventTicket } from "./event-ticket";
 
 const TABS = [
@@ -25,6 +26,44 @@ function urgency(event: EventItem) {
   const days = daysUntil(event.status === "applied" ? event.announceDate : event.deadline);
   if (days === null) return 10_000;
   return days >= 0 ? days : 20_000 - days;
+}
+
+type Choice = { id: string; label: string; test: (event: EventItem) => boolean };
+
+const SOON_DAYS = 3;
+
+/** 응모 방식 줄: 자동 응모, 마감 임박, 퀴즈·설문 등. 경품 줄과 하나씩 함께 고를 수 있다. */
+const KIND_CHOICES: Choice[] = [
+  { id: "auto", label: "자동 응모", test: (event) => Boolean(event.auto) },
+  {
+    id: "soon",
+    label: "마감 임박",
+    test: (event) => {
+      const days = daysUntil(event.deadline);
+      return days !== null && days >= 0 && days <= SOON_DAYS;
+    },
+  },
+  ...(Object.keys(METHODS) as Method[]).map((id) => ({
+    id,
+    label: METHODS[id],
+    test: (event: EventItem) => event.method === id,
+  })),
+];
+
+const PRIZE_CHOICES: Choice[] = PRIZE_KINDS.map(({ id, label }) => ({
+  id,
+  label,
+  test: (event: EventItem) => prizeKinds(event).includes(id),
+}));
+
+/** 제목, 주최, 경품에서 찾는다. 낱말마다 모두 들어 있어야 하고, 띄어쓰기는 따지지 않는다. */
+function matchesSearch(event: EventItem, query: string) {
+  const squash = (text: string) => text.replace(/\s+/g, "").toLowerCase();
+  const target = squash(`${event.title} ${event.host} ${event.prize}`);
+  return query
+    .split(/\s+/)
+    .filter(Boolean)
+    .every((word) => target.includes(squash(word)));
 }
 
 function SetupNotice() {
@@ -48,7 +87,9 @@ export function EventBoard({ catalog }: { catalog: CatalogEvent[] }) {
   const records = useRecords();
   const profile = useProfile();
   const [tab, setTab] = useState<TabId>("todo");
-  const [autoOnly, setAutoOnly] = useState(false);
+  const [kind, setKind] = useState<string | null>(null);
+  const [prize, setPrize] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
 
   if (!records || profile === undefined) {
     return <p className="py-16 text-center text-sub">이벤트를 불러오는 중이에요.</p>;
@@ -57,9 +98,15 @@ export function EventBoard({ catalog }: { catalog: CatalogEvent[] }) {
   const events = catalog
     .map((event): EventItem => ({ ...event, status: records[event.id]?.status ?? "todo" }))
     .filter((event) => event.status !== "todo" || (daysUntil(event.deadline) ?? 0) >= 0);
-  const inTab = events.filter((event) => tabOf(event) === tab);
-  const autoCount = inTab.filter((event) => event.auto).length;
-  const visible = inTab.filter((event) => !autoOnly || event.auto).sort((a, b) => urgency(a) - urgency(b));
+  const inTab = events.filter((event) => tabOf(event) === tab && matchesSearch(event, query.trim()));
+  const activeKind = KIND_CHOICES.find(({ id }) => id === kind);
+  const activePrize = PRIZE_CHOICES.find(({ id }) => id === prize);
+  const byKind = inTab.filter((event) => !activeKind || activeKind.test(event));
+  const byPrize = inTab.filter((event) => !activePrize || activePrize.test(event));
+  const visible = byKind
+    .filter((event) => !activePrize || activePrize.test(event))
+    .sort((a, b) => urgency(a) - urgency(b));
+  const filtering = Boolean(query.trim() || activeKind || activePrize);
   const open = events.filter((event) => event.status === "todo");
   const ready = open.filter((event) => ["ready", "check"].includes(checkReadiness(event, profile).level)).length;
   const dueToday = events.filter((event) => event.status === "todo" && daysUntil(event.deadline) === 0).length;
@@ -74,6 +121,21 @@ export function EventBoard({ catalog }: { catalog: CatalogEvent[] }) {
           : "주최 측 공고를 확인한 무료 이벤트예요."}
         {dueToday > 0 && <strong className="text-stamp"> 오늘 마감 {dueToday}건</strong>}
       </p>
+
+      <label className="mt-4 flex min-h-12 items-center gap-2 rounded-xl border border-line bg-card px-3.5 focus-within:border-ink">
+        <svg aria-hidden viewBox="0 0 24 24" className="size-5 shrink-0 fill-none stroke-sub stroke-2">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" strokeLinecap="round" />
+        </svg>
+        <span className="sr-only">이벤트 찾기</span>
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="기관, 이벤트, 경품 찾기"
+          className="min-w-0 flex-1 bg-transparent py-2 text-[15px] outline-none placeholder:text-sub"
+        />
+      </label>
 
       {/* 스크롤해도 상태 탭이 위에 붙어 있다. */}
       <div className="sticky top-14 z-10 -mx-4 mt-4 bg-ground/95 px-4 pt-2 pb-3 backdrop-blur">
@@ -92,31 +154,72 @@ export function EventBoard({ catalog }: { catalog: CatalogEvent[] }) {
             </button>
           ))}
         </div>
-        {(autoCount > 0 || autoOnly) && (
-          <button
-            type="button"
-            aria-pressed={autoOnly}
-            onClick={() => setAutoOnly(!autoOnly)}
-            className={`mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-semibold ${
-              autoOnly ? "border-ink bg-ink text-white" : "border-line bg-card text-sub"
-            }`}
-          >
-            자동 응모만 보기 <span className="tabular-nums">{autoCount}</span>
-          </button>
-        )}
       </div>
+      <ChoiceRow label="방식" events={byPrize} choices={KIND_CHOICES} value={kind} onChange={setKind} />
+      <ChoiceRow label="경품" events={byKind} choices={PRIZE_CHOICES} value={prize} onChange={setPrize} />
 
       {visible.length > 0 ? (
-        <ul className="mt-1 grid gap-3">
+        <ul className="mt-4 grid gap-3">
           {visible.map((event) => (
             <EventTicket key={event.id} event={event} profile={profile} />
           ))}
         </ul>
       ) : (
         <p className="mt-4 rounded-xl border border-dashed border-[#aab1c6] px-5 py-12 text-center text-sub">
-          {TABS.find(({ id }) => id === tab)?.empty}
+          {filtering
+            ? "조건에 맞는 이벤트가 없어요. 검색어나 분류를 바꿔 보세요."
+            : TABS.find(({ id }) => id === tab)?.empty}
         </p>
       )}
     </>
+  );
+}
+
+/** 가로로 넘기는 분류 한 줄. 이벤트가 있는 분류만 보이고, 다시 누르면 풀린다. */
+function ChoiceRow({
+  label,
+  events,
+  choices,
+  value,
+  onChange,
+}: {
+  label: string;
+  events: EventItem[];
+  choices: Choice[];
+  value: string | null;
+  onChange: (value: string | null) => void;
+}) {
+  const shown = choices
+    .map((choice) => ({ ...choice, count: events.filter(choice.test).length }))
+    .filter((choice) => choice.count > 0 || choice.id === value);
+  if (shown.length === 0) return null;
+  return (
+    <div role="group" aria-label={label} className="-mx-4 mt-2 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none]">
+      <FilterChip label={`모든 ${label}`} count={events.length} on={value === null} onClick={() => onChange(null)} />
+      {shown.map((choice) => (
+        <FilterChip
+          key={choice.id}
+          label={choice.label}
+          count={choice.count}
+          on={choice.id === value}
+          onClick={() => onChange(choice.id === value ? null : choice.id)}
+        />
+      ))}
+    </div>
+  );
+}
+
+function FilterChip({ label, count, on, onClick }: { label: string; count: number; on: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onClick}
+      className={`inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full border px-3 text-sm font-semibold whitespace-nowrap ${
+        on ? "border-ink bg-ink text-white" : "border-line bg-card text-sub"
+      }`}
+    >
+      {label} <span className="tabular-nums font-normal">{count}</span>
+    </button>
   );
 }
