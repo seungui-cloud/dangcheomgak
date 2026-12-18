@@ -17,10 +17,23 @@ function subscribe(listener: () => void) {
 const useVersion = () => useSyncExternalStore(subscribe, () => version, () => "");
 
 /** 이 브라우저에 확장 프로그램이 연결돼 있는지 여부 */
-export const useExtensionConnected = () => useVersion() !== "";
+/** 당첨각 앱 안에서는 앱이 같은 일을 하므로 연결된 것으로 본다. */
+export const useExtensionConnected = () => {
+  const isApp = useIsApp();
+  return useVersion() !== "" || isApp;
+};
 
 /** 자동 응모는 0.2.0부터 된다. */
-export const useCanAutoApply = () => !["", "0.1.0"].includes(useVersion());
+export const useCanAutoApply = () => {
+  const isApp = useIsApp();
+  return !["", "0.1.0"].includes(useVersion()) || isApp;
+};
 
 export const openAutoApply = (id: string) =>
   window.dispatchEvent(new CustomEvent("dangcheomgak:apply", { detail: id }));
+
+const subscribeNothing = () => () => {};
+
+/** 당첨각 앱 안에서 열렸는지 여부. 앱은 User-Agent에 이름을 덧붙인다. */
+export const useIsApp = () =>
+  useSyncExternalStore(subscribeNothing, () => navigator.userAgent.includes("DangcheomgakApp"), () => false);

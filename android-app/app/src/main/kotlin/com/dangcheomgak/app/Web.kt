@@ -1,0 +1,92 @@
+package com.dangcheomgak.app
+
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.util.Log
+import android.view.View
+import android.webkit.WebView
+import androidx.core.net.toUri
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+
+const val TAG = "Dangcheomgak"
+
+val Uri.origin: String get() = "$scheme://$encodedAuthority"
+val siteOrigin = BuildConfig.SITE_URL.toUri().origin
+
+/** 이벤트 페이지는 https만 앱에서 연다. 개발용 빌드는 개발 서버도 허용한다. */
+fun canOpenInApp(uri: Uri) = uri.scheme == "https" || (BuildConfig.DEBUG && uri.origin == siteOrigin)
+
+fun Context.readAsset(name: String) = assets.open(name).bufferedReader().use { it.readText() }
+
+@SuppressLint("SetJavaScriptEnabled")
+fun WebView.setUp() {
+    settings.javaScriptEnabled = true
+    settings.domStorageEnabled = true
+    settings.allowFileAccess = false
+    settings.allowContentAccess = false
+}
+
+/** 상태 표시줄, 내비게이션 바, 키보드에 화면이 가려지지 않게 한다. */
+fun View.avoidSystemBars() = ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
+    val bars = insets.getInsets(
+        WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime(),
+    )
+    view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+    WindowInsetsCompat.CONSUMED
+}
+
+/**
+ * 입력 코드를 페이지에서 실행한다.
+ * 페이지가 입력 코드를 가로채지 못하도록, globalThis 대신 함수 안에서만 보이는 객체에 담는다.
+ * 실행 중 오류가 나면 null을 돌려준다.
+ */
+fun WebView.runScript(asset: String, call: String, onResult: (JSONObject?) -> Unit) {
+    val script = "(() => { const globalThis = {}; ${context.readAsset(asset)}\nreturn JSON.stringify(globalThis.$call); })()"
+    evaluateJavascript(script) { raw ->
+        val text = JSONArray("[$raw]").opt(0) as? String
+        onResult(text?.let(::JSONObject))
+    }
+}
+
+/** 전화, 메일, 다른 앱으로 가는 링크를 연다. 페이지가 특정 앱 화면을 몰래 지정하지 못하게 막는다. */
+fun Activity.openOutside(uri: Uri) {
+    val intent = if (uri.scheme == "intent") {
+        runCatching { Intent.parseUri(uri.toString(), Intent.URI_INTENT_SCHEME) }.getOrNull() ?: return
+    } else {
+        Intent(Intent.ACTION_VIEW, uri)
+    }
+    intent.addCategory(Intent.CATEGORY_BROWSABLE)
+    intent.component = null
+    intent.selector = null
+    try {
+        startActivity(intent)
+    } catch (error: ActivityNotFoundException) {
+        Log.w(TAG, "열 수 있는 앱이 없습니다: ${uri.scheme}", error)
+        val fallback = intent.getStringExtra("browser_fallback_url")?.toUri()
+        if (fallback?.scheme == "https") openOutside(fallback)
+    }
+}
+
+/** 공개 이벤트 목록을 읽는다. 개인정보는 보내지 않는다. 화면을 그리는 스레드에서 부르면 안 된다. */
+fun fetchEvents(): List<JSONObject> {
+    val connection = URL("${BuildConfig.SITE_URL}/events.json").openConnection() as HttpURLConnection
+    connection.connectTimeout = 10_000
+    connection.readTimeout = 10_000
+    connection.useCaches = false
+    try {
+        check(connection.responseCode == 200) { "이벤트 목록 응답 ${connection.responseCode}" }
+        val list = JSONArray(connection.inputStream.bufferedReader().use { it.readText() })
+        return List(list.length(), list::getJSONObject)
+    } finally {
+        connection.disconnect()
+    }
+}

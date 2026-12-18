@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 응모권과 체크 표시. 108dp 중 가운데 66dp 안에 그려 어떤 모양으로 잘려도 보인다. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M27,36h54a4,4 0 0 1 4,4v9a5,5 0 0 0 0,10v9a4,4 0 0 1 -4,4h-54a4,4 0 0 1 -4,-4v-9a5,5 0 0 0 0,-10v-9a4,4 0 0 1 4,-4z" />
+    <path
+        android:pathData="M34,54l7,7l14,-14"
+        android:strokeColor="#1C2140"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="5.5" />
+    <path
+        android:fillColor="#CF3521"
+        android:pathData="M66,41h3v5h-3zM66,50h3v5h-3zM66,59h3v5h-3z" />
+</vector>

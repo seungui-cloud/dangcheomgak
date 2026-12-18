@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { startSync, useAccount } from "@/lib/account";
+import { useIsApp } from "@/lib/extension";
 
 const MENU = [
   { href: "/", label: "이벤트" },
@@ -14,7 +15,13 @@ const MENU = [
 export function SiteHeader() {
   const pathname = usePathname();
   const { status } = useAccount();
+  const isApp = useIsApp();
   useEffect(startSync, []);
+
+  const menu = [
+    ...MENU.filter(({ href }) => !(isApp && href === "/install")),
+    { href: "/account", label: status === "member" ? "계정" : "로그인" },
+  ];
 
   return (
     <header className="border-b border-line bg-card">
@@ -23,7 +30,7 @@ export function SiteHeader() {
           당첨각
         </Link>
         <nav aria-label="주 메뉴" className="-mx-2 flex">
-          {[...MENU, { href: "/account", label: status === "member" ? "계정" : "로그인" }].map(({ href, label }) => {
+          {menu.map(({ href, label }) => {
             const active = pathname === href;
             return (
               <Link

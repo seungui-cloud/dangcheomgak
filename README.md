@@ -41,6 +41,18 @@ npm run test:e2e
 - 폼이 설명서와 다르면 제출하지 않고 멈춥니다.
 - `npm run test:apply`는 가짜 폼으로 시험하며 실제 사이트에는 접속하지 않습니다.
 
+## 안드로이드 앱
+
+`android-app/`에 있습니다. 사이트를 보여 주면서 이벤트 페이지 열기, 자동 입력, 자동 응모, 새 이벤트 알림을 더합니다.
+확인 화면과 입력 코드는 빌드할 때 `extension/`에서 가져오므로 한 곳만 고치면 됩니다.
+
+```bash
+cd android-app
+./gradlew assembleRelease   # app/build/outputs/apk/release/app-release.apk
+```
+
+지금은 시험용 키로 서명합니다. Play 스토어에 올리기 전에 전용 키로 바꿔야 하며, 키 파일은 저장소에 넣지 않습니다.
+
 ## 로그인 설정
 
 아래 환경 변수가 모두 있어야 로그인 버튼이 나타납니다. 테이블은 배포할 때 자동으로 만들어집니다.

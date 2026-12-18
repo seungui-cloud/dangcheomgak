@@ -1,0 +1,30 @@
+package com.dangcheomgak.app
+
+import android.content.Context
+import androidx.core.content.edit
+
+/** 휴대폰에 남기는 기록. 이벤트 id만 저장하고 개인정보는 저장하지 않는다. */
+class Store(context: Context) {
+    private val prefs = context.getSharedPreferences("events", Context.MODE_PRIVATE)
+
+    /** 제출을 시도한 이벤트. 중복 응모를 경고할 때 쓴다. */
+    fun isSubmitted(id: String) = id in read("submitted")
+    fun markSubmitted(id: String) = write("submitted", read("submitted") + id)
+
+    /** 접수됐지만 아직 사이트의 응모함에 옮기지 못한 이벤트 */
+    val applied get() = read("applied")
+    fun addApplied(id: String) = write("applied", applied + id)
+    fun removeApplied(id: String) = write("applied", applied - id)
+
+    /** 이미 알고 있는 이벤트. 처음 실행한 상태면 null */
+    var known: Set<String>?
+        get() = prefs.getStringSet("known", null)?.toSet()
+        set(value) = write("known", value.orEmpty())
+
+    var askedNotification
+        get() = prefs.getBoolean("askedNotification", false)
+        set(value) = prefs.edit { putBoolean("askedNotification", value) }
+
+    private fun read(key: String) = prefs.getStringSet(key, null).orEmpty().toSet()
+    private fun write(key: String, value: Set<String>) = prefs.edit { putStringSet(key, value) }
+}

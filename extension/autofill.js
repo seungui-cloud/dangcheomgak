@@ -320,10 +320,10 @@
     return { tasks, manual: [...manual] };
   }
 
-  const summarize = ({ tasks, manual }) => ({
-    fields: [...new Set(tasks.map((task) => task.key))].map((key) => LABELS[key]),
-    manual,
-  });
+  const summarize = ({ tasks, manual }) => {
+    const keys = [...new Set(tasks.map((task) => task.key))];
+    return { keys, fields: keys.map((key) => LABELS[key]), manual };
+  };
 
   globalThis.DangcheomgakAutofill = {
     /** 무엇을 채울지만 알려준다. 페이지는 바뀌지 않는다. */
