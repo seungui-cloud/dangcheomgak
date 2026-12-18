@@ -12,6 +12,9 @@ import android.webkit.WebView
 import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.webkit.ProfileStore
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -41,6 +44,23 @@ fun WebView.setUp() {
     settings.domStorageEnabled = true
     settings.allowFileAccess = false
     settings.allowContentAccess = false
+}
+
+/** 나 */
+const val ME = "me"
+
+/**
+ * 사람마다 이벤트 페이지의 로그인 상태(쿠키·저장소)를 따로 둔다. 나는 원래 저장소를 쓴다.
+ * WebView를 만든 직후, 다른 설정이나 페이지 열기보다 먼저 불러야 한다.
+ * 이 휴대폰의 WebView가 지원하지 않으면 false: 모두 같은 로그인 상태를 쓴다.
+ */
+fun WebView.usePersonProfile(personId: String): Boolean {
+    if (personId == ME) return true
+    if (!WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) return false
+    val name = "person-" + personId.filter { it.isLetterOrDigit() || it == '-' }.take(64)
+    ProfileStore.getInstance().getOrCreateProfile(name)
+    WebViewCompat.setProfile(this, name)
+    return true
 }
 
 /** 상태 표시줄, 내비게이션 바, 키보드에 화면이 가려지지 않게 한다. */

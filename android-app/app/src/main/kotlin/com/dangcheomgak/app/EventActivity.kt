@@ -7,6 +7,7 @@ import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -19,6 +20,8 @@ import org.json.JSONObject
 class EventActivity : ComponentActivity() {
     private lateinit var views: EventPageBinding
     private var fileCallback: ValueCallback<Array<Uri>>? = null
+    /** 채울 사람의 정보: 나 또는 함께 응모할 사람 */
+    private var person: JSONObject? = null
     private val pickFile = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result.resultCode, result.data))
         fileCallback = null
@@ -30,6 +33,15 @@ class EventActivity : ComponentActivity() {
         setContentView(views.root)
         views.root.avoidSystemBars()
         val start = intent.data ?: return finish()
+        // 메인에서 고른 사람의 정보로 채우고, 그 사람의 로그인 상태로 연다.
+        val saved = intent.getStringExtra(MainActivity.EXTRA_PROFILE)?.let(::JSONObject)
+        val personId = saved?.optString("person")?.ifEmpty { null } ?: ME
+        person = if (personId == ME) saved else saved?.optJSONArray("companions")?.let { list ->
+            List(list.length(), list::getJSONObject).find { it.optString("id") == personId }
+        }
+        if (!views.web.usePersonProfile(personId)) {
+            Toast.makeText(this, getString(R.string.check_login, person?.optString("relation").orEmpty()), Toast.LENGTH_LONG).show()
+        }
 
         views.status.setText(R.string.fill_hint)
         views.primary.setText(R.string.fill)
@@ -66,10 +78,11 @@ class EventActivity : ComponentActivity() {
             }
         }
         views.web.loadUrl(start.toString())
+        showAnswersFor(start)
     }
 
     private fun fill() {
-        val saved = intent.getStringExtra(MainActivity.EXTRA_PROFILE)?.let(::JSONObject)
+        val saved = person
         if (saved == null) {
             views.status.setText(R.string.no_profile)
             return
@@ -94,6 +107,14 @@ class EventActivity : ComponentActivity() {
                 )
             }
         }
+    }
+
+    /** 이 페이지가 정답을 넣는 곳이면 정답 창을 띄운다. 이벤트 목록은 공개 정보라 개인정보를 보내지 않는다. */
+    private fun showAnswersFor(page: Uri) = kotlin.concurrent.thread {
+        val answers = runCatching { answersFor(fetchEvents(), page) }
+            .onFailure { android.util.Log.w(TAG, "정답을 불러오지 못했습니다.", it) }
+            .getOrDefault(emptyList())
+        runOnUiThread { if (!isDestroyed) views.answers.showAnswers(answers) }
     }
 
     private fun JSONArray.strings() = List(length(), ::getString)

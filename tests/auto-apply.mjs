@@ -112,7 +112,9 @@ const gformScreens = {
   route: (kept) => gformPage(gformQuestion(333, "6-1. 어떤 경로로 알게 되셨습니까?", gformText(333)), kept, "다음"),
   last: (kept) => gformPage(gformQuestion(444, "연락 가능한 휴대전화 번호를 입력해 주십시오.", gformText(444)) +
     gformQuestion(555, "개인정보 이용에 동의하십니까?", gformRadios(555, ["동의합니다", "동의하지 않습니다"])) +
-    gformQuestion(666, "바라는 점이 있으신가요?", `<textarea name="entry.666" aria-label="내 답변"></textarea>`), kept, "제출"),
+    gformQuestion(666, "바라는 점이 있으신가요?", `<textarea name="entry.666" aria-label="내 답변"></textarea>`) +
+    // 네이버 폼처럼 다른 화면의 칸을 미리 그려 두고 숨긴 경우. 보이지 않는 칸은 모르는 질문으로 보지 않는다.
+    `<div hidden><textarea aria-label="다른 화면의 칸"></textarea></div>`, kept, "제출"),
 };
 function gformRoute(route) {
   const request = route.request();

@@ -30,16 +30,23 @@
 
   const isControl = (el) => el.matches("input, select, textarea");
 
+  /**
+   * 화면에 보이는 칸인지. 네이버 폼은 여러 화면의 칸을 처음부터 모두 그려 두고 지금 화면만 보여 준다.
+   * 모양을 label로 그리고 체크 칸 자체는 숨기는 폼이 있어, 연결된 label이 보여도 보이는 것으로 본다.
+   */
+  const shown = (el) =>
+    el.getClientRects().length > 0 || [...(el.labels ?? [])].some((label) => label.getClientRects().length > 0);
+
   /** 제목에 그 글자가 든 질문 묶음. 묶음 안에 묶음이 있으면 가장 안쪽 것이고, 하나가 아니면 null */
   function findQuestion(form, title) {
-    const found = [...form.querySelectorAll(QUESTIONS)].filter((el) => clean(el.textContent).includes(title));
+    const found = [...form.querySelectorAll(QUESTIONS)].filter((el) => shown(el) && clean(el.textContent).includes(title));
     const innermost = found.filter((el) => !found.some((other) => other !== el && el.contains(other)));
     return innermost.length === 1 ? innermost[0] : null;
   }
 
   /** selector에 맞는 것 중 text가 든 것 하나. 없거나 여럿이면 null */
   function findByText(form, selector, text) {
-    const found = [...form.querySelectorAll(selector)].filter((el) => clean(el.textContent).includes(text));
+    const found = [...form.querySelectorAll(selector)].filter((el) => shown(el) && clean(el.textContent).includes(text));
     return found.length === 1 ? found[0] : null;
   }
 
@@ -60,14 +67,15 @@
     const names = new Set(listed.map((el) => el.name).filter(Boolean));
     const known = (el) =>
       listed.some((item) => item === el || item.contains(el)) || (el.name && names.has(el.name));
+    // 다른 화면에 숨어 있는 칸은 그 화면에서 따로 확인한다.
     const unknown = [...form.querySelectorAll(CONTROLS)].find(
-      (el) => !IGNORED_TYPES.includes(el.type) && !known(el),
+      (el) => !IGNORED_TYPES.includes(el.type) && shown(el) && !known(el),
     );
     if (unknown) return "처음 보는 질문이 생겼어요.";
     // 구글 폼은 로그인해야 하는 폼이면 칸을 잠가 둔다. 잠긴 칸은 값을 넣어도 보내지지 않는다.
     if (clean(document.body.textContent).includes("로그인해야 합니다")) return "로그인이 필요한 폼이에요.";
     const locked = [...form.querySelectorAll(CONTROLS)].find(
-      (el) => !IGNORED_TYPES.includes(el.type) && (el.disabled || el.getAttribute("aria-disabled") === "true"),
+      (el) => !IGNORED_TYPES.includes(el.type) && shown(el) && (el.disabled || el.getAttribute("aria-disabled") === "true"),
     );
     if (locked) return "입력할 수 없게 잠긴 칸이 있어요.";
     if (form.querySelector("[class*=captcha i], [id*=captcha i], [src*=captcha i]")) {

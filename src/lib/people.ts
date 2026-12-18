@@ -14,11 +14,8 @@ export function usePeople(): { people: Person[]; current: Person } | undefined {
   if (profile === undefined || companions === undefined || chosen === undefined) return undefined;
   const people: Person[] = [
     { id: ME, label: "나", profile },
-    ...companions.map(({ id, relation, agreedAt: _agreed, ...rest }) => ({
-      id,
-      label: relation,
-      profile: rest as Profile,
-    })),
+    // 함께 응모할 사람의 정보에는 id·관계·동의일이 더 있지만, 응모 조건 확인에는 쓰이지 않는다.
+    ...companions.map((person) => ({ id: person.id, label: person.relation, profile: person })),
   ];
   return { people, current: people.find((person) => person.id === chosen) ?? people[0] };
 }

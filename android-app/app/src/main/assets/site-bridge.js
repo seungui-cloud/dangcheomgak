@@ -3,7 +3,7 @@
   if (window !== window.top) return;
   const send = (message) => DangcheomgakApp.postMessage(JSON.stringify(message));
   const announce = () => {
-    window.dispatchEvent(new CustomEvent("dangcheomgak:connected", { detail: "0.6.2" }));
+    window.dispatchEvent(new CustomEvent("dangcheomgak:connected", { detail: "0.7.0" }));
     send({ type: "ready" });
   };
   window.addEventListener("dangcheomgak:ping", announce);

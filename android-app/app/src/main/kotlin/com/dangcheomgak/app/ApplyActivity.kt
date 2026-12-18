@@ -6,6 +6,8 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import android.view.View
+import android.view.ViewGroup
+import android.widget.Toast
 import android.webkit.JsResult
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -47,6 +49,8 @@ class ApplyActivity : ComponentActivity() {
     private var answer: (value: Any?, error: String?) -> Unit = { _, _ -> }
     /** 채우고 멈추기 폼에서 사용자가 사진을 첨부할 때 */
     private var fileCallback: ValueCallback<Array<Uri>>? = null
+    /** 이벤트 페이지. 응모할 사람이 바뀌면 그 사람의 로그인 상태로 새로 만든다(preparePage). */
+    private lateinit var web: WebView
     private val pickFile = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result.resultCode, result.data))
         fileCallback = null
@@ -62,6 +66,7 @@ class ApplyActivity : ComponentActivity() {
         setContentView(views.root)
         views.root.avoidSystemBars()
         setUpConfirm()
+        web = views.page.web
         setUpEventPage()
         onBackPressedDispatcher.addCallback(this) {
             if (step == Step.IDLE) finish() else stopWatching()
@@ -126,7 +131,7 @@ class ApplyActivity : ComponentActivity() {
     private fun setUpEventPage() {
         val page = views.page
         page.close.setOnClickListener { stopWatching() }
-        page.browser.setOnClickListener { page.web.url?.let { openOutside(it.toUri()) } }
+        page.browser.setOnClickListener { web.url?.let { openOutside(it.toUri()) } }
         page.primary.setText(R.string.accepted)
         page.secondary.setText(R.string.not_accepted)
         page.primary.setOnClickListener {
@@ -138,9 +143,29 @@ class ApplyActivity : ComponentActivity() {
             finishWith(true, null)
         }
         page.secondary.setOnClickListener { finishWith(false, null) }
+    }
 
-        page.web.setUp()
-        page.web.webChromeClient = object : WebChromeClient() {
+    /**
+     * 응모할 사람의 로그인 상태로 이벤트 페이지를 열 새 WebView를 만들어 화면의 것과 바꾼다.
+     * 로그인 저장소는 WebView를 만들 때만 정할 수 있어, 사람을 바꿔 이어서 응모하면 새로 만든다.
+     */
+    private fun preparePage(personId: String) {
+        val page = views.page
+        val next = WebView(this)
+        if (!next.usePersonProfile(personId)) {
+            val companions = intent.getStringExtra(MainActivity.EXTRA_PROFILE)?.let(::JSONObject)?.optJSONArray("companions")
+            val relation = companions?.let { list -> List(list.length(), list::getJSONObject) }
+                ?.find { it.optString("id") == personId }?.optString("relation").orEmpty()
+            Toast.makeText(this, getString(R.string.check_login, relation), Toast.LENGTH_LONG).show()
+        }
+        val parent = web.parent as ViewGroup
+        val index = parent.indexOfChild(web)
+        parent.removeViewAt(index)
+        parent.addView(next, index, web.layoutParams)
+        web.destroy()
+        web = next
+        web.setUp()
+        web.webChromeClient = object : WebChromeClient() {
             override fun onJsConfirm(view: WebView, url: String, message: String, result: JsResult): Boolean {
                 // 사용자는 확인 화면에서 이미 응모에 동의했다. 설명서에 적힌 문구의 확인 창 한 번만 대신 누른다.
                 if (step != Step.SUBMITTING || message != expectedConfirm) return false
@@ -160,7 +185,7 @@ class ApplyActivity : ComponentActivity() {
                 return true
             }
         }
-        page.web.webViewClient = object : WebViewClient() {
+        web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) =
                 request.url.scheme !in listOf("http", "https")
 
@@ -185,17 +210,19 @@ class ApplyActivity : ComponentActivity() {
         val eventId = event!!.getString("id")
         // 확인 화면이 준 값이 이 이벤트의 것일 때만 쓴다.
         personKey = key.takeIf { it == eventId || it.startsWith("$eventId:") } ?: eventId
+        preparePage(personKey.substringAfter(':', ME))
         step = Step.OPENING
         views.page.status.setText(if (manual) R.string.manual_opening else R.string.working)
         views.page.primary.visibility = View.GONE
         views.page.secondary.visibility = View.GONE
+        views.page.answers.showAnswers(answersOf(event!!))
         views.page.root.visibility = View.VISIBLE
         // 채우고 멈추기 폼은 로그인 화면이 먼저 나올 수 있어 로그인할 시간을 준다.
         failAfter(
             if (manual) 600_000 else 30_000,
             if (manual) "응모 폼이 보이지 않았어요. 제출하지 않았어요." else "이벤트 페이지가 열리지 않았어요. 제출하지 않았어요.",
         )
-        views.page.web.loadUrl(url)
+        web.loadUrl(url)
     }
 
     private fun recipe() = event!!.getJSONObject("auto").getJSONObject("recipe")
@@ -209,7 +236,6 @@ class ApplyActivity : ComponentActivity() {
     }
 
     private fun fillNextScreen(attempt: Int) {
-        val web = views.page.web
         web.runScript("recipe-runner.js", "DangcheomgakRecipe.which(${recipe()})") { found ->
             if (step != Step.FILLING) return@runScript
             val screen = found?.optInt("screen", -1) ?: -1
@@ -247,7 +273,7 @@ class ApplyActivity : ComponentActivity() {
 
     private fun pressNext(screen: Int) {
         if (step != Step.FILLING) return
-        views.page.web.runScript("recipe-runner.js", "DangcheomgakRecipe.next(${recipe()}, $screen, ${neededValues()})") { pressed ->
+        web.runScript("recipe-runner.js", "DangcheomgakRecipe.next(${recipe()}, $screen, ${neededValues()})") { pressed ->
             if (step != Step.FILLING) return@runScript
             if (pressed?.optBoolean("pressed") != true) {
                 val problem = pressed?.optString("problem")?.ifEmpty { null } ?: "다음 버튼을 찾지 못했어요."
@@ -279,7 +305,7 @@ class ApplyActivity : ComponentActivity() {
             if (waitsForDone) "접수 안내가 보이지 않았어요. 이벤트 페이지에서 접수됐는지 직접 확인해 주세요."
             else "제출 결과를 확인하지 못했어요. 이벤트 페이지에서 접수됐는지 직접 확인해 주세요.",
         )
-        views.page.web.runScript("recipe-runner.js", "DangcheomgakRecipe.submit(${recipe()}, ${neededValues()})") { pressed ->
+        web.runScript("recipe-runner.js", "DangcheomgakRecipe.submit(${recipe()}, ${neededValues()})") { pressed ->
             if (step == Step.SUBMITTING && pressed?.optBoolean("pressed") != true) {
                 val problem = pressed?.optString("problem")?.ifEmpty { null } ?: "제출 버튼을 찾지 못했어요."
                 finishWith(null, "$problem 제출하지 않았어요.")
@@ -292,7 +318,7 @@ class ApplyActivity : ComponentActivity() {
     private fun checkDone() {
         timer.postDelayed({
             if (step != Step.SUBMITTING) return@postDelayed
-            views.page.web.runScript("recipe-runner.js", "DangcheomgakRecipe.isDone(${recipe()})") { result ->
+            web.runScript("recipe-runner.js", "DangcheomgakRecipe.isDone(${recipe()})") { result ->
                 if (step != Step.SUBMITTING) return@runScript
                 if (result?.optBoolean("done") == true) {
                     store.addApplied(personKey)
@@ -328,7 +354,7 @@ class ApplyActivity : ComponentActivity() {
     /** 사용자가 진행 중인 이벤트 페이지를 닫았다. */
     private fun stopWatching() {
         val submitted = step == Step.SUBMITTING || step == Step.ASKING
-        views.page.web.stopLoading()
+        web.stopLoading()
         finishWith(
             null,
             if (submitted) "접수됐는지 확인하지 못했어요. 이벤트 페이지에서 직접 확인해 주세요."

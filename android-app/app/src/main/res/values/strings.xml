@@ -18,6 +18,13 @@
     <string name="manual_ask">아는 칸을 채웠어요. 사진 첨부 등 남은 칸을 채우고 직접 제출한 뒤 알려 주세요.</string>
     <string name="manual_submitted">제출했어요</string>
     <string name="manual_stop">그만할게요</string>
+    <string name="answers_title">정답 %1$d개 · 접기</string>
+    <string name="answers_folded">정답 %1$d개 · 펼치기</string>
+    <string name="answer_line">%1$s: %2$s</string>
+    <string name="copy">복사</string>
+    <string name="check_login">이 휴대폰은 사람별 로그인을 지원하지 않아요. 로그인된 계정이 %1$s님 것인지 확인해 주세요.</string>
+    <string name="copy_answer">%1$s 복사</string>
+    <string name="copied">%1$s을(를) 복사했어요. 입력칸을 길게 눌러 붙여 넣으세요.</string>
     <string name="not_accepted">아니요</string>
     <string name="channel_events">새 이벤트</string>
     <string name="channel_update">앱 업데이트</string>

@@ -177,12 +177,16 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** 사이트가 이 휴대폰에 저장해 둔 내 정보를 읽는다. 앱은 따로 보관하지 않는다. */
+    /**
+     * 사이트가 이 휴대폰에 저장해 둔 내 정보를 읽는다. 앱은 따로 보관하지 않는다.
+     * person은 메인에서 고른 사람(나는 me)이다.
+     */
     private fun withProfile(use: (String?) -> Unit) {
         if (views.web.url?.toUri()?.origin != siteOrigin) return use(null)
         // 함께 응모할 사람도 내 정보에 붙여 넘긴다.
         val read = "(() => { const p = localStorage.getItem('dangcheomgak.profile'); if (!p) return null;" +
-            " return JSON.stringify({ ...JSON.parse(p), companions: JSON.parse(localStorage.getItem('dangcheomgak.companions') || '[]') }); })()"
+            " return JSON.stringify({ ...JSON.parse(p), companions: JSON.parse(localStorage.getItem('dangcheomgak.companions') || '[]')," +
+            " person: JSON.parse(localStorage.getItem('dangcheomgak.person') || '\"me\"') }); })()"
         views.web.evaluateJavascript(read) { raw ->
             use(JSONArray("[$raw]").opt(0) as? String)
         }
