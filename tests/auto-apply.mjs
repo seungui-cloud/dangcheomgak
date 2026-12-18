@@ -87,7 +87,7 @@ const gformReceived = [];
 const gformQuestion = (id, title, inner) =>
   `<div role="listitem"><div data-params="%.@.[9${id},&quot;${title}&quot;,null,2,[[${id},[]]]]"><div class="title">${title}</div>${inner}</div></div>`;
 const gformRadios = (id, options) =>
-  `<div role="radiogroup">${options.map((o) => `<div role="radio" data-value="${o}" aria-checked="false" tabindex="0">${o}</div>`).join("")}</div><input type="hidden" name="entry.${id}">`;
+  `<div role="radiogroup">${options.map((o) => `<div role="radio" data-value="${o}" aria-checked="false" aria-disabled="true" tabindex="0">${o}</div>`).join("")}</div><input type="hidden" name="entry.${id}">`;
 const gformText = (id) => `<input type="text" class="whsOnd" aria-label="내 답변" name="entry.${id}">`;
 const gformPage = (body, kept, button) => `<!doctype html><meta charset="utf-8"><title>가짜 구글 폼</title>
 <form id="mG61Hd" action="/gform/formResponse" method="POST"><div role="list">${body}</div>
@@ -95,7 +95,10 @@ ${Object.entries(kept).map(([k, v]) => `<input type="hidden" name="${k}" value="
 <input type="hidden" name="continue" value="${button === "다음" ? 1 : ""}">
 <div role="button" tabindex="0" id="go"><span>${button}</span></div><div role="button" tabindex="0"><span>양식 지우기</span></div></form>
 <script>
+// 진짜 구글 폼처럼 선택지는 잠긴 채로 그려지고, 스크립트를 다 불러온 뒤(처음 여는 기기에서는 느리다) 풀린다.
+setTimeout(() => document.querySelectorAll("[role=radio]").forEach((r) => r.removeAttribute("aria-disabled")), 2500);
 document.querySelectorAll("[role=radio]").forEach((r) => r.addEventListener("click", () => {
+  if (r.hasAttribute("aria-disabled")) return;
   const group = r.parentElement;
   group.querySelectorAll("[role=radio]").forEach((x) => x.setAttribute("aria-checked", String(x === r)));
   group.nextElementSibling.value = r.dataset.value;
@@ -318,7 +321,7 @@ try {
   confirm = await openConfirm();
   eventPage = await submit(confirm);
   await answer(eventPage, "no");
-  await confirm.getByText("응모함에는 기록하지 않았어요").waitFor();
+  await confirm.getByText("응모 완료로 기록하지 않았어요").waitFor();
   await page.goto(SITE);
   await page.getByRole("button", { name: "응모 완료 0" }).waitFor();
   await confirm.close();
@@ -329,7 +332,7 @@ try {
   await confirm.getByText("이미 한 번 제출한 이벤트예요").waitFor();
   eventPage = await submit(confirm);
   await answer(eventPage, "yes");
-  await confirm.getByText("응모함에 기록했어요.").waitFor();
+  await confirm.getByText(/^✅ 응모 완료! .*응모 완료 탭에 기록했어요\.$/).waitFor();
   await page.goto(SITE);
   await page.getByRole("button", { name: "응모 완료 1" }).waitFor();
   assert.equal(received.length, 2);
@@ -351,7 +354,7 @@ try {
   for (const box of await oxConfirm.getByRole("checkbox").all()) await box.check();
   await oxConfirm.getByRole("button", { name: "동의하고 응모하기" }).click();
   await oxOpening;
-  await oxConfirm.getByText("응모함에 기록했어요.").waitFor({ timeout: 20_000 });
+  await oxConfirm.getByText(/^✅ 응모 완료! .*응모 완료 탭에 기록했어요\.$/).waitFor({ timeout: 20_000 });
   assert.deepEqual(oxReceived, [{ name: "김테스트", phone: "01012345678", answer: "O", word: "시민" }]);
   console.log("폼 없는 페이지, 확인 창, 같은 페이지 접수 안내 확인");
 
@@ -399,7 +402,9 @@ try {
   await gformConfirm.getByRole("button", { name: "동의하고 응모하기" }).click();
   await gformOpening;
   // 나로 응모한 뒤, 바로 엄마로도 응모한다. 답과 동의는 사람마다 다시 채운다.
-  await gformConfirm.getByText("나 (김테스트): 응모함에 기록했어요.").waitFor({ timeout: 30_000 });
+  await gformConfirm.getByText("✅ 응모 완료! 나 (김테스트)(으)로 응모했고").waitFor({ timeout: 30_000 });
+  // 결과는 맨 위로 올라와 보인다.
+  await gformConfirm.waitForFunction(() => scrollY === 0);
   assert.equal(await gformConfirm.getByLabel(/엄마 \(박엄마\)/).isChecked(), true);
   await gformConfirm.getByLabel("여성", { exact: true }).check();
   await gformConfirm.getByLabel("아니오", { exact: true }).check();
@@ -407,7 +412,7 @@ try {
   for (const box of await gformConfirm.getByRole("checkbox").all()) await box.check();
   await gformConfirm.getByRole("button", { name: "동의하고 응모하기" }).click();
   await momOpening;
-  await gformConfirm.getByText("응모함에 기록했어요.", { exact: true }).waitFor({ timeout: 30_000 });
+  await gformConfirm.getByText("✅ 응모 완료! 엄마 (박엄마)(으)로 응모했고 응모 완료 탭에 기록했어요.", { exact: true }).waitFor({ timeout: 30_000 });
   assert.equal(gformReceived[1]["entry.444"], "01055556666");
   assert.equal(gformReceived[1]["entry.222"], "아니오");
   assert.equal("entry.333" in gformReceived[1], false);
@@ -474,7 +479,7 @@ try {
   assert.equal(naverReceived.length, 1);
   await answer(naverPageTab, "yes");
   // 함께 응모할 엄마가 있어, 나로 기록한 뒤 엄마 차례를 안내한다.
-  await naverConfirm.getByText("나 (김테스트): 응모함에 기록했어요.").waitFor({ timeout: 20_000 });
+  await naverConfirm.getByText("✅ 응모 완료! 나 (김테스트)(으)로 응모했고").waitFor({ timeout: 20_000 });
   console.log("채우고 멈추기: 로그인 뒤 아는 칸만 채우고, 직접 제출한 뒤 기록 확인");
   console.log("여러 화면, 끼어드는 화면, 구글 폼식 선택지, 다음 페이지 접수 안내, 다른 번호, 함께 응모할 사람으로 이어서 응모 확인");
   console.log("사람별 응모 기록, 메인 사람 전환, 상세에서 고른 사람으로 자동 응모 확인");

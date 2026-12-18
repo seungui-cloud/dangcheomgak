@@ -19,6 +19,26 @@
 
   const screens = (recipe) => [...(recipe.pages ?? []), recipe];
 
+  const needsLogin = () => clean(document.body.textContent).includes("로그인해야 합니다");
+  const lockedControl = (form) =>
+    [...form.querySelectorAll(CONTROLS)].find(
+      (el) => !IGNORED_TYPES.includes(el.type) && shown(el) && (el.disabled || el.getAttribute("aria-disabled") === "true"),
+    );
+
+  /**
+   * 구글 폼은 선택지를 잠근 채로 그린 뒤, 스크립트를 다 불러오면 푼다. 처음 여는 기기(새 로그인 공간)에서는 몇 초 걸린다.
+   * 그동안은 아직 화면이 준비되지 않은 것으로 본다. 8초가 지나도 잠겨 있으면 정말 잠긴 칸이니 채우기에서 알린다.
+   */
+  function stillLoading(screen) {
+    const form = document.querySelector(screen.form);
+    if (!form || !lockedControl(form) || needsLogin()) {
+      delete globalThis.__dangcheomgakLockedSince;
+      return false;
+    }
+    globalThis.__dangcheomgakLockedSince ??= Date.now();
+    return Date.now() - globalThis.__dangcheomgakLockedSince < 8000;
+  }
+
   /** 화면이 설명서의 문구를 모두 담고 있는지 */
   function matches(screen) {
     const form = document.querySelector(screen.form);
@@ -73,11 +93,8 @@
     );
     if (unknown) return "처음 보는 질문이 생겼어요.";
     // 구글 폼은 로그인해야 하는 폼이면 칸을 잠가 둔다. 잠긴 칸은 값을 넣어도 보내지지 않는다.
-    if (clean(document.body.textContent).includes("로그인해야 합니다")) return "로그인이 필요한 폼이에요.";
-    const locked = [...form.querySelectorAll(CONTROLS)].find(
-      (el) => !IGNORED_TYPES.includes(el.type) && shown(el) && (el.disabled || el.getAttribute("aria-disabled") === "true"),
-    );
-    if (locked) return "입력할 수 없게 잠긴 칸이 있어요.";
+    if (needsLogin()) return "로그인이 필요한 폼이에요.";
+    if (lockedControl(form)) return "입력할 수 없게 잠긴 칸이 있어요.";
     if (form.querySelector("[class*=captcha i], [id*=captcha i], [src*=captcha i]")) {
       return "자동 입력 방지 문자가 있어요.";
     }
@@ -177,7 +194,9 @@
   globalThis.DangcheomgakRecipe = {
     /** 지금 보이는 화면의 번호. 앞 화면은 0부터, 마지막 화면은 pages의 개수. 모르는 화면이면 -1 */
     which(recipe) {
-      return { screen: screens(recipe).findIndex(matches), last: screens(recipe).length - 1 };
+      const screen = screens(recipe).findIndex(matches);
+      const ready = screen >= 0 && !stillLoading(screens(recipe)[screen]);
+      return { screen: ready ? screen : -1, last: screens(recipe).length - 1 };
     },
     /** 페이지 이동 없이 접수 안내를 보여 주는 폼에서, 안내가 화면에 보이는지 확인한다. */
     isDone(recipe) {

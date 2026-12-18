@@ -15,9 +15,12 @@ function element(tag, props = {}, ...children) {
   return node;
 }
 
-function say(text) {
+/** 안내를 화면 위쪽에 보여 준다. done이면 응모 완료로 눈에 띄게 하고, 결과는 맨 위로 올려 보여 준다. */
+function say(text, { done = false, top = false } = {}) {
   $("message").textContent = text;
   $("message").hidden = !text;
+  $("message").classList.toggle("done", done);
+  if (top) window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function today() {
@@ -243,17 +246,20 @@ async function start() {
           // 다른 사람으로도 응모할 수 있게 답과 동의를 비우고 다음 사람을 골라 둔다.
           $("form").reset();
           pick(next.key);
-          say(`${person.label}: 응모함에 기록했어요. 다른 사람으로도 응모하려면 답과 동의를 다시 채워 주세요.`);
+          say(
+            `✅ 응모 완료! ${person.label}(으)로 응모했고 응모 완료 탭에 기록했어요. ${next.label}도 응모하려면 아래에서 답과 동의를 다시 채워 주세요.`,
+            { done: true, top: true },
+          );
         } else {
           $("form").hidden = true;
-          say("응모함에 기록했어요.");
+          say(`✅ 응모 완료! ${person.label}(으)로 응모했고 응모 완료 탭에 기록했어요.`, { done: true, top: true });
         }
       } else {
-        say("접수되지 않았다면 이벤트 페이지에서 직접 확인해 주세요. 응모함에는 기록하지 않았어요.");
+        say("접수되지 않았다면 이벤트 페이지에서 직접 확인해 주세요. 응모 완료로 기록하지 않았어요.", { top: true });
       }
     } catch (error) {
       console.error("[당첨각]", error);
-      say(error.message);
+      say(error.message, { top: true });
     }
     $("primary").disabled = false;
   };

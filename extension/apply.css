@@ -22,6 +22,7 @@ label.consent { display: grid; grid-template-columns: 22px 1fr; gap: 10px; paddi
 label.consent input { width: 20px; height: 20px; margin-top: 2px; accent-color: #1c2140; }
 .hint { margin-top: 8px; font-size: 14px; text-align: center; }
 #message { padding: 14px 16px; border-radius: 10px; background: #ffe08a; font-weight: 600; }
+#message.done { background: #dff3e4; color: #145c2c; font-size: 17px; }
 button { min-height: 52px; }
 button.random { width: 100%; margin-bottom: 18px; background: #fff; border: 1.5px solid #c5cbdb; color: #1c2140; }
 #back { margin-top: 12px; }
