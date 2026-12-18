@@ -590,7 +590,7 @@ export const CATALOG: CatalogEvent[] = [
     announceDate: "",
     method: "quiz",
     fields: [],
-    tasks: ["네이버 로그인", "한국환경공단 블로그 이웃 추가와 게시물 좋아요", "정답과 인증샷을 네이버 폼에 제출", "댓글로 친구 태그"],
+    tasks: ["네이버 로그인", { text: "한국환경공단 블로그 이웃 추가와 게시물 좋아요", url: "https://blog.naver.com/kecoprumy/224515796822" }, { text: "정답과 인증샷을 네이버 폼에 제출", url: "https://form.naver.com/response/U5jXn9p7Uj" }, { text: "댓글로 친구 태그", url: "https://blog.naver.com/kecoprumy/224515796822" }],
     answers: [
       { label: "퀴즈 정답", text: "② 깨끗한 환경을 미래 세대까지 이어가는 것" },
     ],
@@ -608,7 +608,7 @@ export const CATALOG: CatalogEvent[] = [
     announceDate: "",
     method: "vote",
     fields: ["name", "phone"],
-    tasks: ["안녕안성 SNS 계정 팔로우"],
+    tasks: [{ text: "안녕안성 SNS 계정 팔로우 (인스타그램)", url: "https://www.instagram.com/anseong_city/" }],
     auto: {
       questions: [
         { id: "pick1", label: "뽑을 뉴스 1", hint: "서로 다른 뉴스 3개를 골라 주세요. 폼은 정확히 3개를 골라야 받아요.", maxLength: 80, options: ["1. 첨단산업 도시로 힘찬 발걸음‥안성테크노밸리 준공·산업진흥원 출범","2. 미래 모빌리티의 심장이 뛴다‥현대차그룹 배터리 안성캠퍼스 연구시설 내년 가동 채비 끝","3. 대중교통은 촘촘하게, 도로는 시원하게‥교통 인프라 개선","4. 등하교도 귀갓길도 안심‥청소년 맞춤형 통학·귀가 지원","5. 안성맞춤 인재를 키우다‥자기주도학습센터 구축·장학사업 신설","6. 안성형 통합돌봄 본격 시행‥전국 선도 모델 제시","7. 외국인 주민 1만 5천 명 시대‥더불어 살아가는 상생 도시 조성","8. 함께 일군 지역경제 선순환‥사회연대경제 활성화 앞장","9. 고향사랑기부제 대외 우수성 입증‥생활밀착형 지정기부로 차별화","10. 문화관광의 새로운 도약‥칠곡호수공원 음악분수 개장·문화관광재단 출범 기반 마련","11. 금석천의 화려한 변신‥생태복원·물순환 기반 완성","12. 농사도 발전도 함께‥주민 주도 1MW급 영농형 태양광 준공","13. 버려진 땅에 햇빛을 담다‥공유부지 활용 공공형 햇빛연금 조성"] },
@@ -716,7 +716,7 @@ export const CATALOG: CatalogEvent[] = [
     announceDate: "2026-12-28",
     method: "quiz",
     fields: ["name", "phone"],
-    tasks: ["인스타그램 @daeguwater 팔로우", "인스타그램 이벤트 게시물에 정답 댓글"],
+    tasks: [{ text: "인스타그램 @daeguwater 팔로우", url: "https://www.instagram.com/daeguwater/" }, { text: "인스타그램 이벤트 게시물에 정답 댓글", url: "https://www.instagram.com/daeguwater/" }],
     auto: {
       questions: [{ id: "instagram", label: "이벤트에 참여한 인스타그램 아이디", hint: "정답 댓글을 단 계정이에요. @ 없이 적어도 돼요.", maxLength: 40 }],
       consents: [
@@ -757,7 +757,7 @@ export const CATALOG: CatalogEvent[] = [
     announceDate: "2026-12-24",
     method: "vote",
     fields: [],
-    tasks: ["엠보팅에서 휴대폰 문자 본인인증", "정책 최대 3개 골라 투표"],
+    tasks: [{ text: "엠보팅에서 휴대폰 문자 본인인증", url: "https://mvoting.seoul.go.kr/99953" }, "정책 최대 3개 골라 투표"],
     note: "투표는 서울시 엠보팅(mvoting.seoul.go.kr/99953)에서 해요. 문자 본인인증이 있어 자동 응모는 하지 않아요. 당첨자는 12월 24일 11시에 투표 페이지에서 알려요.",
     verifiedAt: "2026-12-18",
   },
@@ -771,7 +771,7 @@ export const CATALOG: CatalogEvent[] = [
     announceDate: "",
     method: "vote",
     fields: [],
-    tasks: ["토크 대구(talk.daegu.go.kr) 로그인", "제안 2건 골라 투표"],
+    tasks: [{ text: "토크 대구 로그인", url: "https://talk.daegu.go.kr/" }, "제안 2건 골라 투표"],
     note: "대구 시민만 참여할 수 있어요. 투표는 토크 대구 홈페이지의 투표 메뉴에서 해요. 시민투표 점수는 제안 심사에 30% 반영돼요. 문의: 대구시 소통민원과 053-803-2932.",
     verifiedAt: "2026-12-18",
   },
@@ -786,7 +786,7 @@ export const CATALOG: CatalogEvent[] = [
     announceDate: "2026-12-22",
     method: "vote",
     fields: [],
-    tasks: ["하남시 인스타그램 팔로우, 유튜브 구독, 시정소식지 구독 중 하나", "구독 인증 사진 캡처", "네이버 폼에서 후보 20건 중 5건 고르고 인증 사진 첨부"],
+    tasks: [{ text: "하남시 인스타그램 팔로우 (유튜브 구독, 시정소식지 구독과 셋 중 하나만 하면 돼요)", url: "https://www.instagram.com/hanam_city/" }, { text: "유튜브로 하려면 하남시 유튜브 구독", url: "https://www.youtube.com/channel/UCl_3liFibXWU0pIOpC60QHg" }, "구독 인증 사진 캡처", "네이버 폼에서 후보 20건 중 5건 고르고 인증 사진 첨부"],
     note: "12월 18일 오후 2시에 마감해요. 인증 사진 첨부가 있어 자동 응모는 하지 않아요. 당첨자는 12월 22일 하남시 SNS에 알려요. 중복 참여하면 추첨에서 빠져요.",
     verifiedAt: "2026-12-18",
   },
@@ -801,7 +801,7 @@ export const CATALOG: CatalogEvent[] = [
     announceDate: "",
     method: "survey",
     fields: ["name", "phone"],
-    tasks: ["구글 폼에서 플랫폼 이용 경험과 만족도 21문항 답하기"],
+    tasks: [{ text: "구글 폼에서 플랫폼 이용 경험과 만족도 21문항 답하기", url: "https://docs.google.com/forms/d/e/1FAIpQLSdiiirqDN6pZWzR1GgYs45-ZAZhrHs_MBltV1nOJLurQgsi6Q/viewform" }],
     note: "부동산 빅데이터 플랫폼을 써 본 사람을 위한 조사예요. 이용 빈도, 활용 목적과 1~5점 만족도 14문항을 실제 경험대로 답해야 해서 자동 응모는 하지 않아요. 성실히 답한 응답자 중에서 추첨해요. 응모는 forms.gle/zN4qXhk4gktsow4g7 에서 해요.",
     verifiedAt: "2026-12-18",
   },
@@ -816,7 +816,7 @@ export const CATALOG: CatalogEvent[] = [
     announceDate: "",
     method: "vote",
     fields: ["name", "phone"],
-    tasks: ["서울문화재단 네이버 블로그 이웃 추가"],
+    tasks: [{ text: "서울문화재단 네이버 블로그 이웃 추가", url: "https://blog.naver.com/i_sfac" }],
     auto: {
       questions: [
         { id: "nickname", label: "내 네이버 블로그 닉네임", hint: "이웃 추가를 확인하는 데 써요. 이웃 추가를 먼저 해 주세요.", maxLength: 50 },
@@ -864,7 +864,7 @@ export const CATALOG: CatalogEvent[] = [
     announceDate: "",
     method: "survey",
     fields: ["phone"],
-    tasks: ["공지 이미지의 도서관별 QR코드로 설문 열기", "도서관 이용 경험 설문 답하기"],
+    tasks: [{ text: "공지 이미지의 도서관별 QR코드로 설문 열기", url: "https://www.gdlibrary.or.kr/portal/menu/51/board/1/post/301724" }, "도서관 이용 경험 설문 답하기"],
     note: "강동구립도서관 8곳 이용자를 위한 설문이에요. 주로 가는 도서관의 설문을 골라 답해요. 도서관에서 종이 설문지로도 참여할 수 있어요. 응모하려면 개인정보 제공 동의와 휴대전화 번호가 필요해요.",
     verifiedAt: "2026-12-18",
   },
@@ -879,7 +879,7 @@ export const CATALOG: CatalogEvent[] = [
     announceDate: "2026-12-24",
     method: "quiz",
     fields: [],
-    tasks: ["NIPA 블로그 이웃 추가", "비밀댓글로 정답 남기기", "이웃 추가와 댓글 캡처", "구글 로그인 후 구글 폼에 이름, 연락처, 캡처 제출"],
+    tasks: [{ text: "NIPA 블로그 이웃 추가", url: "https://blog.naver.com/with_nipa" }, { text: "비밀댓글로 정답 남기기", url: "https://blog.naver.com/with_nipa/224512099145" }, "이웃 추가와 댓글 캡처", { text: "구글 로그인 후 구글 폼에 이름, 연락처, 캡처 제출", url: "https://forms.gle/2WSyp6mXYpMr5HW59" }],
     answers: [
       { label: "비밀댓글로 남길 정답 (한 번에)", text: "1. 기반 2. 플라이휠 3. 수직 계열화" },
       { label: "자물쇠 1", text: "기반" },
