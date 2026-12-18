@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { daysUntil, formatDate } from "@/lib/dates";
 import { changeStatus } from "@/lib/account";
-import { openAutoApply, useCanAutoApply } from "@/lib/extension";
+import { openAutoApply, useAutoApplyState, useIsApp } from "@/lib/extension";
 import { checkReadiness, describeReadiness } from "@/lib/readiness";
 import { METHODS, PROFILE_LABELS, STATUSES, type EventItem, type Profile, type Status } from "@/lib/types";
 
@@ -84,7 +84,9 @@ function Requirements({ event, profile }: { event: EventItem; profile: Profile |
 }
 
 export function EventTicket({ event, profile }: { event: EventItem; profile: Profile | null }) {
-  const canAutoApply = useCanAutoApply();
+  const recipe = event.auto?.recipe;
+  const autoState = useAutoApplyState(Boolean(recipe?.confirm || recipe?.done));
+  const isApp = useIsApp();
   const offersAuto = event.status === "todo" && event.auto !== undefined;
   const mark = (status: Status) => changeStatus(event.id, status);
   const facts = [event.host, METHODS[event.method], event.prize].filter(Boolean);
@@ -98,13 +100,15 @@ export function EventTicket({ event, profile }: { event: EventItem; profile: Pro
         {event.note && <p className="mt-2 text-sm text-sub">{event.note}</p>}
         <div className="mt-4 flex flex-wrap items-center gap-2">
           {offersAuto &&
-            (canAutoApply ? (
+            (autoState === "ready" ? (
               <button type="button" className="btn btn-primary" onClick={() => openAutoApply(event.id)}>
                 자동 응모하기
               </button>
+            ) : autoState === "update" && isApp ? (
+              <span className="text-sm text-sub">앱을 업데이트하면 자동 응모할 수 있어요.</span>
             ) : (
               <Link href="/install" className="btn btn-primary">
-                자동 응모하기
+                {autoState === "update" ? "업데이트하고 자동 응모하기" : "자동 응모하기"}
               </Link>
             ))}
           <a

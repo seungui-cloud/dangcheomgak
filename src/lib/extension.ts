@@ -24,9 +24,26 @@ export const useExtensionConnected = () => {
 };
 
 /** 자동 응모는 0.2.0부터 된다. */
-export const useCanAutoApply = () => {
+/** 확인 창(confirm)과 같은 페이지 접수 안내(done)를 처리하는 실행기는 0.3.0부터 들어 있다. */
+const LATEST_RUNNER = [0, 3, 0];
+const atLeast = (version: string, min: number[]) => {
+  const parts = version.split(".").map(Number);
+  for (let i = 0; i < min.length; i += 1) {
+    if ((parts[i] ?? 0) !== min[i]) return (parts[i] ?? 0) > min[i];
+  }
+  return true;
+};
+
+/**
+ * 자동 응모 버튼 상태.
+ * ready: 바로 열 수 있음, install: 확장 프로그램 설치 필요, update: 이 이벤트를 하려면 새 버전이 필요
+ */
+export const useAutoApplyState = (needsLatest: boolean): "ready" | "install" | "update" => {
   const isApp = useIsApp();
-  return !["", "0.1.0"].includes(useVersion()) || isApp;
+  const version = useVersion();
+  if (version === "") return isApp ? (needsLatest ? "update" : "ready") : "install";
+  if (version === "0.1.0") return "update";
+  return needsLatest && !atLeast(version, LATEST_RUNNER) ? "update" : "ready";
 };
 
 export const openAutoApply = (id: string) =>

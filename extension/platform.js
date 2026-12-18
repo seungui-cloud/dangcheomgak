@@ -52,24 +52,47 @@ async function apply(event, values) {
   // 제출을 시도한 순간부터는 중복 응모를 막기 위해 기록해 둔다.
   const { submitted = [] } = await chrome.storage.local.get("submitted");
   await chrome.storage.local.set({ submitted: [...new Set([...submitted, event.id])] });
-  const finished = whenLoaded(
-    tab.id,
-    origin,
-    120_000,
-    "제출 결과를 확인하지 못했어요. 이벤트 페이지에서 접수됐는지 직접 확인해 주세요.",
-  );
+  const { recipe } = event.auto;
+  if (recipe.confirm) {
+    // 사용자는 확인 화면에서 이미 응모에 동의했다. 설명서에 적힌 문구의 확인 창 한 번만 대신 누른다.
+    await chrome.scripting.executeScript({ target, world: "MAIN", func: acceptConfirmOnce, args: [recipe.confirm] });
+  }
+  const finished = recipe.done
+    ? null
+    : whenLoaded(tab.id, origin, 120_000, "제출 결과를 확인하지 못했어요. 이벤트 페이지에서 접수됐는지 직접 확인해 주세요.");
   await chrome.scripting.executeScript({
     target,
     func: (recipe) => globalThis.DangcheomgakRecipe.submit(recipe),
-    args: [event.auto.recipe],
+    args: [recipe],
   });
-  await finished;
-  const accepted = await askResult(tab.id);
+  const accepted = recipe.done ? await waitDone(tab.id, recipe) : (await finished, await askResult(tab.id));
   if (accepted) {
     const { applied = [] } = await chrome.storage.local.get("applied");
     await chrome.storage.local.set({ applied: [...new Set([...applied, event.id])] });
   }
   return accepted;
+}
+
+/** 페이지에서 실행된다. 정확히 같은 문구의 확인 창 한 번만 '확인'으로 답하고, 나머지는 원래대로 띄운다. */
+function acceptConfirmOnce(expected) {
+  const original = window.confirm;
+  window.confirm = function (message) {
+    if (String(message) !== expected) return original.call(window, message);
+    window.confirm = original;
+    return true;
+  };
+}
+
+/** 페이지 이동 없이 접수 안내가 나타나는 폼. 안내가 보이면 접수된 것으로 본다. */
+async function waitDone(tabId, recipe) {
+  for (let i = 0; i < 60; i += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    const [{ result } = {}] = await chrome.scripting
+      .executeScript({ target: { tabId }, func: (recipe) => globalThis.DangcheomgakRecipe?.isDone(recipe), args: [recipe] })
+      .catch(() => []);
+    if (result?.done) return true;
+  }
+  throw new Error("접수 안내가 보이지 않았어요. 이벤트 페이지에서 접수됐는지 직접 확인해 주세요.");
 }
 
 globalThis.Platform = {

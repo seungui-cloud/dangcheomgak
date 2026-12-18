@@ -51,12 +51,17 @@ export type AutoApply = {
   /** 폼의 동의 문구를 그대로 옮긴다. 사용자가 모두 직접 체크해야 한다. */
   consents: { label: string; detail: string }[];
   recipe: {
+    /** 응모 칸을 모두 담은 요소. <form>이 아니어도 된다. */
     form: string;
     /** 폼이 바뀌지 않았는지 확인할 문구 */
     expect: { selector: string; text: string }[];
     fields: { selector: string; value: `profile.${string}` | `phone.${1 | 2 | 3}` | `answer.${string}` }[];
     checks: { selector: string }[];
     submit: string;
+    /** 제출할 때 페이지가 띄우는 확인 창 문구. 정확히 이 문구일 때만 '확인'을 누른다. */
+    confirm?: string;
+    /** 페이지 이동 없이 결과를 보여 주는 폼: 이 문구가 보이면 접수된 것으로 본다. 없으면 사용자에게 묻는다. */
+    done?: { selector: string; text: string };
   };
 };
 

@@ -27,6 +27,55 @@ const formPage = () => `<!doctype html><meta charset="utf-8"><title>가짜 폼</
 </form>
 <script>function doReg(){ const f=document.getElementById("PollUserFVo"); f.action="/site/seocho/ex/poll/PollUserFReg.do"; f.submit(); }</script>`;
 
+// 방송통계 OX 퀴즈처럼 <form> 없이 버튼으로 보내고, 확인 창을 띄운 뒤 같은 페이지에 접수 안내를 보여 주는 폼
+const oxReceived = [];
+const oxPage = `<!doctype html><meta charset="utf-8"><title>가짜 OX 퀴즈</title>
+<p id="q">Q. 시험 문제</p>
+<div id="applyModal" style="display:none">
+  <label><input type="radio" name="apAns" value="O">O</label><label><input type="radio" name="apAns" value="X">X</label>
+  <label class="agree"><input type="checkbox" id="agree">이벤트를 위한 개인정보 활용에 동의합니다. [필수]</label>
+  <label for="uName">이름</label><input id="uName" type="text" maxlength="20">
+  <label for="uPhone">휴대전화번호</label><input id="uPhone" type="tel" maxlength="13">
+  <p id="mErr"></p><button type="button" id="mSubmit">응모하기</button>
+</div>
+<div id="mDone" style="display:none">응모가 완료되었습니다</div>
+<script>
+  const ph = document.getElementById("uPhone");
+  ph.addEventListener("input", () => { const d = ph.value.replace(/\\D/g, ""); ph.value = d.slice(0,3) + "-" + d.slice(3,7) + "-" + d.slice(7,11); });
+  document.getElementById("mSubmit").addEventListener("click", () => {
+    const picked = document.querySelector("input[name=apAns]:checked");
+    if (!picked || !document.getElementById("agree").checked) return;
+    if (!confirm("이벤트에 참여하시겠습니까?")) return;
+    fetch("/ox-quiz/insert", { method: "POST", body: new URLSearchParams({ name: document.getElementById("uName").value, phone: ph.value.replace(/\\D/g, ""), answer: picked.value }) })
+      .then(() => { document.getElementById("mDone").style.display = "block"; });
+  });
+</script>`;
+const oxEvent = {
+  id: "test-ox", title: "가짜 OX 퀴즈", host: "시험", url: "https://www.seocho.go.kr/ox-quiz", prize: "", deadline: "2099-12-31",
+  announceDate: "", method: "quiz", fields: ["name", "phone"], tasks: [], note: "", verifiedAt: "2026-12-18",
+  auto: {
+    questions: [],
+    consents: [{ label: "개인정보 활용에 동의해요", detail: "정답 O로 응모해요." }],
+    recipe: {
+      form: "#applyModal",
+      expect: [{ selector: "#q", text: "시험 문제" }, { selector: ".agree", text: "개인정보 활용에 동의" }],
+      fields: [{ selector: "#uName", value: "profile.name" }, { selector: "#uPhone", value: "profile.phone" }],
+      checks: [{ selector: "input[name=apAns][value=O]" }, { selector: "#agree" }],
+      submit: "#mSubmit",
+      confirm: "이벤트에 참여하시겠습니까?",
+      done: { selector: "#mDone", text: "응모가 완료되었습니다" },
+    },
+  },
+};
+function oxRoute(route) {
+  const request = route.request();
+  if (request.method() === "POST") {
+    oxReceived.push(Object.fromEntries(new URLSearchParams(request.postData())));
+    return route.fulfill({ contentType: "application/json", body: "{}" });
+  }
+  return route.fulfill({ contentType: "text/html; charset=utf-8", body: oxPage });
+}
+
 const context = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), "dangcheomgak-apply-")), {
   channel: "chrome",
   viewport: { width: 1100, height: 900 },
@@ -36,12 +85,13 @@ const context = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir()
 try {
   await context.route("https://www.seocho.go.kr/**", (route) => {
     const request = route.request();
+    if (request.url().includes("/ox-quiz")) return oxRoute(route);
     if (request.method() === "POST") received.push(Object.fromEntries(new URLSearchParams(request.postData())));
     const body = request.method() === "POST" ? "<!doctype html><meta charset=utf-8><h1>접수됐습니다</h1>" : formPage();
     return route.fulfill({ contentType: "text/html; charset=utf-8", body });
   });
   const cdp = await context.browser().newBrowserCDPSession();
-  await cdp.send("Extensions.loadUnpacked", { path: resolve(process.env.EXTENSION_DIR ?? "extension") });
+  const { id: extensionId } = await cdp.send("Extensions.loadUnpacked", { path: resolve(process.env.EXTENSION_DIR ?? "extension") });
 
   const page = await context.newPage();
   await page.goto(`${SITE}/profile`);
@@ -127,6 +177,22 @@ try {
     PQ00001726: "김테스트", PQ00001727: "예제1동", PQ00001728: "1", agreeChk: "Y",
   });
   console.log("입력, 제출, 응모함 기록 확인");
+
+  // <form> 없는 폼: 정해 둔 확인 창만 대신 누르고, 같은 페이지의 접수 안내를 보고 기록한다.
+  await context.route(`${SITE}/events.json`, async (route) => {
+    const events = await (await route.fetch()).json();
+    return route.fulfill({ json: [...events, oxEvent] });
+  });
+  const oxConfirm = await context.newPage();
+  await oxConfirm.goto(`chrome-extension://${extensionId}/apply.html#test-ox`);
+  await oxConfirm.getByText("가짜 OX 퀴즈").waitFor();
+  const oxOpening = context.waitForEvent("page");
+  for (const box of await oxConfirm.getByRole("checkbox").all()) await box.check();
+  await oxConfirm.getByRole("button", { name: "동의하고 응모하기" }).click();
+  await oxOpening;
+  await oxConfirm.getByText("응모함에 기록했어요.").waitFor({ timeout: 20_000 });
+  assert.deepEqual(oxReceived, [{ name: "김테스트", phone: "01012345678", answer: "O" }]);
+  console.log("폼 없는 페이지, 확인 창, 같은 페이지 접수 안내 확인");
   console.log("자동 응모 흐름 통과");
 } finally {
   await context.close();

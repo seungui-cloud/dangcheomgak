@@ -5,6 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import android.view.View
+import android.webkit.JsResult
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -32,6 +33,8 @@ class ApplyActivity : ComponentActivity() {
     private var event: JSONObject? = null
     private var values = JSONObject()
     private var step = Step.IDLE
+    /** 제출할 때 대신 '확인'을 누를 확인 창 문구. 한 번 쓰면 비운다. */
+    private var expectedConfirm: String? = null
     private var answer: (value: Any?, error: String?) -> Unit = { _, _ -> }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -114,7 +117,15 @@ class ApplyActivity : ComponentActivity() {
         page.secondary.setOnClickListener { finishWith(false, null) }
 
         page.web.setUp()
-        page.web.webChromeClient = WebChromeClient()
+        page.web.webChromeClient = object : WebChromeClient() {
+            override fun onJsConfirm(view: WebView, url: String, message: String, result: JsResult): Boolean {
+                // 사용자는 확인 화면에서 이미 응모에 동의했다. 설명서에 적힌 문구의 확인 창 한 번만 대신 누른다.
+                if (step != Step.SUBMITTING || message != expectedConfirm) return false
+                expectedConfirm = null
+                result.confirm()
+                return true
+            }
+        }
         page.web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) =
                 request.url.scheme !in listOf("http", "https")
@@ -171,8 +182,31 @@ class ApplyActivity : ComponentActivity() {
         // 제출을 시도한 순간부터는 중복 응모를 막기 위해 기록해 둔다.
         store.markSubmitted(event!!.getString("id"))
         step = Step.SUBMITTING
-        failAfter(120_000, "제출 결과를 확인하지 못했어요. 이벤트 페이지에서 접수됐는지 직접 확인해 주세요.")
+        expectedConfirm = recipe().optString("confirm").ifEmpty { null }
+        val waitsForDone = recipe().has("done")
+        failAfter(
+            if (waitsForDone) 60_000 else 120_000,
+            if (waitsForDone) "접수 안내가 보이지 않았어요. 이벤트 페이지에서 접수됐는지 직접 확인해 주세요."
+            else "제출 결과를 확인하지 못했어요. 이벤트 페이지에서 접수됐는지 직접 확인해 주세요.",
+        )
         views.page.web.runScript("recipe-runner.js", "DangcheomgakRecipe.submit(${recipe()})") {}
+        if (waitsForDone) checkDone()
+    }
+
+    /** 페이지 이동 없이 접수 안내가 나타나는 폼. 안내가 보이면 접수된 것으로 본다. */
+    private fun checkDone() {
+        timer.postDelayed({
+            if (step != Step.SUBMITTING) return@postDelayed
+            views.page.web.runScript("recipe-runner.js", "DangcheomgakRecipe.isDone(${recipe()})") { result ->
+                if (step != Step.SUBMITTING) return@runScript
+                if (result?.optBoolean("done") == true) {
+                    store.addApplied(event!!.getString("id"))
+                    finishWith(true, null)
+                } else {
+                    checkDone()
+                }
+            }
+        }, 1_000)
     }
 
     private fun askResult() {
@@ -202,6 +236,7 @@ class ApplyActivity : ComponentActivity() {
     private fun finishWith(value: Boolean?, error: String?) {
         timer.removeCallbacksAndMessages(null)
         step = Step.IDLE
+        expectedConfirm = null
         views.page.root.visibility = View.GONE
         answer(value, error)
     }
