@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { daysUntil, formatDate } from "@/lib/dates";
 import { changeStatus } from "@/lib/account";
 import { openAutoApply, requiredRunner, useAutoApplyState, useIsApp } from "@/lib/extension";
@@ -101,6 +102,53 @@ function Details({ event, profile }: { event: EventItem; profile: Profile | null
   );
 }
 
+/** 앱의 WebView처럼 Clipboard API를 막아 둔 곳에서는 예전 방식으로 복사한다. */
+async function writeClipboard(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand("copy");
+    area.remove();
+    if (!ok) throw new Error("복사하지 못했어요.");
+  }
+}
+
+/** 댓글이나 폼에 직접 적어야 하는 정답. 찾아 옮겨 적지 않도록 크게 보여 주고 복사하게 한다. */
+function Answers({ answers }: { answers: NonNullable<EventItem["answers"]> }) {
+  const [copied, setCopied] = useState<number | null>(null);
+  const copy = async (index: number, text: string) => {
+    try {
+      await writeClipboard(text);
+      setCopied(index);
+      setTimeout(() => setCopied((current) => (current === index ? null : current)), 2000);
+    } catch {
+      setCopied(null);
+    }
+  };
+  return (
+    <ul className="mt-3 grid gap-2" aria-label="정답">
+      {answers.map((answer, index) => (
+        <li key={index} className="flex items-center gap-3 rounded-lg bg-mark/40 py-2 pr-2 pl-3.5">
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-semibold text-sub">{answer.label}</p>
+            <p className="text-lg leading-snug font-extrabold break-words">{answer.text}</p>
+          </div>
+          <button type="button" className="btn shrink-0 px-3 text-sm" onClick={() => copy(index, answer.text)}>
+            <span aria-live="polite">{copied === index ? "복사했어요" : "정답 복사"}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function AutoApplyButton({ event }: { event: EventItem }) {
   const state = useAutoApplyState(requiredRunner(event.auto?.recipe));
   const isApp = useIsApp();
@@ -141,6 +189,7 @@ export function EventTicket({ event, profile }: { event: EventItem; profile: Pro
         <h3 className="mt-2.5 text-[17px] leading-snug font-bold">{event.title}</h3>
         <p className="mt-1 text-sm text-sub">{facts.join(" · ")}</p>
         {todo && <Readiness event={event} profile={profile} />}
+        {todo && event.answers && event.answers.length > 0 && <Answers answers={event.answers} />}
         <Details event={event} profile={profile} />
       </div>
 
