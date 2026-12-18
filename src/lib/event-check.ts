@@ -141,7 +141,10 @@ function checkAuto(auto: Value, problem: (message: string) => void) {
   if (!isObject(recipe)) return problem("auto.recipe가 객체가 아니에요");
   checkScreen(recipe, "recipe", ids, problem);
   if (recipe.url !== undefined && !isHttps(recipe.url)) problem("auto.recipe.url은 https 주소여야 해요");
-  if (!isButton(recipe.submit)) problem("auto.recipe.submit 형식이 맞지 않아요");
+  if (recipe.stopBeforeSubmit !== undefined && recipe.stopBeforeSubmit !== true)
+    problem("auto.recipe.stopBeforeSubmit은 true만 쓸 수 있어요");
+  if (recipe.stopBeforeSubmit === true ? recipe.submit !== undefined && !isButton(recipe.submit) : !isButton(recipe.submit))
+    problem("auto.recipe.submit 형식이 맞지 않아요");
   if (recipe.confirm !== undefined && !isFilled(recipe.confirm, 300)) problem("auto.recipe.confirm 형식이 맞지 않아요");
   if (recipe.done !== undefined && !isMatch(recipe.done)) problem("auto.recipe.done 형식이 맞지 않아요");
   if (recipe.pages !== undefined) {
@@ -163,11 +166,20 @@ function checkScreen(screen: Record<string, Value>, where: string, ids: Set<stri
   if (!isSelector(screen.form)) problem(`${where}.form이 비었어요`);
   if (!Array.isArray(screen.expect) || screen.expect.length === 0 || !screen.expect.every(isMatch))
     problem(`${where}.expect는 selector와 text가 있는 목록이어야 해요`);
-  if (!Array.isArray(screen.checks) || !screen.checks.every((check) => isObject(check) && isSelector(check.selector)))
+  const isCheck = (check: Value) =>
+    isObject(check) && isSelector(check.selector) && (check.text === undefined || isFilled(check.text, 300));
+  if (!Array.isArray(screen.checks) || !screen.checks.every(isCheck))
     problem(`${where}.checks 형식이 맞지 않아요`);
   if (!Array.isArray(screen.fields)) return problem(`${where}.fields가 목록이 아니에요`);
   for (const field of screen.fields) {
-    if (!isObject(field) || !isSelector(field.selector) || !isOptionalFlag(field.optional)) {
+    const target = isObject(field) && (field.selector === undefined) !== (field.question === undefined);
+    if (
+      !target ||
+      !isObject(field) ||
+      (field.selector !== undefined && !isSelector(field.selector)) ||
+      (field.question !== undefined && !isFilled(field.question, 300)) ||
+      !isOptionalFlag(field.optional)
+    ) {
       problem(`${where}.fields 형식이 맞지 않아요`);
       continue;
     }

@@ -32,6 +32,29 @@ test("위험하거나 틀린 값은 막는다", () => {
   assert.notDeepEqual(checkCatalog([base, base]), []);
 });
 
+test("채우고 멈추기 설명서: 질문 제목으로 찾는 칸과 글자로 찾는 체크", () => {
+  const base = structuredClone(CATALOG.find((event) => event.auto));
+  const manual = (change) => {
+    const event = structuredClone(base);
+    const recipe = event.auto.recipe;
+    delete recipe.submit;
+    recipe.stopBeforeSubmit = true;
+    recipe.fields = [{ question: "이름을 알려", value: "profile.name" }];
+    recipe.checks = [{ selector: "label", text: "동의합니다" }];
+    change?.(recipe);
+    return checkEvent(event);
+  };
+  assert.deepEqual(manual(), []);
+  // 제출 버튼이 없으면 채우고 멈추기여야 한다.
+  assert.notDeepEqual(manual((recipe) => delete recipe.stopBeforeSubmit), []);
+  assert.notDeepEqual(manual((recipe) => (recipe.stopBeforeSubmit = "yes")), []);
+  // 칸은 selector와 question 중 하나만 쓴다.
+  assert.notDeepEqual(manual((recipe) => (recipe.fields[0].selector = "#name")), []);
+  assert.notDeepEqual(manual((recipe) => (recipe.fields = [{ value: "profile.name" }])), []);
+  assert.notDeepEqual(manual((recipe) => (recipe.fields[0].question = "")), []);
+  assert.notDeepEqual(manual((recipe) => (recipe.checks[0].text = "")), []);
+});
+
 test("키 순서가 달라도 같은 내용으로 본다", () => {
   assert.equal(canonical({ a: 1, b: { c: 2, d: [3] } }), canonical({ b: { d: [3], c: 2 }, a: 1 }));
 });

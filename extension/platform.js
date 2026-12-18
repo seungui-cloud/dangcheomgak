@@ -17,14 +17,31 @@ function whenLoaded(tabId, origin, timeout, failure) {
   });
 }
 
-function askResult(tabId) {
+/** manual이면 사용자가 직접 제출하는 폼(채우고 멈추기)이라 안내 문구가 다르다. */
+function askResult(tabId, manual = false) {
   return new Promise((resolve) => {
-    chrome.runtime.onMessage.addListener(function onMessage(message, sender) {
-      if (message?.type !== "apply-result" || sender.tab?.id !== tabId) return;
+    const done = (accepted) => {
       chrome.runtime.onMessage.removeListener(onMessage);
-      resolve(message.accepted === true);
-    });
-    chrome.scripting.executeScript({ target: { tabId }, files: ["result-bar.js"] });
+      chrome.tabs.onRemoved.removeListener(onRemoved);
+      chrome.tabs.onUpdated.removeListener(onUpdated);
+      resolve(accepted);
+    };
+    const show = () =>
+      chrome.scripting
+        .executeScript({ target: { tabId }, func: (value) => (globalThis.dangcheomgakManual = value), args: [manual] })
+        .then(() => chrome.scripting.executeScript({ target: { tabId }, files: ["result-bar.js"] }))
+        .catch(() => {});
+    // 사용자가 직접 제출하면 페이지가 바뀌어 막대가 사라진다. 새 페이지에도 다시 띄운다.
+    const onUpdated = (id, info) => id === tabId && info.status === "complete" && manual && show();
+    function onMessage(message, sender) {
+      if (message?.type === "apply-result" && sender.tab?.id === tabId) done(message.accepted === true);
+    }
+    // 답하지 않고 페이지를 닫으면 접수되지 않은 것으로 본다.
+    const onRemoved = (id) => id === tabId && done(false);
+    chrome.runtime.onMessage.addListener(onMessage);
+    chrome.tabs.onRemoved.addListener(onRemoved);
+    chrome.tabs.onUpdated.addListener(onUpdated);
+    show();
   });
 }
 
@@ -51,9 +68,16 @@ async function run(tabId, name, ...args) {
   }
 }
 
-/** 앞 화면에서 '다음'을 누른 뒤, 다른 화면이 나올 때까지 기다린다. */
+/**
+ * 앞 화면에서 '다음'을 누른 뒤, 다른 화면이 나올 때까지 기다린다.
+ * 채우고 멈추기 폼은 처음에 로그인 화면이 먼저 나올 수 있어, 사용자가 로그인할 시간을 5분 준다.
+ */
 async function waitScreen(tabId, recipe, previous) {
-  for (let i = 0; i < 30; i += 1) {
+  const tries = recipe.stopBeforeSubmit && previous < 0 ? 600 : 30;
+  for (let i = 0; i < tries; i += 1) {
+    if (!(await chrome.tabs.get(tabId).catch(() => null))) {
+      throw new Error("이벤트 페이지가 닫혀서 멈췄어요. 제출하지 않았어요.");
+    }
     const found = await run(tabId, "which", recipe);
     if (found && found.screen >= 0 && found.screen !== previous) return found;
     await sleep(500);
@@ -88,14 +112,22 @@ async function apply(event, values, key) {
   const tab = await chrome.tabs.create({ url: "about:blank", active: true });
   const opened = whenLoaded(tab.id, origin, 30_000, "이벤트 페이지가 열리지 않았어요. 제출하지 않았어요.");
   await chrome.tabs.update(tab.id, { url: formUrl(event) });
-  await opened;
+  // 채우고 멈추기 폼은 로그인 화면으로 먼저 갈 수 있어, 폼이 보일 때까지 waitScreen이 기다린다.
+  if (event.auto.recipe.stopBeforeSubmit) opened.catch(() => {});
+  else await opened;
 
   const target = { tabId: tab.id };
   await fillAll(tab.id, event.auto.recipe, values);
 
+  // 채우고 멈추기: 남은 칸과 제출은 사용자가 직접 하고, 제출했는지 알려 준다.
+  if (event.auto.recipe.stopBeforeSubmit) {
+    const accepted = await askResult(tab.id, true);
+    if (accepted) await record(event, key);
+    return accepted;
+  }
+
   // 제출을 시도한 순간부터는 중복 응모를 막기 위해 기록해 둔다.
-  const { submitted = [] } = await chrome.storage.local.get("submitted");
-  await chrome.storage.local.set({ submitted: [...new Set([...submitted, key ?? event.id])] });
+  await markSubmitted(event, key);
   const { recipe } = event.auto;
   if (recipe.confirm) {
     // 사용자는 확인 화면에서 이미 응모에 동의했다. 설명서에 적힌 문구의 확인 창 한 번만 대신 누른다.
@@ -108,13 +140,23 @@ async function apply(event, values, key) {
   const pressed = await run(tab.id, "submit", recipe, values);
   if (!pressed?.pressed) throw new Error(`${pressed?.problem ?? "제출 버튼을 찾지 못했어요."} 제출하지 않았어요.`);
   const accepted = recipe.done ? await waitDone(tab.id, recipe) : (await finished, await askResult(tab.id));
-  if (accepted) {
-    const { applied = [] } = await chrome.storage.local.get("applied");
-    // 누구로 응모했는지 사이트가 알 수 있게 사람까지 담은 키(이벤트 id 또는 id:사람)를 남긴다.
-    const recorded = key === event.id || key?.startsWith(`${event.id}:`) ? key : event.id;
-    await chrome.storage.local.set({ applied: [...new Set([...applied, recorded])] });
-  }
+  if (accepted) await record(event, key);
   return accepted;
+}
+
+/** 이 이벤트의 사람별 키(이벤트 id 또는 id:사람). 다른 이벤트의 키는 받지 않는다. */
+const personKey = (event, key) => (key === event.id || key?.startsWith(`${event.id}:`) ? key : event.id);
+
+async function markSubmitted(event, key) {
+  const { submitted = [] } = await chrome.storage.local.get("submitted");
+  await chrome.storage.local.set({ submitted: [...new Set([...submitted, personKey(event, key)])] });
+}
+
+/** 접수된 응모를 남긴다. 누구로 응모했는지 사이트가 알 수 있게 사람까지 담은 키로 남긴다. */
+async function record(event, key) {
+  await markSubmitted(event, key);
+  const { applied = [] } = await chrome.storage.local.get("applied");
+  await chrome.storage.local.set({ applied: [...new Set([...applied, personKey(event, key)])] });
 }
 
 /** 페이지에서 실행된다. 정확히 같은 문구의 확인 창 한 번만 '확인'으로 답하고, 나머지는 원래대로 띄운다. */

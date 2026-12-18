@@ -1,17 +1,20 @@
 package com.dangcheomgak.app
 
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import android.view.View
 import android.webkit.JsResult
+import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.net.toUri
 import androidx.webkit.JavaScriptReplyProxy
 import androidx.webkit.WebViewAssetLoader
@@ -42,6 +45,15 @@ class ApplyActivity : ComponentActivity() {
     /** 제출할 때 대신 '확인'을 누를 확인 창 문구. 한 번 쓰면 비운다. */
     private var expectedConfirm: String? = null
     private var answer: (value: Any?, error: String?) -> Unit = { _, _ -> }
+    /** 채우고 멈추기 폼에서 사용자가 사진을 첨부할 때 */
+    private var fileCallback: ValueCallback<Array<Uri>>? = null
+    private val pickFile = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result.resultCode, result.data))
+        fileCallback = null
+    }
+
+    /** 채우고 멈추기: 아는 칸만 채우고, 로그인·첨부·제출은 사용자가 한다. */
+    private val manual get() = event?.let { recipe().optBoolean("stopBeforeSubmit") } == true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -119,7 +131,10 @@ class ApplyActivity : ComponentActivity() {
         page.secondary.setText(R.string.not_accepted)
         page.primary.setOnClickListener {
             // 누구로 응모했는지 사이트가 알 수 있게 사람까지 담은 키를 남긴다.
-            if (event != null) store.addApplied(personKey)
+            if (event != null) {
+                store.markSubmitted(personKey)
+                store.addApplied(personKey)
+            }
             finishWith(true, null)
         }
         page.secondary.setOnClickListener { finishWith(false, null) }
@@ -131,6 +146,17 @@ class ApplyActivity : ComponentActivity() {
                 if (step != Step.SUBMITTING || message != expectedConfirm) return false
                 expectedConfirm = null
                 result.confirm()
+                return true
+            }
+
+            override fun onShowFileChooser(
+                view: WebView,
+                callback: ValueCallback<Array<Uri>>,
+                params: FileChooserParams,
+            ): Boolean {
+                fileCallback?.onReceiveValue(null)
+                fileCallback = callback
+                pickFile.launch(params.createIntent())
                 return true
             }
         }
@@ -160,11 +186,15 @@ class ApplyActivity : ComponentActivity() {
         // 확인 화면이 준 값이 이 이벤트의 것일 때만 쓴다.
         personKey = key.takeIf { it == eventId || it.startsWith("$eventId:") } ?: eventId
         step = Step.OPENING
-        views.page.status.setText(R.string.working)
+        views.page.status.setText(if (manual) R.string.manual_opening else R.string.working)
         views.page.primary.visibility = View.GONE
         views.page.secondary.visibility = View.GONE
         views.page.root.visibility = View.VISIBLE
-        failAfter(30_000, "이벤트 페이지가 열리지 않았어요. 제출하지 않았어요.")
+        // 채우고 멈추기 폼은 로그인 화면이 먼저 나올 수 있어 로그인할 시간을 준다.
+        failAfter(
+            if (manual) 600_000 else 30_000,
+            if (manual) "응모 폼이 보이지 않았어요. 제출하지 않았어요." else "이벤트 페이지가 열리지 않았어요. 제출하지 않았어요.",
+        )
         views.page.web.loadUrl(url)
     }
 
@@ -204,7 +234,9 @@ class ApplyActivity : ComponentActivity() {
                     return@runScript finishWith(null, "$problem 제출하지 않았어요.")
                 }
                 // 선택 표시가 늦게 바뀌는 폼(구글 폼)을 위해 잠깐 기다린 뒤 확인하고 누른다.
-                if (screen == last) {
+                if (screen == last && manual) {
+                    askManual()
+                } else if (screen == last) {
                     poll.postDelayed({ if (step == Step.FILLING) submit() }, 500)
                 } else {
                     poll.postDelayed({ pressNext(screen) }, 500)
@@ -272,10 +304,23 @@ class ApplyActivity : ComponentActivity() {
         }, 1_000)
     }
 
+    /** 채우고 멈추기: 남은 칸을 채우고 직접 제출한 뒤 알려 달라고 한다. */
+    private fun askManual() {
+        timer.removeCallbacksAndMessages(null)
+        step = Step.ASKING
+        views.page.status.setText(R.string.manual_ask)
+        views.page.primary.setText(R.string.manual_submitted)
+        views.page.secondary.setText(R.string.manual_stop)
+        views.page.primary.visibility = View.VISIBLE
+        views.page.secondary.visibility = View.VISIBLE
+    }
+
     private fun askResult() {
         timer.removeCallbacksAndMessages(null)
         step = Step.ASKING
         views.page.status.setText(R.string.ask_result)
+        views.page.primary.setText(R.string.accepted)
+        views.page.secondary.setText(R.string.not_accepted)
         views.page.primary.visibility = View.VISIBLE
         views.page.secondary.visibility = View.VISIBLE
     }

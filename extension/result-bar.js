@@ -13,11 +13,23 @@
       button:focus-visible { outline:3px solid #fff; outline-offset:2px; }
     </style>
     <div role="dialog" aria-label="당첨각 응모 확인">
-      <span>당첨각이 응모를 제출했어요. 접수됐다는 안내가 보였나요?</span>
-      <button class="yes" type="button">네, 접수됐어요</button>
-      <button class="no" type="button">아니요</button>
+      <span class="text"></span>
+      <button class="yes" type="button"></button>
+      <button class="no" type="button"></button>
     </div>`;
+  // 채우고 멈추기: 당첨각은 아는 칸만 채웠고, 남은 칸과 제출은 사용자가 한다.
+  const manual = globalThis.dangcheomgakManual === true;
+  root.querySelector(".text").textContent = manual
+    ? "아는 칸을 채웠어요. 로그인·사진 첨부 등 남은 칸을 채우고 직접 제출한 뒤 알려 주세요."
+    : "당첨각이 응모를 제출했어요. 접수됐다는 안내가 보였나요?";
+  root.querySelector(".yes").textContent = manual ? "제출했어요" : "네, 접수됐어요";
+  root.querySelector(".no").textContent = manual ? "그만할게요" : "아니요";
+  // 직접 제출할 버튼이 안내 막대에 가리지 않게 페이지 끝에 여백을 둔다.
+  const spacer = document.createElement("div");
+  spacer.style.height = "180px";
+  if (manual) document.body.append(spacer);
   const answer = (accepted) => {
+    spacer.remove();
     chrome.runtime.sendMessage({ type: "apply-result", accepted });
     host.remove();
   };

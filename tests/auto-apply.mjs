@@ -175,6 +175,57 @@ const gformEvent = {
   },
 };
 
+// 로그인해야 열리고 사진을 첨부해야 하는 네이버 폼. 당첨각은 아는 칸만 채우고 멈춘다(채우고 멈추기).
+const naverReceived = [];
+const naverQuestion = (title, body) =>
+  `<div role="group" aria-label="답변 필수 ${title}" class="nsv_survey_item nsv_survey_question"><strong>${title}</strong>${body}</div>`;
+const naverPage = () => `<!doctype html><meta charset="utf-8"><title>네이버 폼</title>
+<form class="nsv_survey_reply" method="post" enctype="multipart/form-data">
+  <h3>한국환경공단 미션 퀴즈 이벤트</h3>
+  ${naverQuestion("1. 공단 미션의 뜻은?", ["① 환경을 지키는 것", "② 깨끗한 환경을 미래 세대까지 이어가는 것"].map((text, i) =>
+    `<input id="q1-${i}" type="checkbox" name="q1" value="${i}"><label for="q1-${i}">${text}</label>`).join(""))}
+  ${naverQuestion("2. 이름을 알려주세요.", `<textarea name="q2"></textarea>`)}
+  ${naverQuestion("3. 인증샷을 올려 주세요.", `<input type="file" name="q3">`)}
+  ${naverQuestion("4. 개인정보 수집 및 이용 동의", `<input id="agree" type="checkbox" name="agree" value="Y"><label for="agree" class="nsv_survey_question_personal_info_label">동의합니다</label>`)}
+  <button type="submit">제출</button>
+</form>`;
+function naverRoute(route) {
+  const request = route.request();
+  const html = (body) => route.fulfill({ contentType: "text/html; charset=utf-8", body });
+  if (request.url().includes("/naver/login")) {
+    return html(`<!doctype html><meta charset="utf-8"><button id="login" onclick="document.cookie='nid=1; path=/'; location.href='/naver/form'">로그인</button>`);
+  }
+  if (!(request.headers().cookie ?? "").includes("nid=1")) {
+    return route.fulfill({ status: 302, headers: { location: "https://www.seocho.go.kr/naver/login" } });
+  }
+  if (request.method() === "POST") {
+    naverReceived.push(request.postData() ?? "");
+    return html(`<!doctype html><meta charset="utf-8"><p>응답이 제출되었습니다.</p>`);
+  }
+  return html(naverPage());
+}
+const naverEvent = {
+  id: "test-naver", title: "가짜 네이버 폼 퀴즈", host: "시험", url: "https://www.seocho.go.kr/naver-info", prize: "", deadline: "2099-12-31",
+  announceDate: "", method: "quiz", fields: ["name"], tasks: [], note: "", verifiedAt: "2026-12-18",
+  auto: {
+    questions: [],
+    consents: [{ label: "정답을 ②로 골라 응모해요", detail: "" }, { label: "개인정보 수집·이용에 동의해요", detail: "이름" }],
+    recipe: {
+      url: "https://www.seocho.go.kr/naver/form",
+      stopBeforeSubmit: true,
+      form: "form.nsv_survey_reply",
+      expect: [{ selector: "form.nsv_survey_reply", text: "미션 퀴즈" }],
+      fields: [
+        { question: "공단 미션의 뜻", value: "text:② 깨끗한 환경을 미래 세대까지 이어가는 것" },
+        { question: "이름을 알려", value: "profile.name" },
+        // 로그인해야 보이는 폼은 미리 볼 수 없어, 없는 질문이 적혀 있어도 건너뛰고 사용자에게 맡긴다.
+        { question: "연락처를 알려", value: "profile.phone" },
+      ],
+      checks: [{ selector: "label", text: "동의합니다" }],
+    },
+  },
+};
+
 const context = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), "dangcheomgak-apply-")), {
   channel: "chrome",
   viewport: { width: 1100, height: 900 },
@@ -186,6 +237,7 @@ try {
     const request = route.request();
     if (request.url().includes("/ox-quiz")) return oxRoute(route);
     if (request.url().includes("/gform/")) return gformRoute(route);
+    if (request.url().includes("/naver/")) return naverRoute(route);
     if (request.method() === "POST") received.push(Object.fromEntries(new URLSearchParams(request.postData())));
     const body = request.method() === "POST" ? "<!doctype html><meta charset=utf-8><h1>접수됐습니다</h1>" : formPage();
     return route.fulfill({ contentType: "text/html; charset=utf-8", body });
@@ -288,7 +340,7 @@ try {
   // <form> 없는 폼: 정해 둔 확인 창만 대신 누르고, 같은 페이지의 접수 안내를 보고 기록한다.
   await context.route(`${SITE}/events.json`, async (route) => {
     const events = await (await route.fetch()).json();
-    return route.fulfill({ json: [...events, oxEvent, gformEvent] });
+    return route.fulfill({ json: [...events, oxEvent, gformEvent, naverEvent] });
   });
   const oxConfirm = await context.newPage();
   await oxConfirm.goto(`chrome-extension://${extensionId}/apply.html#test-ox`);
@@ -380,6 +432,32 @@ try {
   assert.deepEqual(lockedOnly, { filled: false, problem: "입력할 수 없게 잠긴 칸이 있어요." });
   await locked.close();
   console.log("로그인이 필요한 폼과 잠긴 칸에서는 멈춤 확인");
+
+  // 채우고 멈추기: 로그인 화면을 거쳐 폼이 보이면 아는 칸만 채우고, 제출은 하지 않는다.
+  const naverConfirm = await context.newPage();
+  await naverConfirm.goto(`chrome-extension://${extensionId}/apply.html#test-naver`);
+  await naverConfirm.getByText("가짜 네이버 폼 퀴즈").waitFor();
+  await naverConfirm.getByText("남은 칸을 채우고 직접 제출해 주세요").waitFor();
+  for (const box of await naverConfirm.getByRole("checkbox").all()) await box.check();
+  const naverOpening = context.waitForEvent("page");
+  await naverConfirm.getByRole("button", { name: "동의하고 채우기" }).click();
+  const naverPageTab = await naverOpening;
+  await naverPageTab.getByRole("button", { name: "로그인" }).click({ timeout: 20_000 });
+  await naverPageTab.waitForFunction(() => document.querySelector("textarea[name=q2]")?.value === "김테스트", null, { timeout: 20_000 });
+  assert.equal(await naverPageTab.locator("#q1-1").isChecked(), true);
+  assert.equal(await naverPageTab.locator("#q1-0").isChecked(), false);
+  assert.equal(await naverPageTab.locator("#agree").isChecked(), true);
+  // 당첨각은 제출하지 않는다. 사용자가 사진을 첨부하고 직접 제출한 뒤 알려 준다.
+  await new Promise((done) => setTimeout(done, 1500));
+  assert.equal(naverReceived.length, 0);
+  await naverPageTab.locator("input[type=file]").setInputFiles({ name: "shot.png", mimeType: "image/png", buffer: Buffer.from("png") });
+  await naverPageTab.getByRole("button", { name: "제출" }).click();
+  await naverPageTab.getByText("응답이 제출되었습니다.").waitFor();
+  assert.equal(naverReceived.length, 1);
+  await answer(naverPageTab, "yes");
+  // 함께 응모할 엄마가 있어, 나로 기록한 뒤 엄마 차례를 안내한다.
+  await naverConfirm.getByText("나 (김테스트): 응모함에 기록했어요.").waitFor({ timeout: 20_000 });
+  console.log("채우고 멈추기: 로그인 뒤 아는 칸만 채우고, 직접 제출한 뒤 기록 확인");
   console.log("여러 화면, 끼어드는 화면, 구글 폼식 선택지, 다음 페이지 접수 안내, 다른 번호, 함께 응모할 사람으로 이어서 응모 확인");
   console.log("사람별 응모 기록, 메인 사람 전환, 상세에서 고른 사람으로 자동 응모 확인");
   console.log("자동 응모 흐름 통과");

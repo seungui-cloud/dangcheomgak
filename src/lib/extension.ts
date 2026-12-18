@@ -27,6 +27,12 @@ export const useExtensionConnected = () => {
 /** 자동 응모는 0.2.0부터 된다. */
 /** 이 설명서를 처리할 수 있는 실행기의 최소 버전 */
 export function requiredRunner(recipe: AutoApply["recipe"] | undefined): number[] {
+  // 채우고 멈추기, 질문 제목으로 찾는 칸, 글자로 찾는 체크는 0.7.0부터다.
+  const screens = recipe ? [...(recipe.pages ?? []), recipe] : [];
+  const usesTitles = screens.some(
+    (screen) => screen.fields.some((field) => "question" in field) || screen.checks.some((check) => check.text !== undefined),
+  );
+  if (recipe?.stopBeforeSubmit || usesTitles) return [0, 7, 0];
   if (recipe?.pages || recipe?.url || recipe?.fields.some((field) => field.optional)) return [0, 5, 0];
   if (typeof recipe?.submit === "object") return [0, 5, 0];
   if (recipe?.fields.some(({ value }) => value.startsWith("text:"))) return [0, 4, 0];

@@ -57,6 +57,15 @@ export type RecipeValue = `profile.${string}` | `phone.${1 | 2 | 3}` | `answer.$
 /** 누를 버튼. 구글 폼처럼 모양이 같은 버튼이 여럿이면 글자까지 맞춘다. */
 export type RecipeButton = string | { selector: string; text: string };
 
+/**
+ * 채울 칸. selector로 정확히 가리키거나, 로그인해야 보여서 구조를 미리 볼 수 없는 폼은 question에 질문 제목 일부를 적는다.
+ * question은 네이버 폼·구글 폼의 질문 묶음 중 제목에 그 글자가 든 것 하나를 찾는다.
+ */
+export type RecipeField = ({ selector: string } | { question: string }) & { value: RecipeValue; optional?: boolean };
+
+/** 체크할 칸. text가 있으면 selector에 맞는 것 중 그 글자가 든 것 하나를 고른다(예: label 중 '동의합니다'). */
+export type RecipeCheck = { selector: string; text?: string };
+
 /** 응모 화면 하나 */
 export type RecipeScreen = {
   /** 응모 칸을 모두 담은 요소. <form>이 아니어도 된다. */
@@ -68,8 +77,8 @@ export type RecipeScreen = {
    * text:는 퀴즈 정답처럼 정해진 글자를 그대로 넣는다. 사용자가 볼 수 있게 consents에도 적는다.
    * optional은 답이 비었으면 건너뛴다(폼에서도 필수가 아닌 질문만).
    */
-  fields: { selector: string; value: RecipeValue; optional?: boolean }[];
-  checks: { selector: string }[];
+  fields: RecipeField[];
+  checks: RecipeCheck[];
 };
 
 /**
@@ -99,7 +108,13 @@ export type AutoApply = {
      * 구글 폼처럼 답에 따라 건너뛰는 화면이 있으면, 나올 수 있는 화면을 모두 적는다.
      */
     pages?: (RecipeScreen & { next: RecipeButton })[];
-    submit: RecipeButton;
+    /** stopBeforeSubmit이면 쓰지 않는다. */
+    submit?: RecipeButton;
+    /**
+     * 채우고 멈추기. 로그인이나 사진 첨부가 필요한 폼은 아는 칸만 채우고 제출은 사용자가 직접 한다.
+     * 폼이 로그인 뒤에 나와도 기다렸다가 채운다. 모르는 질문이 있어도 멈추지 않고 사용자에게 맡긴다.
+     */
+    stopBeforeSubmit?: true;
     /** 제출할 때 페이지가 띄우는 확인 창 문구. 정확히 이 문구일 때만 '확인'을 누른다. */
     confirm?: string;
     /** 이 문구가 보이면 접수된 것으로 본다. 제출 뒤 페이지가 바뀌어도 된다. 없으면 사용자에게 묻는다. */

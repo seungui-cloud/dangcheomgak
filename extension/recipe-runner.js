@@ -5,12 +5,17 @@
  * 응모가 여러 화면에 걸친 폼(구글 폼의 섹션, 퀴즈 다음 개인정보 화면)은 recipe.pages에 앞 화면들을 적는다.
  * 부르는 쪽은 which()로 지금 보이는 화면을 알아내고, fill()로 채운 뒤
  * 앞 화면이면 next(), 마지막 화면(recipe 자신)이면 submit()을 부른다.
+ *
+ * recipe.stopBeforeSubmit(채우고 멈추기)이면 아는 칸만 채우고 제출은 사용자에게 맡긴다.
+ * 이때는 모르는 질문이나 찾지 못한 질문이 있어도 멈추지 않는다. 사용자가 보고 직접 채운다.
  */
 (() => {
   const clean = (text) => (text || "").replace(/\s+/g, " ").trim();
   const IGNORED_TYPES = ["hidden", "submit", "button", "reset", "image"];
   const CONTROLS = "input, select, textarea, [role=radio], [role=checkbox], [role=listbox]";
-  const CHOICES = "[role=radio], [role=checkbox]";
+  const CHOICES = "[role=radio], [role=checkbox], input[type=radio], input[type=checkbox]";
+  /** 질문 하나를 담는 묶음: 네이버 폼은 role=group, 구글 폼은 role=listitem */
+  const QUESTIONS = "[role=group], [role=listitem], fieldset";
 
   const screens = (recipe) => [...(recipe.pages ?? []), recipe];
 
@@ -25,8 +30,31 @@
 
   const isControl = (el) => el.matches("input, select, textarea");
 
-  function findProblem(form, screen) {
-    const listed = [...screen.fields, ...screen.checks].map(({ selector }) => form.querySelector(selector));
+  /** 제목에 그 글자가 든 질문 묶음. 묶음 안에 묶음이 있으면 가장 안쪽 것이고, 하나가 아니면 null */
+  function findQuestion(form, title) {
+    const found = [...form.querySelectorAll(QUESTIONS)].filter((el) => clean(el.textContent).includes(title));
+    const innermost = found.filter((el) => !found.some((other) => other !== el && el.contains(other)));
+    return innermost.length === 1 ? innermost[0] : null;
+  }
+
+  /** selector에 맞는 것 중 text가 든 것 하나. 없거나 여럿이면 null */
+  function findByText(form, selector, text) {
+    const found = [...form.querySelectorAll(selector)].filter((el) => clean(el.textContent).includes(text));
+    return found.length === 1 ? found[0] : null;
+  }
+
+  const fieldElement = (form, field) =>
+    field.question !== undefined ? findQuestion(form, field.question) : form.querySelector(field.selector);
+  const checkElement = (form, check) =>
+    check.text !== undefined ? findByText(form, check.selector, check.text) : form.querySelector(check.selector);
+
+  function findProblem(form, screen, lenient) {
+    const listed = [
+      ...screen.fields.map((field) => fieldElement(form, field)),
+      ...screen.checks.map((check) => checkElement(form, check)),
+    ];
+    // 채우고 멈추기에서는 사용자가 나머지를 보고 채우므로, 찾지 못한 칸이나 모르는 질문이 있어도 된다.
+    if (lenient) return null;
     if (listed.includes(null)) return "입력할 칸이 바뀌었어요.";
     // 같은 이름의 라디오 버튼(예: O와 X)은 하나만 적어 두어도 아는 질문으로 본다.
     const names = new Set(listed.map((el) => el.name).filter(Boolean));
@@ -55,8 +83,9 @@
     el.dispatchEvent(new Event("change", { bubbles: true }));
   }
 
-  const choiceText = (el) => clean(el.dataset.value ?? el.getAttribute("aria-label") ?? el.textContent);
-  const isChecked = (el) => el.getAttribute("aria-checked") === "true";
+  const choiceText = (el) =>
+    clean(el.dataset.value ?? el.getAttribute("aria-label") ?? (isControl(el) ? el.labels?.[0]?.textContent : el.textContent));
+  const isChecked = (el) => (isControl(el) ? el.checked : el.getAttribute("aria-checked") === "true");
 
   /** 질문 하나를 채운다. 문제가 있으면 이유를 돌려준다. */
   function fillField(el, text) {
@@ -83,9 +112,9 @@
   /** 고르라고 한 선택지 중 아직 선택되지 않은 것이 있으면 이유를 돌려준다. */
   function unchecked(screen, values) {
     const form = document.querySelector(screen.form);
-    for (const { selector, value } of screen.fields) {
-      const el = form?.querySelector(selector);
-      const text = textOf(value, values);
+    for (const field of screen.fields) {
+      const el = form && fieldElement(form, field);
+      const text = textOf(field.value, values);
       if (!el || !text || isControl(el)) continue;
       const choice = [...el.querySelectorAll(CHOICES)].find((item) => choiceText(item) === text);
       if (choice && !isChecked(choice)) return "선택지를 고르지 못했어요.";
@@ -94,25 +123,31 @@
   }
 
   /** 화면 하나를 채운다. 문제가 없으면 null, 있으면 이유를 돌려준다. */
-  function fillScreen(screen, values) {
+  function fillScreen(screen, values, lenient) {
     const form = document.querySelector(screen.form);
     if (!form || !matches(screen)) return "응모 폼을 찾지 못했어요. 마감됐거나 페이지가 바뀌었을 수 있어요.";
-    const problem = findProblem(form, screen);
+    const problem = findProblem(form, screen, lenient);
     if (problem) return problem;
 
-    for (const { selector, value, optional } of screen.fields) {
-      const text = textOf(value, values);
+    for (const field of screen.fields) {
+      const text = textOf(field.value, values);
       if (!text) {
-        if (optional) continue;
+        if (field.optional) continue;
         return "입력한 내용이 폼과 맞지 않아요.";
       }
-      const fieldProblem = fillField(form.querySelector(selector), text);
+      const el = fieldElement(form, field);
+      // 채우고 멈추기에서 찾지 못한 질문은 사용자가 채운다.
+      if (!el && lenient) continue;
+      const fieldProblem = fillField(el, text);
       if (fieldProblem) return fieldProblem;
     }
-    for (const { selector } of screen.checks) {
-      const el = form.querySelector(selector);
-      const checked = () => (isControl(el) ? el.checked : isChecked(el));
-      if (!checked()) el.click();
+    for (const check of screen.checks) {
+      const found = checkElement(form, check);
+      if (!found && lenient) continue;
+      // 글자로 찾은 label이면 그 label이 가리키는 체크 칸을 본다.
+      const el = found.control ?? found;
+      const checked = () => isChecked(el);
+      if (!checked()) found.click();
       if (!checked()) return "동의 항목을 선택하지 못했어요.";
     }
     return null;
@@ -147,7 +182,7 @@
      */
     fill(recipe, values, screen = screens(recipe).length - 1) {
       const target = screens(recipe)[screen];
-      const problem = target ? fillScreen(target, values) : "응모 화면을 알아보지 못했어요.";
+      const problem = target ? fillScreen(target, values, recipe.stopBeforeSubmit === true) : "응모 화면을 알아보지 못했어요.";
       return { filled: problem === null, problem };
     },
     /** 앞 화면의 '다음' 버튼을 누른다. fill과 같은 값을 넘겨, 고른 답이 그대로인지 먼저 확인한다. */
@@ -159,6 +194,7 @@
       return { pressed: press(target, target.next), problem: "다음 버튼을 찾지 못했어요." };
     },
     submit(recipe, values = {}) {
+      if (recipe.stopBeforeSubmit) return { pressed: false, problem: "직접 제출하는 폼이에요." };
       const problem = unchecked(recipe, values);
       if (problem) return { pressed: false, problem };
       return { pressed: press(recipe, recipe.submit), problem: "제출 버튼을 찾지 못했어요." };

@@ -213,18 +213,20 @@ function AutoApplyButton({ event, personId }: { event: EventItem; personId: stri
   const isApp = useIsApp();
   const version = useVersion();
   const wide = "col-span-2 h-12 text-base";
+  // 채우고 멈추기: 아는 칸만 채우고 제출은 사용자가 한다.
+  const label = event.auto?.recipe.stopBeforeSubmit ? "자동으로 채우기" : "자동 응모하기";
 
   if (state === "ready") {
     return (
       <button type="button" className={`btn btn-primary ${wide}`} onClick={() => openAutoApply(event.id, personId, version)}>
-        자동 응모하기
+        {label}
       </button>
     );
   }
   if (state === "update" && isApp && canAskAppUpdate(version)) {
     return (
       <button type="button" className={`btn btn-primary ${wide}`} onClick={askAppUpdate}>
-        앱 업데이트하고 자동 응모하기
+        앱 업데이트하고 {label}
       </button>
     );
   }
@@ -239,7 +241,7 @@ function AutoApplyButton({ event, personId }: { event: EventItem; personId: stri
   }
   return (
     <Link href="/install" className={`btn btn-primary ${wide}`}>
-      {state === "update" ? "업데이트하고 자동 응모하기" : "자동 응모하기"}
+      {state === "update" ? `업데이트하고 ${label}` : label}
     </Link>
   );
 }

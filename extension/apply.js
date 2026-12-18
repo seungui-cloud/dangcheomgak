@@ -140,6 +140,12 @@ function render({ title, host, auto }) {
       ),
     ),
   );
+  // 채우고 멈추기: 로그인이나 사진 첨부는 사용자가 하고, 제출도 직접 누른다.
+  if (auto.recipe.stopBeforeSubmit) {
+    $("primary").textContent = "동의하고 채우기";
+    $("hint").textContent =
+      "누르면 이벤트 페이지가 열려요. 로그인이 필요하면 먼저 로그인해 주세요. 아는 칸을 채운 뒤 멈추니, 남은 칸을 채우고 직접 제출해 주세요.";
+  }
   $("form").hidden = false;
 }
 
