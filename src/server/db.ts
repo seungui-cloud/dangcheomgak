@@ -8,6 +8,8 @@ export async function query<Row extends QueryResultRow>(text: string, values: un
   return (await pool.query<Row>(text, values)).rows;
 }
 
+export const hasDatabase = () => Boolean(connectionString);
+
 /** 로그인에 필요한 설정 중 빠진 것의 이름. 값은 절대 돌려주지 않는다. */
 export function missingSettings(): string[] {
   const settings = {

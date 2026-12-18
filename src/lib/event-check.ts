@@ -1,0 +1,190 @@
+import type { CatalogEvent, Method, Profile } from "./types";
+
+// 이 파일은 Node가 바로 읽을 수 있게(테스트, 업로드 스크립트) 값을 가져오지 않는다.
+// satisfies 덕분에 types.ts의 항목이 바뀌면 여기서 타입 오류가 난다.
+const PROFILE_KEYS = {
+  name: true,
+  phone: true,
+  otherPhones: true,
+  email: true,
+  birth: true,
+  gender: true,
+  zip: true,
+  address: true,
+  addressDetail: true,
+  instagram: true,
+} satisfies Record<keyof Profile, true>;
+
+const METHOD_KEYS = { quiz: true, survey: true, vote: true, comment: true, signup: true } satisfies Record<Method, true>;
+
+const EVENT_KEYS = {
+  id: true,
+  title: true,
+  host: true,
+  url: true,
+  prize: true,
+  deadline: true,
+  announceDate: true,
+  method: true,
+  fields: true,
+  target: true,
+  tasks: true,
+  auto: true,
+  answers: true,
+  note: true,
+  verifiedAt: true,
+} satisfies Record<keyof CatalogEvent, true>;
+
+type Value = unknown;
+const isObject = (value: Value): value is Record<string, Value> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+const isText = (value: Value, max = 5000) => typeof value === "string" && value.length <= max;
+const isFilled = (value: Value, max = 5000) => isText(value, max) && (value as string).trim() !== "";
+const isDate = (value: Value) => value === "" || (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value));
+const isOptionalFlag = (value: Value) => value === undefined || typeof value === "boolean";
+
+function isHttps(value: Value) {
+  if (typeof value !== "string") return false;
+  try {
+    return new URL(value).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * 운영 사이트에 올릴 이벤트 하나를 검사한다. 문제가 없으면 빈 배열.
+ * 자동 응모 설명서는 사용자 기기에서 실행되므로 형식을 엄격하게 본다.
+ */
+export function checkEvent(event: Value): string[] {
+  if (!isObject(event)) return ["이벤트가 객체가 아니에요."];
+  const name = typeof event.id === "string" ? event.id : "(id 없음)";
+  const problems: string[] = [];
+  const problem = (message: string) => problems.push(`${name}: ${message}`);
+
+  for (const key of Object.keys(event)) if (!Object.hasOwn(EVENT_KEYS, key)) problem(`모르는 항목 ${key}`);
+  if (typeof event.id !== "string" || !/^[a-z0-9][a-z0-9-]{2,99}$/.test(event.id))
+    problem("id는 영어 소문자, 숫자, -로 3~100자");
+  if (!isFilled(event.title, 200)) problem("title이 비었거나 너무 길어요");
+  if (!isFilled(event.host, 100)) problem("host가 비었거나 너무 길어요");
+  if (!isHttps(event.url)) problem("url은 https 주소여야 해요");
+  if (!isText(event.prize, 500)) problem("prize는 글자여야 해요");
+  if (!isText(event.note)) problem("note는 글자여야 해요");
+  for (const key of ["deadline", "announceDate", "verifiedAt"])
+    if (!isDate(event[key])) problem(`${key}는 YYYY-MM-DD이거나 빈 글자여야 해요`);
+  if (typeof event.method !== "string" || !Object.hasOwn(METHOD_KEYS, event.method)) problem("method가 정해진 값이 아니에요");
+  if (!Array.isArray(event.fields) || !event.fields.every((field) => typeof field === "string" && Object.hasOwn(PROFILE_KEYS, field)))
+    problem("fields에 모르는 정보가 있어요");
+  if (!Array.isArray(event.tasks) || !event.tasks.every((task) => isFilled(task, 300))) problem("tasks는 글자 목록이어야 해요");
+
+  if (event.target !== undefined) {
+    const target = event.target;
+    const ok =
+      isObject(target) &&
+      Object.keys(target).every((key) => key === "minAge" || key === "regions") &&
+      (target.minAge === undefined || (Number.isInteger(target.minAge) && (target.minAge as number) >= 0)) &&
+      (target.regions === undefined || (Array.isArray(target.regions) && target.regions.every((region) => isFilled(region, 50))));
+    if (!ok) problem("target 형식이 맞지 않아요");
+  }
+
+  if (event.answers !== undefined) {
+    const ok =
+      Array.isArray(event.answers) &&
+      event.answers.length > 0 &&
+      event.answers.every((answer) => isObject(answer) && isFilled(answer.label, 100) && isFilled(answer.text, 1000));
+    if (!ok) problem("answers는 label과 text가 있는 목록이어야 해요");
+  }
+
+  if (event.auto !== undefined) checkAuto(event.auto, problem);
+  return problems;
+}
+
+function checkAuto(auto: Value, problem: (message: string) => void) {
+  if (!isObject(auto)) return problem("auto가 객체가 아니에요");
+  const ids = new Set<string>();
+  if (!Array.isArray(auto.questions)) problem("auto.questions가 목록이 아니에요");
+  else
+    for (const question of auto.questions) {
+      const ok =
+        isObject(question) &&
+        typeof question.id === "string" &&
+        /^[A-Za-z0-9_-]{1,50}$/.test(question.id) &&
+        isFilled(question.label, 300) &&
+        isText(question.hint, 1000) &&
+        Number.isInteger(question.maxLength) &&
+        (question.maxLength as number) > 0 &&
+        isOptionalFlag(question.multiline) &&
+        isOptionalFlag(question.optional) &&
+        (question.options === undefined ||
+          (Array.isArray(question.options) && question.options.length > 0 && question.options.every((option) => isFilled(option, 300))));
+      if (!ok) problem(`auto.questions 형식이 맞지 않아요: ${JSON.stringify(question).slice(0, 80)}`);
+      else if (ids.has(question.id as string)) problem(`auto.questions id가 겹쳐요: ${question.id}`);
+      else ids.add(question.id as string);
+    }
+  if (!Array.isArray(auto.consents) || !auto.consents.every((consent) => isObject(consent) && isFilled(consent.label, 300) && isText(consent.detail)))
+    problem("auto.consents 형식이 맞지 않아요");
+
+  const recipe = auto.recipe;
+  if (!isObject(recipe)) return problem("auto.recipe가 객체가 아니에요");
+  checkScreen(recipe, "recipe", ids, problem);
+  if (recipe.url !== undefined && !isHttps(recipe.url)) problem("auto.recipe.url은 https 주소여야 해요");
+  if (!isButton(recipe.submit)) problem("auto.recipe.submit 형식이 맞지 않아요");
+  if (recipe.confirm !== undefined && !isFilled(recipe.confirm, 300)) problem("auto.recipe.confirm 형식이 맞지 않아요");
+  if (recipe.done !== undefined && !isMatch(recipe.done)) problem("auto.recipe.done 형식이 맞지 않아요");
+  if (recipe.pages !== undefined) {
+    if (!Array.isArray(recipe.pages)) problem("auto.recipe.pages가 목록이 아니에요");
+    else
+      recipe.pages.forEach((page, index) => {
+        if (!isObject(page)) return problem(`auto.recipe.pages[${index}]가 객체가 아니에요`);
+        checkScreen(page, `pages[${index}]`, ids, problem);
+        if (!isButton(page.next)) problem(`auto.recipe.pages[${index}].next 형식이 맞지 않아요`);
+      });
+  }
+}
+
+const isSelector = (value: Value) => isFilled(value, 500);
+const isMatch = (value: Value) => isObject(value) && isSelector(value.selector) && isFilled(value.text, 300);
+const isButton = (value: Value) => isSelector(value) || isMatch(value);
+
+function checkScreen(screen: Record<string, Value>, where: string, ids: Set<string>, problem: (message: string) => void) {
+  if (!isSelector(screen.form)) problem(`${where}.form이 비었어요`);
+  if (!Array.isArray(screen.expect) || screen.expect.length === 0 || !screen.expect.every(isMatch))
+    problem(`${where}.expect는 selector와 text가 있는 목록이어야 해요`);
+  if (!Array.isArray(screen.checks) || !screen.checks.every((check) => isObject(check) && isSelector(check.selector)))
+    problem(`${where}.checks 형식이 맞지 않아요`);
+  if (!Array.isArray(screen.fields)) return problem(`${where}.fields가 목록이 아니에요`);
+  for (const field of screen.fields) {
+    if (!isObject(field) || !isSelector(field.selector) || !isOptionalFlag(field.optional)) {
+      problem(`${where}.fields 형식이 맞지 않아요`);
+      continue;
+    }
+    const value = typeof field.value === "string" ? field.value : "";
+    const ok =
+      (value.startsWith("profile.") && Object.hasOwn(PROFILE_KEYS, value.slice(8))) ||
+      /^phone\.[123]$/.test(value) ||
+      (value.startsWith("answer.") && ids.has(value.slice(7))) ||
+      (value.startsWith("text:") && value.length > 5 && value.length <= 1005);
+    if (!ok) problem(`${where}.fields의 값을 알 수 없어요: ${value || "(없음)"}`);
+  }
+}
+
+/** 목록 전체를 검사한다. id가 겹치는지도 본다. */
+export function checkCatalog(events: Value): string[] {
+  if (!Array.isArray(events)) return ["이벤트 목록이 배열이 아니에요."];
+  const seen = new Set<string>();
+  const problems = events.flatMap(checkEvent);
+  for (const event of events) {
+    const id = isObject(event) ? event.id : undefined;
+    if (typeof id !== "string") continue;
+    if (seen.has(id)) problems.push(`${id}: id가 겹쳐요`);
+    seen.add(id);
+  }
+  return problems;
+}
+
+/** 키 순서와 상관없이 같은 내용이면 같은 글자가 되게 한다. DB(jsonb)는 키 순서를 바꾼다. */
+export function canonical(value: Value): string {
+  return JSON.stringify(value, (_key, item: Value) =>
+    isObject(item) ? Object.fromEntries(Object.keys(item).sort().map((key) => [key, item[key]])) : item,
+  );
+}

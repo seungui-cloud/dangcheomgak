@@ -1,6 +1,6 @@
 import { EventBoard } from "@/components/event-board";
-import { CATALOG } from "@/data/events";
+import { getCatalog } from "@/server/catalog";
 
-export default function HomePage() {
-  return <EventBoard catalog={CATALOG} />;
+export default async function HomePage() {
+  return <EventBoard catalog={await getCatalog()} />;
 }

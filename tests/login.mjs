@@ -47,7 +47,7 @@ const kakaoServer = createServer(async (request, response) => {
 
 const env = {
   ...process.env, DATABASE_URL, KAKAO_CLIENT_ID: "test-id", KAKAO_CLIENT_SECRET: "test-secret",
-  CONTACT_EMAIL: "contact@example.com", KAKAO_APP_ID: "777", KAKAO_AUTH_ORIGIN: KAKAO, KAKAO_API_ORIGIN: KAKAO,
+  CONTACT_EMAIL: "contact@example.com", ADMIN_TOKEN: "test-admin-token-0123456789abcdef0123456789", KAKAO_APP_ID: "777", KAKAO_AUTH_ORIGIN: KAKAO, KAKAO_API_ORIGIN: KAKAO,
 };
 let site;
 let browser;
@@ -162,6 +162,39 @@ try {
   assert.deepEqual([await count("users"), await count("records"), await count("sessions")], [1, 0, 1]);
   assert.deepEqual(kakao.unlinked, ["Bearer token-1001"]);
   console.log("탈퇴와 연결 해제 확인");
+
+  // 배포 없이 이벤트 올리기: 관리자 토큰, 형식 검사, 미리 보기, 반영과 캐시 갱신
+  const { CATALOG } = await import("../src/data/events.ts");
+  const publish = (events, { dryRun = false, token = env.ADMIN_TOKEN } = {}) =>
+    fetch(`${SITE}/api/admin/events`, {
+      method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify({ events, dryRun }),
+    });
+  const fresh = { ...structuredClone(CATALOG[0]), id: "test-new-event", title: "배포 없이 올린 테스트 이벤트", deadline: "2099-12-31" };
+  const edited = { ...structuredClone(CATALOG[0]), prize: "수정한 경품 1명" };
+  const listed = async () => (await (await fetch(`${SITE}/events.json`)).json()).map(({ id }) => id);
+  assert.equal((await publish([fresh], { token: "wrong" })).status, 401);
+  assert.equal((await publish([{ ...fresh, url: "javascript:alert(1)" }])).status, 400);
+  const preview = await (await publish([fresh, edited, CATALOG[1]], { dryRun: true })).json();
+  assert.deepEqual([preview.applied, preview.added.length, preview.updated[0].keys, preview.unchanged], [false, 1, ["prize"], 1]);
+  assert.equal(await count("events"), 0);
+  assert.ok(!(await listed()).includes("test-new-event"));
+  const done = await (await publish([fresh, edited])).json();
+  assert.equal(done.applied, true);
+  assert.equal(await count("events"), 2);
+  assert.ok((await listed()).includes("test-new-event"));
+  await pc.goto(SITE);
+  await pc.getByRole("heading", { name: "배포 없이 올린 테스트 이벤트" }).waitFor();
+  await pc.getByText("수정한 경품 1명").waitFor();
+  const script = spawn("node", ["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", "scripts/publish-events.mjs", "--site", SITE], { env, stdio: ["ignore", "pipe", "inherit"] });
+  let printed = "";
+  script.stdout.on("data", (chunk) => (printed += chunk));
+  assert.equal(await new Promise((close) => script.on("close", close)), 0, "업로드 스크립트 실패");
+  assert.match(printed, /변경 {2}.+\(seocho-2026-12-wish\): prize/);
+  assert.match(printed, /아직 올리지 않았습니다/);
+  assert.equal(await count("events"), 2);
+  console.log("배포 없이 이벤트 올리기 확인");
+  await pc.goto(`${SITE}/account`);
 
   kakao.deny = true;
   await pc.getByRole("link", { name: "카카오 로그인" }).click();

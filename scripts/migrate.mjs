@@ -29,6 +29,12 @@ try {
       changed_at bigint not null,
       primary key (user_id, event_id)
     );
+    -- 배포 없이 올린 이벤트. src/data/events.ts보다 우선한다. 지우지 않는다(응모 기록이 id를 참조한다).
+    create table if not exists events (
+      id text primary key,
+      data jsonb not null,
+      updated_at timestamptz not null default now()
+    );
   `);
   console.log("테이블을 준비했습니다.");
 } finally {

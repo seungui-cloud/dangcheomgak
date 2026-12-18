@@ -1,17 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { CATALOG } from "@/data/events";
 import { STATUSES, type Records, type Status } from "@/lib/types";
 import { missingSettings, query } from "@/server/db";
+import { getCatalog } from "@/server/catalog";
 import { getUserId, isSameOrigin } from "@/server/session";
 
-const EVENT_IDS = new Set(CATALOG.map((event) => event.id));
-
 /** 이벤트 목록에 있는 id와 정해진 상태만 받는다. 그 밖의 값은 버린다. */
-function sanitize(value: unknown): [string, Status, number][] {
+function sanitize(value: unknown, eventIds: Set<string>): [string, Status, number][] {
   if (!value || typeof value !== "object") return [];
   return Object.entries(value).flatMap(([id, record]): [string, Status, number][] => {
     const { status, at } = (record ?? {}) as { status?: unknown; at?: unknown };
-    const valid = EVENT_IDS.has(id) && typeof status === "string" && Object.hasOwn(STATUSES, status);
+    const valid = eventIds.has(id) && typeof status === "string" && Object.hasOwn(STATUSES, status);
     if (!valid || typeof at !== "number" || !Number.isFinite(at)) return [];
     return [[id, status as Status, Math.min(Math.max(0, Math.trunc(at)), Date.now())]];
   });
@@ -28,7 +26,7 @@ export async function PUT(request: NextRequest) {
 
   const body = (await request.json().catch(() => null)) as { owner?: unknown; records?: unknown } | null;
   // 같은 브라우저를 쓰던 다른 사람의 기록이 섞이지 않게 한다.
-  const incoming = !body?.owner || body.owner === accountId ? sanitize(body?.records) : [];
+  const incoming = !body?.owner || body.owner === accountId ? sanitize(body?.records, new Set((await getCatalog()).map((event) => event.id))) : [];
   if (incoming.length > 0) {
     await query(
       `insert into records (user_id, event_id, status, changed_at)
