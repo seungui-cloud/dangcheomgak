@@ -42,29 +42,58 @@ export const PROFILE_LABELS: Record<keyof Profile, string> = {
   instagram: "인스타그램 아이디",
 };
 
+/** 설명서의 값: 내 정보, 휴대폰 번호 앞·가운데·끝, 확인 화면에서 받은 답, 정해진 글자(퀴즈 정답 등) */
+export type RecipeValue = `profile.${string}` | `phone.${1 | 2 | 3}` | `answer.${string}` | `text:${string}`;
+
+/** 누를 버튼. 구글 폼처럼 모양이 같은 버튼이 여럿이면 글자까지 맞춘다. */
+export type RecipeButton = string | { selector: string; text: string };
+
+/** 응모 화면 하나 */
+export type RecipeScreen = {
+  /** 응모 칸을 모두 담은 요소. <form>이 아니어도 된다. */
+  form: string;
+  /** 폼이 바뀌지 않았는지, 지금 어느 화면인지 확인할 문구 */
+  expect: { selector: string; text: string }[];
+  /**
+   * selector가 입력칸이 아니라 질문 묶음(구글 폼의 질문 등)이면, 그 안에서 글자가 같은 선택지를 고르거나 입력칸을 채운다.
+   * text:는 퀴즈 정답처럼 정해진 글자를 그대로 넣는다. 사용자가 볼 수 있게 consents에도 적는다.
+   * optional은 답이 비었으면 건너뛴다(폼에서도 필수가 아닌 질문만).
+   */
+  fields: { selector: string; value: RecipeValue; optional?: boolean }[];
+  checks: { selector: string }[];
+};
+
 /**
  * 자동 응모 설명서. 공고에 자동 참여 금지 문구가 없고, 본인인증이나 로그인이 없는 폼에만 만든다.
  * 확장 프로그램이 이 내용으로 사용자에게 확인받은 뒤 제출한다.
  */
 export type AutoApply = {
-  questions: { id: string; label: string; hint: string; multiline?: boolean; maxLength: number }[];
+  questions: {
+    id: string;
+    label: string;
+    hint: string;
+    multiline?: boolean;
+    maxLength: number;
+    /** 있으면 이 중에서 고른다. 폼의 선택지 글자와 똑같이 적는다. */
+    options?: string[];
+    /** 비워 둘 수 있는 질문 */
+    optional?: boolean;
+  }[];
   /** 폼의 동의 문구를 그대로 옮긴다. 사용자가 모두 직접 체크해야 한다. */
   consents: { label: string; detail: string }[];
-  recipe: {
-    /** 응모 칸을 모두 담은 요소. <form>이 아니어도 된다. */
-    form: string;
-    /** 폼이 바뀌지 않았는지 확인할 문구 */
-    expect: { selector: string; text: string }[];
-    /** text:는 퀴즈 정답처럼 정해진 글자를 그대로 넣는다. 사용자가 볼 수 있게 consents에도 적는다. */
-    fields: {
-      selector: string;
-      value: `profile.${string}` | `phone.${1 | 2 | 3}` | `answer.${string}` | `text:${string}`;
-    }[];
-    checks: { selector: string }[];
-    submit: string;
+  /** 마지막 화면. 앞 화면이 있으면 pages에 적는다. */
+  recipe: RecipeScreen & {
+    /** 응모 폼 주소가 이벤트 안내 주소(url)와 다를 때 */
+    url?: string;
+    /**
+     * 마지막 화면 앞의 화면들. 화면마다 expect로 알아보고, 채운 뒤 next를 누른다.
+     * 구글 폼처럼 답에 따라 건너뛰는 화면이 있으면, 나올 수 있는 화면을 모두 적는다.
+     */
+    pages?: (RecipeScreen & { next: RecipeButton })[];
+    submit: RecipeButton;
     /** 제출할 때 페이지가 띄우는 확인 창 문구. 정확히 이 문구일 때만 '확인'을 누른다. */
     confirm?: string;
-    /** 페이지 이동 없이 결과를 보여 주는 폼: 이 문구가 보이면 접수된 것으로 본다. 없으면 사용자에게 묻는다. */
+    /** 이 문구가 보이면 접수된 것으로 본다. 제출 뒤 페이지가 바뀌어도 된다. 없으면 사용자에게 묻는다. */
     done?: { selector: string; text: string };
   };
 };

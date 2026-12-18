@@ -30,6 +30,10 @@ class ApplyActivity : ComponentActivity() {
     private lateinit var views: ActivityApplyBinding
     private lateinit var store: Store
     private val timer = Handler(Looper.getMainLooper())
+    /** 화면이 바뀌기를 기다리는 확인. 시간 제한(timer)과 따로 지운다. */
+    private val poll = Handler(Looper.getMainLooper())
+    /** 방금 채우고 '다음'을 누른 화면. 처음에는 -1 */
+    private var previousScreen = -1
     private var event: JSONObject? = null
     private var values = JSONObject()
     private var step = Step.IDLE
@@ -54,6 +58,7 @@ class ApplyActivity : ComponentActivity() {
 
     override fun onDestroy() {
         timer.removeCallbacksAndMessages(null)
+        poll.removeCallbacksAndMessages(null)
         super.onDestroy()
     }
 
@@ -93,7 +98,7 @@ class ApplyActivity : ComponentActivity() {
                 Log.w(TAG, "이벤트 정보를 읽지 못했습니다.", it)
                 respond(null, "이벤트 정보를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.")
             }.onSuccess { found ->
-                event = found?.takeIf { canOpenInApp(it.getString("url").toUri()) }
+                event = found?.takeIf { canOpenInApp(it.getString("url").toUri()) && canOpenInApp(formUrl(it).toUri()) }
                 val profile = intent.getStringExtra(MainActivity.EXTRA_PROFILE)?.let(::JSONObject)
                 respond(
                     JSONObject().put("event", event).put("profile", profile)
@@ -132,10 +137,11 @@ class ApplyActivity : ComponentActivity() {
 
             override fun onPageFinished(view: WebView, url: String) {
                 page.host.text = url.toUri().host
-                if (url.toUri().origin != event?.getString("url")?.toUri()?.origin) return
+                if (url.toUri().origin != event?.let(::formUrl)?.toUri()?.origin) return
                 when (step) {
                     Step.OPENING -> fill()
-                    Step.SUBMITTING -> askResult()
+                    // 접수 안내 문구를 아는 폼은 checkDone이 계속 살펴본다.
+                    Step.SUBMITTING -> if (!recipe().has("done")) askResult()
                     else -> Unit
                 }
             }
@@ -143,7 +149,7 @@ class ApplyActivity : ComponentActivity() {
     }
 
     private fun apply(newValues: JSONObject, respond: (Any?, String?) -> Unit) {
-        val url = event?.getString("url") ?: return respond(null, "이벤트 정보를 다시 불러와 주세요.")
+        val url = event?.let(::formUrl) ?: return respond(null, "이벤트 정보를 다시 불러와 주세요.")
         if (step != Step.IDLE) return respond(null, "이미 응모하고 있어요.")
         answer = respond
         values = newValues
@@ -158,24 +164,70 @@ class ApplyActivity : ComponentActivity() {
 
     private fun recipe() = event!!.getJSONObject("auto").getJSONObject("recipe")
 
+    /** 화면을 차례로 채우고 '다음'을 눌러, 마지막 화면을 채운 뒤 제출한다. */
     private fun fill() {
         step = Step.FILLING
-        views.page.web.runScript("recipe-runner.js", "DangcheomgakRecipe.fill(${recipe()}, ${neededValues()})") { result ->
+        previousScreen = -1
+        failAfter(180_000, "응모 화면을 끝까지 채우지 못했어요. 제출하지 않았어요.")
+        fillNextScreen(0)
+    }
+
+    private fun fillNextScreen(attempt: Int) {
+        val web = views.page.web
+        web.runScript("recipe-runner.js", "DangcheomgakRecipe.which(${recipe()})") { found ->
             if (step != Step.FILLING) return@runScript
-            if (result?.optBoolean("filled") == true) {
-                submit()
-            } else {
-                val problem = result?.optString("problem") ?: "폼을 채우다가 문제가 생겼어요."
-                finishWith(null, "$problem 제출하지 않았어요.")
+            val screen = found?.optInt("screen", -1) ?: -1
+            if (screen < 0 || screen == previousScreen) {
+                // 페이지가 바뀌는 중이거나 아직 그대로다.
+                if (attempt < 30) {
+                    poll.postDelayed({ fillNextScreen(attempt + 1) }, 500)
+                } else {
+                    finishWith(
+                        null,
+                        if (previousScreen < 0) "응모 폼을 찾지 못했어요. 마감됐거나 페이지가 바뀌었을 수 있어요. 제출하지 않았어요."
+                        else "다음 화면으로 넘어가지 못했어요. 제출하지 않았어요.",
+                    )
+                }
+                return@runScript
             }
+            val last = found!!.optInt("last")
+            web.runScript("recipe-runner.js", "DangcheomgakRecipe.fill(${recipe()}, ${neededValues()}, $screen)") { result ->
+                if (step != Step.FILLING) return@runScript
+                if (result?.optBoolean("filled") != true) {
+                    val problem = result?.optString("problem") ?: "폼을 채우다가 문제가 생겼어요."
+                    return@runScript finishWith(null, "$problem 제출하지 않았어요.")
+                }
+                // 선택 표시가 늦게 바뀌는 폼(구글 폼)을 위해 잠깐 기다린 뒤 확인하고 누른다.
+                if (screen == last) {
+                    poll.postDelayed({ if (step == Step.FILLING) submit() }, 500)
+                } else {
+                    poll.postDelayed({ pressNext(screen) }, 500)
+                }
+            }
+        }
+    }
+
+    private fun pressNext(screen: Int) {
+        if (step != Step.FILLING) return
+        views.page.web.runScript("recipe-runner.js", "DangcheomgakRecipe.next(${recipe()}, $screen, ${neededValues()})") { pressed ->
+            if (step != Step.FILLING) return@runScript
+            if (pressed?.optBoolean("pressed") != true) {
+                val problem = pressed?.optString("problem")?.ifEmpty { null } ?: "다음 버튼을 찾지 못했어요."
+                return@runScript finishWith(null, "$problem 제출하지 않았어요.")
+            }
+            previousScreen = screen
+            poll.postDelayed({ fillNextScreen(0) }, 800)
         }
     }
 
     /** 폼에 들어갈 값만 페이지에 넘긴다. */
     private fun neededValues(): JSONObject {
-        val fields = recipe().getJSONArray("fields")
-        val names = Array(fields.length()) { fields.getJSONObject(it).getString("value") }
-        return JSONObject(values, names)
+        val screens = recipe().optJSONArray("pages")?.let { pages -> List(pages.length()) { pages.getJSONObject(it) } }.orEmpty() + recipe()
+        val names = screens.flatMap { screen ->
+            val fields = screen.getJSONArray("fields")
+            List(fields.length()) { fields.getJSONObject(it).getString("value") }
+        }.filter { it in values.keys().asSequence().toSet() }
+        return JSONObject(values, names.toTypedArray())
     }
 
     private fun submit() {
@@ -189,7 +241,12 @@ class ApplyActivity : ComponentActivity() {
             if (waitsForDone) "접수 안내가 보이지 않았어요. 이벤트 페이지에서 접수됐는지 직접 확인해 주세요."
             else "제출 결과를 확인하지 못했어요. 이벤트 페이지에서 접수됐는지 직접 확인해 주세요.",
         )
-        views.page.web.runScript("recipe-runner.js", "DangcheomgakRecipe.submit(${recipe()})") {}
+        views.page.web.runScript("recipe-runner.js", "DangcheomgakRecipe.submit(${recipe()}, ${neededValues()})") { pressed ->
+            if (step == Step.SUBMITTING && pressed?.optBoolean("pressed") != true) {
+                val problem = pressed?.optString("problem")?.ifEmpty { null } ?: "제출 버튼을 찾지 못했어요."
+                finishWith(null, "$problem 제출하지 않았어요.")
+            }
+        }
         if (waitsForDone) checkDone()
     }
 
@@ -235,11 +292,16 @@ class ApplyActivity : ComponentActivity() {
 
     private fun finishWith(value: Boolean?, error: String?) {
         timer.removeCallbacksAndMessages(null)
+        poll.removeCallbacksAndMessages(null)
         step = Step.IDLE
         expectedConfirm = null
         views.page.root.visibility = View.GONE
         answer(value, error)
     }
+
+    /** 응모 폼 주소. 이벤트 안내 주소와 다를 수 있다. */
+    private fun formUrl(event: JSONObject): String =
+        event.optJSONObject("auto")?.optJSONObject("recipe")?.optString("url")?.ifEmpty { null } ?: event.getString("url")
 
     companion object {
         const val EVENT_ID = "eventId"

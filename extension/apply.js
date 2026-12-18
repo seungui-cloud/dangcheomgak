@@ -42,11 +42,28 @@ function render({ title, host, fields, auto }, profile) {
     ]),
   );
   $("questions").replaceChildren(
-    ...auto.questions.map(({ id, label, hint, multiline, maxLength }) => {
-      const input = element(multiline ? "textarea" : "input", { name: id, required: true, maxLength });
+    ...auto.questions.map(({ id, label, hint, multiline, maxLength, options, optional }) => {
+      const title = optional ? `${label} (선택)` : label;
+      if (options) {
+        return element(
+          "fieldset",
+          { className: "question" },
+          element("legend", { textContent: title }),
+          element("small", { textContent: hint }),
+          ...options.map((option) =>
+            element(
+              "label",
+              { className: "option" },
+              element("input", { type: "radio", name: id, value: option, required: !optional }),
+              element("span", { textContent: option }),
+            ),
+          ),
+        );
+      }
+      const input = element(multiline ? "textarea" : "input", { name: id, required: !optional, maxLength });
       if (multiline) input.rows = 4;
       else input.type = "text";
-      return element("label", { className: "question" }, label, element("small", { textContent: hint }), input);
+      return element("label", { className: "question" }, title, element("small", { textContent: hint }), input);
     }),
   );
   $("consents").replaceChildren(
@@ -79,7 +96,8 @@ async function start() {
   $("form").onsubmit = async (submitEvent) => {
     submitEvent.preventDefault();
     const answers = Object.fromEntries([...new FormData($("form"))].map(([key, value]) => [key, value.trim()]));
-    if (Object.values(answers).some((answer) => !answer)) return say("빈칸을 채워 주세요.");
+    const blank = event.auto.questions.find(({ id, optional }) => !optional && !answers[id]);
+    if (blank) return say(`"${blank.label}"에 답해 주세요.`);
     // 권한 요청은 클릭 직후에만 할 수 있어 가장 먼저 한다.
     const allowed = await Platform.allow(event);
     if (!allowed) return say("이벤트 페이지 접근을 허용해야 응모할 수 있어요.");

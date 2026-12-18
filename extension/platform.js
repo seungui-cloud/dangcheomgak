@@ -33,21 +33,65 @@ async function showSelf() {
   await chrome.tabs.update(self.id, { active: true });
 }
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const formUrl = (event) => event.auto.recipe.url ?? event.url;
+
+/** 탭에 실행기를 넣고 함수를 부른다. 페이지가 바뀌는 중이면 undefined */
+async function run(tabId, name, ...args) {
+  try {
+    await chrome.scripting.executeScript({ target: { tabId }, files: ["recipe-runner.js"] });
+    const [{ result } = {}] = await chrome.scripting.executeScript({
+      target: { tabId },
+      func: (name, args) => globalThis.DangcheomgakRecipe[name](...args),
+      args: [name, args],
+    });
+    return result;
+  } catch {
+    return undefined;
+  }
+}
+
+/** 앞 화면에서 '다음'을 누른 뒤, 다른 화면이 나올 때까지 기다린다. */
+async function waitScreen(tabId, recipe, previous) {
+  for (let i = 0; i < 30; i += 1) {
+    const found = await run(tabId, "which", recipe);
+    if (found && found.screen >= 0 && found.screen !== previous) return found;
+    await sleep(500);
+  }
+  throw new Error(
+    previous < 0
+      ? "응모 폼을 찾지 못했어요. 마감됐거나 페이지가 바뀌었을 수 있어요. 제출하지 않았어요."
+      : "다음 화면으로 넘어가지 못했어요. 제출하지 않았어요.",
+  );
+}
+
+/** 화면을 차례로 채우고 '다음'을 눌러, 마지막 화면까지 채운다. */
+async function fillAll(tabId, recipe, values) {
+  let previous = -1;
+  for (let step = 0; step < 20; step += 1) {
+    const { screen, last } = await waitScreen(tabId, recipe, previous);
+    const result = await run(tabId, "fill", recipe, values, screen);
+    if (!result?.filled) throw new Error(`${result?.problem ?? "폼을 채우다가 문제가 생겼어요."} 제출하지 않았어요.`);
+    if (screen === last) return;
+    // 선택 표시가 늦게 바뀌는 폼(구글 폼)을 위해 잠깐 기다린 뒤 확인하고 누른다.
+    await sleep(500);
+    const pressed = await run(tabId, "next", recipe, screen, values);
+    if (!pressed?.pressed) throw new Error(`${pressed?.problem ?? "다음 버튼을 찾지 못했어요."} 제출하지 않았어요.`);
+    previous = screen;
+    await sleep(800);
+  }
+  throw new Error("응모 화면이 너무 많아요. 제출하지 않았어요.");
+}
+
 async function apply(event, values) {
-  const { origin } = new URL(event.url);
+  const { origin } = new URL(formUrl(event));
   const tab = await chrome.tabs.create({ url: "about:blank", active: true });
   const opened = whenLoaded(tab.id, origin, 30_000, "이벤트 페이지가 열리지 않았어요. 제출하지 않았어요.");
-  await chrome.tabs.update(tab.id, { url: event.url });
+  await chrome.tabs.update(tab.id, { url: formUrl(event) });
   await opened;
 
   const target = { tabId: tab.id };
-  await chrome.scripting.executeScript({ target, files: ["recipe-runner.js"] });
-  const [{ result }] = await chrome.scripting.executeScript({
-    target,
-    func: (recipe, data) => globalThis.DangcheomgakRecipe.fill(recipe, data),
-    args: [event.auto.recipe, values],
-  });
-  if (!result?.filled) throw new Error(`${result?.problem ?? "폼을 채우다가 문제가 생겼어요."} 제출하지 않았어요.`);
+  await fillAll(tab.id, event.auto.recipe, values);
 
   // 제출을 시도한 순간부터는 중복 응모를 막기 위해 기록해 둔다.
   const { submitted = [] } = await chrome.storage.local.get("submitted");
@@ -60,11 +104,9 @@ async function apply(event, values) {
   const finished = recipe.done
     ? null
     : whenLoaded(tab.id, origin, 120_000, "제출 결과를 확인하지 못했어요. 이벤트 페이지에서 접수됐는지 직접 확인해 주세요.");
-  await chrome.scripting.executeScript({
-    target,
-    func: (recipe) => globalThis.DangcheomgakRecipe.submit(recipe),
-    args: [recipe],
-  });
+  await sleep(500);
+  const pressed = await run(tab.id, "submit", recipe, values);
+  if (!pressed?.pressed) throw new Error(`${pressed?.problem ?? "제출 버튼을 찾지 못했어요."} 제출하지 않았어요.`);
   const accepted = recipe.done ? await waitDone(tab.id, recipe) : (await finished, await askResult(tab.id));
   if (accepted) {
     const { applied = [] } = await chrome.storage.local.get("applied");
@@ -83,14 +125,12 @@ function acceptConfirmOnce(expected) {
   };
 }
 
-/** 페이지 이동 없이 접수 안내가 나타나는 폼. 안내가 보이면 접수된 것으로 본다. */
+/** 접수 안내가 보이면 접수된 것으로 본다. 같은 페이지에 나타나도, 다음 페이지에 나와도 된다. */
 async function waitDone(tabId, recipe) {
   for (let i = 0; i < 60; i += 1) {
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    const [{ result } = {}] = await chrome.scripting
-      .executeScript({ target: { tabId }, func: (recipe) => globalThis.DangcheomgakRecipe?.isDone(recipe), args: [recipe] })
-      .catch(() => []);
-    if (result?.done) return true;
+    await sleep(1000);
+    // 제출 뒤 페이지가 바뀌었을 수 있어 실행기를 다시 넣는다.
+    if ((await run(tabId, "isDone", recipe))?.done) return true;
   }
   throw new Error("접수 안내가 보이지 않았어요. 이벤트 페이지에서 접수됐는지 직접 확인해 주세요.");
 }
@@ -102,10 +142,12 @@ globalThis.Platform = {
       chrome.storage.local.get(["profile", "submitted"]),
     ]);
     if (!response.ok) throw new Error("이벤트 정보를 불러오지 못했어요.");
-    const event = (await response.json()).find(({ id, url }) => id === eventId && url.startsWith("https://"));
+    const event = (await response.json()).find(
+      (item) => item.id === eventId && item.url.startsWith("https://") && (!item.auto || formUrl(item).startsWith("https://")),
+    );
     return { event, profile, submitted: submitted.includes(eventId) };
   },
-  allow: (event) => chrome.permissions.request({ origins: [`${new URL(event.url).origin}/*`] }),
+  allow: (event) => chrome.permissions.request({ origins: [`${new URL(formUrl(event)).origin}/*`] }),
   /** 입력하고 제출한 뒤, 접수됐다고 사용자가 답하면 true를 돌려준다. */
   apply: (event, values) => apply(event, values).finally(showSelf),
   goHome() {

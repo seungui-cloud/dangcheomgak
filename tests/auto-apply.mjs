@@ -81,6 +81,100 @@ function oxRoute(route) {
   return route.fulfill({ contentType: "text/html; charset=utf-8", body: oxPage });
 }
 
+// 구글 폼처럼 선택지가 <input>이 아닌 div이고, '다음'을 누르면 서버가 다음 섹션을 보내 주는 여러 화면 폼.
+// 6번에 '예'라고 답하면 6-1 화면이 끼어든다.
+const gformReceived = [];
+const gformQuestion = (id, title, inner) =>
+  `<div role="listitem"><div data-params="%.@.[9${id},&quot;${title}&quot;,null,2,[[${id},[]]]]"><div class="title">${title}</div>${inner}</div></div>`;
+const gformRadios = (id, options) =>
+  `<div role="radiogroup">${options.map((o) => `<div role="radio" data-value="${o}" aria-checked="false" tabindex="0">${o}</div>`).join("")}</div><input type="hidden" name="entry.${id}">`;
+const gformText = (id) => `<input type="text" class="whsOnd" aria-label="내 답변" name="entry.${id}">`;
+const gformPage = (body, kept, button) => `<!doctype html><meta charset="utf-8"><title>가짜 구글 폼</title>
+<form id="mG61Hd" action="/gform/formResponse" method="POST"><div role="list">${body}</div>
+${Object.entries(kept).map(([k, v]) => `<input type="hidden" name="${k}" value="${v}">`).join("")}
+<input type="hidden" name="continue" value="${button === "다음" ? 1 : ""}">
+<div role="button" tabindex="0" id="go"><span>${button}</span></div><div role="button" tabindex="0"><span>양식 지우기</span></div></form>
+<script>
+document.querySelectorAll("[role=radio]").forEach((r) => r.addEventListener("click", () => {
+  const group = r.parentElement;
+  group.querySelectorAll("[role=radio]").forEach((x) => x.setAttribute("aria-checked", String(x === r)));
+  group.nextElementSibling.value = r.dataset.value;
+}));
+document.getElementById("go").addEventListener("click", () => {
+  const empty = [...document.querySelectorAll("[role=radiogroup] + input")].some((i) => !i.value);
+  if (empty) return document.body.insertAdjacentHTML("beforeend", "<p>필수 질문입니다.</p>");
+  document.getElementById("mG61Hd").submit();
+});
+</script>`;
+const gformScreens = {
+  first: () => gformPage(gformQuestion(111, "1. 귀하의 성별은 무엇입니까?", gformRadios(111, ["남성", "여성"])) +
+    gformQuestion(222, "6. 위원회를 알고 계셨습니까?", gformRadios(222, ["예", "아니오"])), {}, "다음"),
+  route: (kept) => gformPage(gformQuestion(333, "6-1. 어떤 경로로 알게 되셨습니까?", gformText(333)), kept, "다음"),
+  last: (kept) => gformPage(gformQuestion(444, "연락 가능한 휴대전화 번호를 입력해 주십시오.", gformText(444)) +
+    gformQuestion(555, "개인정보 이용에 동의하십니까?", gformRadios(555, ["동의합니다", "동의하지 않습니다"])) +
+    gformQuestion(666, "바라는 점이 있으신가요?", `<textarea name="entry.666" aria-label="내 답변"></textarea>`), kept, "제출"),
+};
+function gformRoute(route) {
+  const request = route.request();
+  const html = (body) => route.fulfill({ contentType: "text/html; charset=utf-8", body });
+  if (request.method() !== "POST") return html(gformScreens.first());
+  const data = Object.fromEntries(new URLSearchParams(request.postData()));
+  const { continue: more, ...entries } = data;
+  if (!more) {
+    gformReceived.push(entries);
+    return html(`<!doctype html><meta charset="utf-8"><div class="vHW8K">응답이 기록되었습니다.</div>`);
+  }
+  if (entries["entry.222"] === "예" && !("entry.333" in entries)) return html(gformScreens.route(entries));
+  return html(gformScreens.last(entries));
+}
+const gformQuestionSelector = (id) => `[data-params*="[${id},"]`;
+const gformNext = { selector: "[role=button]", text: "다음" };
+const gformEvent = {
+  id: "test-gform", title: "가짜 구글 폼 설문", host: "시험", url: "https://www.seocho.go.kr/gform-info", prize: "", deadline: "2099-12-31",
+  announceDate: "", method: "survey", fields: ["phone"], tasks: [], note: "", verifiedAt: "2026-12-18",
+  auto: {
+    questions: [
+      { id: "gender", label: "성별", hint: "", maxLength: 10, options: ["남성", "여성"] },
+      { id: "aware", label: "위원회를 알고 계셨나요?", hint: "", maxLength: 10, options: ["예", "아니오"] },
+      { id: "route", label: "알게 된 경로", hint: "", maxLength: 100, optional: true },
+      { id: "wish", label: "바라는 점", hint: "", maxLength: 500, multiline: true, optional: true },
+    ],
+    consents: [{ label: "개인정보 이용에 동의해요", detail: "휴대전화 번호" }],
+    recipe: {
+      url: "https://www.seocho.go.kr/gform/viewform",
+      pages: [
+        {
+          form: "#mG61Hd",
+          expect: [{ selector: "[role=listitem]", text: "1. 귀하의 성별은" }],
+          fields: [
+            { selector: gformQuestionSelector(111), value: "answer.gender" },
+            { selector: gformQuestionSelector(222), value: "answer.aware" },
+          ],
+          checks: [],
+          next: gformNext,
+        },
+        {
+          form: "#mG61Hd",
+          expect: [{ selector: "[role=listitem]", text: "6-1. 어떤 경로로" }],
+          fields: [{ selector: gformQuestionSelector(333), value: "answer.route", optional: true }],
+          checks: [],
+          next: gformNext,
+        },
+      ],
+      form: "#mG61Hd",
+      expect: [{ selector: "[role=listitem]", text: "연락 가능한 휴대전화 번호" }],
+      fields: [
+        { selector: gformQuestionSelector(444), value: "profile.phone" },
+        { selector: gformQuestionSelector(555), value: "text:동의합니다" },
+        { selector: gformQuestionSelector(666), value: "answer.wish", optional: true },
+      ],
+      checks: [],
+      submit: { selector: "[role=button]", text: "제출" },
+      done: { selector: ".vHW8K", text: "응답이 기록되었습니다" },
+    },
+  },
+};
+
 const context = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), "dangcheomgak-apply-")), {
   channel: "chrome",
   viewport: { width: 1100, height: 900 },
@@ -91,6 +185,7 @@ try {
   await context.route("https://www.seocho.go.kr/**", (route) => {
     const request = route.request();
     if (request.url().includes("/ox-quiz")) return oxRoute(route);
+    if (request.url().includes("/gform/")) return gformRoute(route);
     if (request.method() === "POST") received.push(Object.fromEntries(new URLSearchParams(request.postData())));
     const body = request.method() === "POST" ? "<!doctype html><meta charset=utf-8><h1>접수됐습니다</h1>" : formPage();
     return route.fulfill({ contentType: "text/html; charset=utf-8", body });
@@ -186,7 +281,7 @@ try {
   // <form> 없는 폼: 정해 둔 확인 창만 대신 누르고, 같은 페이지의 접수 안내를 보고 기록한다.
   await context.route(`${SITE}/events.json`, async (route) => {
     const events = await (await route.fetch()).json();
-    return route.fulfill({ json: [...events, oxEvent] });
+    return route.fulfill({ json: [...events, oxEvent, gformEvent] });
   });
   const oxConfirm = await context.newPage();
   await oxConfirm.goto(`chrome-extension://${extensionId}/apply.html#test-ox`);
@@ -198,6 +293,23 @@ try {
   await oxConfirm.getByText("응모함에 기록했어요.").waitFor({ timeout: 20_000 });
   assert.deepEqual(oxReceived, [{ name: "김테스트", phone: "01012345678", answer: "O", word: "시민" }]);
   console.log("폼 없는 페이지, 확인 창, 같은 페이지 접수 안내 확인");
+
+  // 여러 화면 폼: 고른 답에 따라 끼어드는 화면까지 채우고, 다음 페이지의 접수 안내를 보고 기록한다.
+  const gformConfirm = await context.newPage();
+  await gformConfirm.goto(`chrome-extension://${extensionId}/apply.html#test-gform`);
+  await gformConfirm.getByText("가짜 구글 폼 설문").waitFor();
+  await gformConfirm.getByLabel("여성", { exact: true }).check();
+  await gformConfirm.getByLabel("예", { exact: true }).check();
+  const gformOpening = context.waitForEvent("page");
+  for (const box of await gformConfirm.getByRole("checkbox").all()) await box.check();
+  await gformConfirm.getByRole("button", { name: "동의하고 응모하기" }).click();
+  await gformOpening;
+  await gformConfirm.getByText("응모함에 기록했어요.").waitFor({ timeout: 30_000 });
+  assert.deepEqual(gformReceived, [{
+    "entry.111": "여성", "entry.222": "예", "entry.333": "", "entry.444": "01012345678",
+    "entry.555": "동의합니다", "entry.666": "",
+  }]);
+  console.log("여러 화면, 끼어드는 화면, 구글 폼식 선택지, 다음 페이지 접수 안내 확인");
   console.log("자동 응모 흐름 통과");
 } finally {
   await context.close();
