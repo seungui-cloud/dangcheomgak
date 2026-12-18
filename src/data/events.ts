@@ -334,7 +334,7 @@ export const CATALOG: CatalogEvent[] = [
     deadline: "2026-12-20",
     announceDate: "2026-12-28",
     method: "survey",
-    fields: ["phone", "gender"],
+    fields: ["phone"],
     tasks: [],
     auto: {
       questions: [
