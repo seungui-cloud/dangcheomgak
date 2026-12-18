@@ -102,10 +102,46 @@ function renderPeople(event, people, submitted, selected, onPick) {
   );
 }
 
+/**
+ * 보기가 있는 질문마다 보기 하나를 무작위로 고른다. 누를 때마다 다시 고른다.
+ * 보기가 똑같은 질문들(예: '뉴스 3개 고르기')은 서로 다른 보기를 고른다.
+ */
+function pickRandomly(questions) {
+  const groups = new Map();
+  for (const question of questions.filter(({ options }) => options?.length > 0)) {
+    const key = JSON.stringify(question.options);
+    groups.set(key, [...(groups.get(key) ?? []), question]);
+  }
+  for (const [key, group] of groups) {
+    const options = JSON.parse(key);
+    // 섞은 뒤 앞에서부터 나눠 준다. 질문이 보기보다 많으면 다시 처음부터 쓴다.
+    for (let i = options.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [options[i], options[j]] = [options[j], options[i]];
+    }
+    group.forEach(({ id }, index) => {
+      const value = options[index % options.length];
+      const radio = [...document.getElementsByName(id)].find((input) => input.value === value);
+      if (radio) radio.checked = true;
+    });
+  }
+}
+
 function render({ title, host, auto }) {
   $("host").textContent = host;
   $("title").textContent = title;
+  const hasOptions = auto.questions.some(({ options }) => options?.length > 0);
+  const random = element("button", {
+    type: "button",
+    className: "random",
+    textContent: "🎲 보기 무작위로 고르기",
+    onclick: () => {
+      pickRandomly(auto.questions);
+      say("보기를 무작위로 골랐어요. 확인하고 원하면 바꿔 주세요. 다시 누르면 새로 골라요.");
+    },
+  });
   $("questions").replaceChildren(
+    ...(hasOptions ? [random] : []),
     ...auto.questions.map(({ id, label, hint, multiline, maxLength, options, optional }) => {
       const title = optional ? `${label} (선택)` : label;
       if (options) {

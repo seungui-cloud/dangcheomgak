@@ -374,6 +374,22 @@ try {
   const gformConfirm = await context.newPage();
   await gformConfirm.goto(`chrome-extension://${extensionId}/apply.html#test-gform`);
   await gformConfirm.getByText("가짜 구글 폼 설문").waitFor();
+  // 보기 무작위로 고르기: 보기가 있는 질문마다 하나씩 골라진다. 그 뒤에 사용자가 바꿀 수 있다.
+  await gformConfirm.getByRole("button", { name: "🎲 보기 무작위로 고르기" }).click();
+  for (const name of ["gender", "aware"]) {
+    assert.equal(await gformConfirm.locator(`input[name=${name}]:checked`).count(), 1);
+  }
+  await gformConfirm.getByText("보기를 무작위로 골랐어요").waitFor();
+  // 보기가 같은 질문들(안성시 뉴스 3개 고르기)은 서로 다른 보기를 고른다.
+  const anseong = await context.newPage();
+  await anseong.goto(`chrome-extension://${extensionId}/apply.html#anseong-2026-top10-news-vote`);
+  await anseong.getByRole("button", { name: "🎲 보기 무작위로 고르기" }).click();
+  for (let round = 0; round < 5; round += 1) {
+    await anseong.getByRole("button", { name: "🎲 보기 무작위로 고르기" }).click();
+    const picks = await anseong.evaluate(() => ["pick1", "pick2", "pick3"].map((name) => document.querySelector(`input[name=${name}]:checked`)?.value));
+    assert.equal(new Set(picks.filter(Boolean)).size, 3);
+  }
+  await anseong.close();
   await gformConfirm.getByLabel("여성", { exact: true }).check();
   await gformConfirm.getByLabel("예", { exact: true }).check();
   // 번호가 여럿이면 이번에 쓸 번호를 고른다.
