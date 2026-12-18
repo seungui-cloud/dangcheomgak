@@ -198,7 +198,7 @@ export function EventTicket({ event, profile }: { event: EventItem; profile: Pro
         {todo && (
           <>
             <a
-              href={event.url}
+              href={event.applyUrl ?? event.url}
               target="_blank"
               rel="noopener noreferrer"
               className={`btn ${offersAuto ? "" : "btn-primary"}`}
@@ -208,6 +208,16 @@ export function EventTicket({ event, profile }: { event: EventItem; profile: Pro
             <button type="button" className="btn" onClick={() => mark("applied")}>
               응모했어요
             </button>
+            {event.applyUrl && (
+              <a
+                href={event.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link col-span-2 min-h-11 content-center text-center text-sm text-sub"
+              >
+                공고 보기
+              </a>
+            )}
           </>
         )}
         {event.status === "applied" && (

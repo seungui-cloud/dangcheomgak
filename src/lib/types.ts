@@ -111,7 +111,10 @@ export type CatalogEvent = {
   id: string;
   title: string;
   host: string;
+  /** 공고 원문(블로그 글 등) */
   url: string;
+  /** 응모 폼 주소가 공고와 다를 때. 있으면 '응모하러 가기'가 바로 폼을 열고, 공고는 따로 링크한다. */
+  applyUrl?: string;
   prize: string;
   /** YYYY-MM-DD, 모르면 빈 문자열 */
   deadline: string;

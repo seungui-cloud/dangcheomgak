@@ -22,6 +22,7 @@ const EVENT_KEYS = {
   title: true,
   host: true,
   url: true,
+  applyUrl: true,
   prize: true,
   deadline: true,
   announceDate: true,
@@ -68,6 +69,7 @@ export function checkEvent(event: Value): string[] {
   if (!isFilled(event.title, 200)) problem("title이 비었거나 너무 길어요");
   if (!isFilled(event.host, 100)) problem("host가 비었거나 너무 길어요");
   if (!isHttps(event.url)) problem("url은 https 주소여야 해요");
+  if (event.applyUrl !== undefined && !isHttps(event.applyUrl)) problem("applyUrl은 https 주소여야 해요");
   if (!isText(event.prize, 500)) problem("prize는 글자여야 해요");
   if (!isText(event.note)) problem("note는 글자여야 해요");
   for (const key of ["deadline", "announceDate", "verifiedAt"])
