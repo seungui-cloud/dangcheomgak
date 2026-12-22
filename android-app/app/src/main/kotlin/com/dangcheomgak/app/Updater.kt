@@ -44,8 +44,9 @@ object Updater {
     data class Release(val versionCode: Int, val versionName: String, val url: String, val sha256: String)
 
     /** 새 버전이 있으면 알려 준다. 네트워크를 쓰므로 백그라운드에서 부른다. */
-    fun latest(): Release? {
+    fun latest(context: Context? = null): Release? {
         val json = JSONObject(get("${BuildConfig.SITE_URL}/app/version.json").decodeToString())
+        context?.let { rememberMinimum(it, json) }
         val release = Release(
             versionCode = json.getInt("versionCode"),
             versionName = json.getString("versionName"),
@@ -54,6 +55,27 @@ object Updater {
         )
         return release.takeIf { it.versionCode > BuildConfig.VERSION_CODE }
     }
+
+    /**
+     * 응모에 꼭 필요한 최소 버전(version.json의 minVersionCode)을 받아 둔다. 네트워크를 쓰므로 백그라운드에서 부른다.
+     * 이벤트 폼이 바뀌어 예전 버전으로 응모하면 안 될 때, 사이트에서 이 값을 올리면 그보다 낮은 앱은 응모를 막는다.
+     */
+    fun refreshMinimum(context: Context) {
+        rememberMinimum(context, JSONObject(get("${BuildConfig.SITE_URL}/app/version.json").decodeToString()))
+    }
+
+    private fun rememberMinimum(context: Context, json: JSONObject) {
+        context.getSharedPreferences("update", Context.MODE_PRIVATE).edit {
+            putInt("minVersionCode", json.optInt("minVersionCode", 0))
+        }
+    }
+
+    /** 이 앱이 최소 버전보다 낮아 업데이트해야 응모할 수 있는지. 마지막으로 받아 둔 값으로 판단한다(인터넷이 없어도). */
+    fun mustUpdate(context: Context) =
+        context.getSharedPreferences("update", Context.MODE_PRIVATE).getInt("minVersionCode", 0) > BuildConfig.VERSION_CODE
+
+    /** 업데이트 화면에서 사용자가 누르는 업데이트. Play에서 받은 앱은 Play의 앱 화면을 연다. */
+    fun playStoreUri(context: Context) = "https://play.google.com/store/apps/details?id=${context.packageName}"
 
     fun dueForCheck(context: Context, every: Long = CHECK_EVERY): Boolean {
         val prefs = context.getSharedPreferences("update", Context.MODE_PRIVATE)

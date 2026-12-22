@@ -11,6 +11,12 @@ const versionCode = Number(gradle.match(/versionCode = (\d+)/)?.[1]);
 const versionName = gradle.match(/versionName = "([^"]+)"/)?.[1];
 if (!versionCode || !versionName) throw new Error("build.gradle.kts에서 버전을 찾지 못했습니다.");
 
+// 응모에 꼭 필요한 최소 버전. 이보다 낮은 앱은 응모를 막고 업데이트 화면을 보여 준다.
+// 이벤트 폼이 바뀌어 예전 앱으로 응모하면 안 될 때만 version.json에서 직접 올린다. 배포할 때는 그대로 둔다.
+const previous = JSON.parse(readFileSync("public/app/version.json", "utf8"));
+const minVersionCode = Number(previous.minVersionCode ?? 0);
+if (minVersionCode > versionCode) throw new Error(`최소 버전(${minVersionCode})이 올릴 앱(${versionCode})보다 높습니다.`);
+
 const bytes = readFileSync(apk);
 mkdirSync("public/app", { recursive: true });
 copyFileSync(apk, "public/app/dangcheomgak.apk");
@@ -19,6 +25,7 @@ const release = {
   versionName,
   url: "/app/dangcheomgak.apk",
   sha256: createHash("sha256").update(bytes).digest("hex"),
+  minVersionCode,
 };
 writeFileSync("public/app/version.json", `${JSON.stringify(release, null, 2)}\n`);
 console.log(`앱 ${versionName} (${versionCode})을 public/app에 올렸습니다. ${bytes.length.toLocaleString()}바이트`);

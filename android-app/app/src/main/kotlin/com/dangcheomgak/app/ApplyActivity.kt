@@ -62,6 +62,8 @@ class ApplyActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // 최소 버전보다 낮은 앱은 응모하지 않는다. 메인 화면이 업데이트를 안내한다.
+        if (Updater.mustUpdate(this)) return finish()
         store = Store(this)
         ad = ApplyAd(this).also { it.preload() }
         views = ActivityApplyBinding.inflate(layoutInflater)

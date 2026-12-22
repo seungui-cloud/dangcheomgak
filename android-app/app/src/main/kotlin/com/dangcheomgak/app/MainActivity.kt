@@ -49,7 +49,9 @@ class MainActivity : ComponentActivity() {
             WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
         if (!supported) {
             showProblem(getString(R.string.webview_old))
-            views.retry.setOnClickListener { recreate() }
+            views.updateRequiredButton.setOnClickListener { checkUpdate(asked = true) }
+        views.updateRequiredLater.setOnClickListener { views.updateRequired.visibility = View.GONE }
+        views.retry.setOnClickListener { recreate() }
             return
         }
 
@@ -66,6 +68,8 @@ class MainActivity : ComponentActivity() {
         }
         WebViewCompat.addDocumentStartJavaScript(web, readAsset("site-bridge.js"), setOf(siteOrigin))
 
+        views.updateRequiredButton.setOnClickListener { checkUpdate(asked = true) }
+        views.updateRequiredLater.setOnClickListener { views.updateRequired.visibility = View.GONE }
         views.retry.setOnClickListener {
             views.problem.visibility = View.GONE
             web.reload()
@@ -92,7 +96,29 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         visible = true
         reportApplied()
+        checkMinimum()
         checkUpdate()
+    }
+
+    /**
+     * 응모에 꼭 필요한 최소 버전을 확인한다. 이 앱이 그보다 낮으면 업데이트 화면을 띄운다.
+     * 인터넷이 안 되면 마지막으로 받아 둔 값으로 판단한다.
+     */
+    private fun checkMinimum() {
+        if (Updater.mustUpdate(this)) showUpdateRequired()
+        thread {
+            runCatching { Updater.refreshMinimum(applicationContext) }
+                .onFailure { Log.w("Updater", "최소 버전을 확인하지 못했습니다.", it) }
+            runOnUiThread {
+                if (isFinishing) return@runOnUiThread
+                if (Updater.mustUpdate(this)) showUpdateRequired() else views.updateRequired.visibility = View.GONE
+            }
+        }
+    }
+
+    /** 업데이트 화면. 사이트용 앱은 새 버전을 받아 설치하고, Play에서 받은 앱은 Play의 앱 화면을 연다. */
+    private fun showUpdateRequired() {
+        views.updateRequired.visibility = View.VISIBLE
     }
 
     override fun onPause() {
@@ -111,7 +137,7 @@ class MainActivity : ComponentActivity() {
     private fun checkUpdate(asked: Boolean = false) {
         // Play에서 받은 앱은 Play가 업데이트한다. 사이트에서 업데이트를 누르면 Play의 앱 화면을 연다.
         if (!BuildConfig.SELF_UPDATE) {
-            if (asked) openOutside("https://play.google.com/store/apps/details?id=$packageName".toUri())
+            if (asked) openOutside(Updater.playStoreUri(this).toUri())
             return
         }
         waitingRelease?.let { release ->
@@ -123,7 +149,7 @@ class MainActivity : ComponentActivity() {
         intent.removeExtra(Updater.EXTRA_UPDATE)
         if (!asked && !fromNotice && !Updater.dueForCheck(this, Updater.CHECK_ON_OPEN_EVERY)) return
         thread {
-            val release = runCatching { Updater.latest() }
+            val release = runCatching { Updater.latest(applicationContext) }
                 .onFailure { Log.w("Updater", "새 버전을 확인하지 못했습니다.", it) }
                 .getOrNull()
             runOnUiThread {
@@ -171,7 +197,8 @@ class MainActivity : ComponentActivity() {
         when (message.optString("type")) {
             "ready" -> reportApplied()
             "update" -> checkUpdate(asked = true)
-            "apply" -> withProfile { profile ->
+            // 최소 버전보다 낮으면 응모하지 않고 업데이트 화면을 보여 준다.
+            "apply" -> if (Updater.mustUpdate(this)) showUpdateRequired() else withProfile { profile ->
                 startActivity(
                     Intent(this, ApplyActivity::class.java)
                         .putExtra(ApplyActivity.EVENT_ID, message.getString("id"))

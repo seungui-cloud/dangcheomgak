@@ -45,7 +45,7 @@ class NewEventsWorker(context: Context, params: WorkerParameters) : Worker(conte
         // 앱을 쓰는 중이면 앱이 직접 묻는다.
         if (!BuildConfig.SELF_UPDATE || MainActivity.visible || !Updater.dueForCheck(context)) return
         try {
-            val release = Updater.latest() ?: return
+            val release = Updater.latest(context) ?: return
             if (Updater.canInstall(context)) {
                 Updater.install(context, release)
             } else {
