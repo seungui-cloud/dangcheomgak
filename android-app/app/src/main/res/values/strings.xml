@@ -7,6 +7,7 @@
     <string name="offline">당첨각에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.</string>
     <string name="webview_old">Play 스토어에서 Android System WebView를 업데이트한 뒤 다시 열어 주세요.</string>
     <string name="fill">내 정보 채우기</string>
+    <string name="manual_marked">접수된 것을 확인해서 응모함으로 옮겼어요.</string>
     <string name="fill_hint">응모 폼이 보이면 눌러 주세요.</string>
     <string name="no_profile">당첨각의 내 정보 메뉴에서 정보를 먼저 저장해 주세요.</string>
     <string name="nothing_to_fill">채울 수 있는 칸이 없어요. 응모 폼이 보이는 화면에서 눌러 주세요.</string>

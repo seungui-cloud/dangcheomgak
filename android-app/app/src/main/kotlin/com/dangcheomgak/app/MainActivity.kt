@@ -269,6 +269,18 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * 사이트의 '직접 응모하기'가 남긴 표시(어느 이벤트를 누구로, 어느 주소로)를 읽고 지운다.
+     * 이벤트 페이지가 접수 안내를 보여 주면 그 기록을 응모함으로 옮기는 데 쓴다. 개인정보는 들어 있지 않다.
+     */
+    private fun takeManualApply(use: (String?) -> Unit) {
+        if (views.web.url?.toUri()?.origin != siteOrigin) return use(null)
+        val read = "(() => { const v = localStorage.getItem('dangcheomgak.manual'); localStorage.removeItem('dangcheomgak.manual'); return v; })()"
+        views.web.evaluateJavascript(read) { raw ->
+            use(JSONArray("[$raw]").opt(0) as? String)
+        }
+    }
+
     /** 자동 응모로 접수된 이벤트를 응모함에 옮긴다. 사이트가 받았다고 답한 것만 지운다. */
     private fun reportApplied() {
         if (views.web.url?.toUri()?.origin != siteOrigin) return
@@ -330,9 +342,14 @@ class MainActivity : ComponentActivity() {
                 openOutside(uri)
             } else if (canOpenInApp(uri)) {
                 withProfile { profile ->
-                    startActivity(
-                        Intent(this@MainActivity, EventActivity::class.java).setData(uri).putExtra(EXTRA_PROFILE, profile),
-                    )
+                    takeManualApply { manual ->
+                        startActivity(
+                            Intent(this@MainActivity, EventActivity::class.java)
+                                .setData(uri)
+                                .putExtra(EXTRA_PROFILE, profile)
+                                .putExtra(EventActivity.EXTRA_MANUAL, manual),
+                        )
+                    }
                 }
             } else {
                 openOutside(uri)

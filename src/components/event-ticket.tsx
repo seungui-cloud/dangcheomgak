@@ -5,6 +5,7 @@ import { useState } from "react";
 import { prizeEmoji } from "@/lib/categories";
 import { daysUntil, formatDate } from "@/lib/dates";
 import { changeStatus } from "@/lib/account";
+import { noteManualApply } from "@/lib/manual";
 import { ME, recordKey } from "@/lib/store";
 import {
   askAppUpdate,
@@ -287,8 +288,17 @@ export function EventTicket({
   const applyAnswer = event.answers?.find((answer) => answer.url && sameUrl(answer.url, applyHref));
   const todo = event.status === "todo";
   const offersAuto = todo && event.auto !== undefined;
-  const mark = (status: Status) => changeStatus(recordKey(event.id, personId), status);
+  const key = recordKey(event.id, personId);
+  const mark = (status: Status) => changeStatus(key, status);
   const facts = [event.host, METHODS[event.method]];
+  // 직접 응모하러 간 기록 열쇠. 돌아오면 응모를 마쳤는지 묻는다. 앱은 접수 안내를 보면 저절로 '응모함'으로 바꾼다.
+  const [wentFor, setWentFor] = useState<string | null>(null);
+  const asking = todo && wentFor === key;
+  const goApply = () => {
+    if (applyAnswer) void writeClipboard(applyAnswer.text).catch(() => {});
+    noteManualApply(event, key, applyHref);
+    setWentFor(key);
+  };
 
   return (
     <article className="ticket">
@@ -311,19 +321,32 @@ export function EventTicket({
 
       <div className="ticket-actions grid grid-cols-2 gap-2 px-4 py-3 sm:px-5">
         {offersAuto && <AutoApplyButton event={event} personId={personId} />}
+        {asking && (
+          <div role="status" className="col-span-2 rounded-lg bg-mark px-3 py-2.5 text-sm leading-relaxed">
+            <p className="font-bold">응모를 마쳤나요?</p>
+            <p>제출했다면 아래 &lsquo;응모했어요&rsquo;를 눌러 주세요. 앱에서는 접수 안내가 보이면 저절로 응모함으로 옮겨요.</p>
+            <button type="button" className="link mt-1 min-h-10 text-sub" onClick={() => setWentFor(null)}>
+              아직 안 했어요
+            </button>
+          </div>
+        )}
         {todo && (
           <>
             <a
               href={applyHref}
-              onClick={applyAnswer ? () => void writeClipboard(applyAnswer.text).catch(() => {}) : undefined}
+              onClick={goApply}
               target="_blank"
               rel="noopener noreferrer"
-              className={`btn ${offersAuto ? "" : "btn-primary"} ${applyAnswer ? "col-span-2" : ""}`}
+              className={`btn ${offersAuto || asking ? "" : "btn-primary"} ${applyAnswer || asking ? "col-span-2" : ""}`}
             >
               {applyAnswer && "정답 복사하고 "}
               {offersAuto ? "직접 응모하기" : "응모하러 가기"}
             </a>
-            <button type="button" className={`btn ${applyAnswer ? "col-span-2" : ""}`} onClick={() => mark("applied")}>
+            <button
+              type="button"
+              className={`btn ${asking ? "btn-primary" : ""} ${applyAnswer || asking ? "col-span-2" : ""}`}
+              onClick={() => mark("applied")}
+            >
               응모했어요
             </button>
             {event.applyUrl && (
