@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useState } from "react";
 import { PRIZE_KINDS, prizeKinds } from "@/lib/categories";
 import { daysUntil } from "@/lib/dates";
-import { useExtensionConnected } from "@/lib/extension";
 import { usePeople, type Person } from "@/lib/people";
 import { choosePerson, recordKey, useProfile, useRecords } from "@/lib/store";
 import { METHODS, type CatalogEvent, type EventItem, type Method } from "@/lib/types";
@@ -68,13 +67,11 @@ function matchesSearch(event: EventItem, query: string) {
     .every((word) => target.includes(squash(word)));
 }
 
+/** 내 정보를 아직 저장하지 않았으면 먼저 저장하게 한다. 이 화면은 앱 안에서만 보인다(src/proxy.ts). */
 function SetupNotice() {
   const profile = useProfile();
-  const connected = useExtensionConnected();
-  if (profile === undefined || (profile && connected)) return null;
-  const step = profile
-    ? { text: "컴퓨터 Chrome에 자동 입력을 설치하면 응모까지 대신해 드려요.", href: "/install", cta: "설치 방법" }
-    : { text: "이름과 연락처를 한 번 저장하면 응모 폼을 대신 채워 드려요.", href: "/profile", cta: "저장하기" };
+  if (profile !== null) return null;
+  const step = { text: "이름과 연락처를 한 번 저장하면 응모 폼을 대신 채워 드려요.", href: "/profile", cta: "저장하기" };
   return (
     <div className="mb-6 flex items-center gap-3 rounded-2xl bg-mark px-4 py-3.5">
       <p className="min-w-0 flex-1 text-[15px] font-semibold leading-snug">{step.text}</p>

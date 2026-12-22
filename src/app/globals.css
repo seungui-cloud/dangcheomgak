@@ -25,6 +25,12 @@ body {
   overflow-wrap: anywhere;
 }
 
+/* 앱 안에서만 보이는 부분과 웹(앱 소개)에서만 보이는 부분. <html data-app>은 AppMarker가 붙인다. */
+html:not([data-app]) .app-only,
+html[data-app] .web-only {
+  display: none !important;
+}
+
 :focus-visible {
   outline: 3px solid var(--color-stamp);
   outline-offset: 2px;

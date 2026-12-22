@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { startSync, useAccount } from "@/lib/account";
-import { useIsApp } from "@/lib/extension";
+import { APK_URL } from "@/lib/app";
 
 const icon = (path: ReactNode) => (
   <svg
@@ -32,7 +32,6 @@ const ICONS = {
       <path d="M6 16c.6-1.4 1.7-2 3-2s2.4.6 3 2m3-6h3m-3 3h2" />
     </>,
   ),
-  install: icon(<path d="M12 4v10m0 0-4-4m4 4 4-4M5 19h14" />),
   account: icon(
     <>
       <circle cx="12" cy="9" r="3.5" />
@@ -46,15 +45,13 @@ type MenuItem = { href: string; label: string; icon: ReactNode };
 export function SiteHeader() {
   const pathname = usePathname();
   const { status } = useAccount();
-  const isApp = useIsApp();
   useEffect(startSync, []);
 
   const account: MenuItem = { href: "/account", label: status === "member" ? "계정" : "로그인", icon: ICONS.account };
   const events: MenuItem = { href: "/", label: "이벤트", icon: ICONS.events };
   const profile: MenuItem = { href: "/profile", label: "내 정보", icon: ICONS.profile };
-  // 확장 프로그램은 컴퓨터 Chrome에서만 쓰므로, 휴대폰 하단 메뉴와 앱에서는 보이지 않는다.
-  const top = isApp ? [events, profile, account] : [events, profile, { href: "/install", label: "자동 입력", icon: ICONS.install }, account];
-  const bottom = [events, profile, account];
+  // 메뉴는 앱 안에서만 보인다(.app-only). 웹은 앱 소개 페이지라 앱 받기 버튼만 있다.
+  const menu = [events, profile, account];
   const isActive = (href: string) => pathname === href;
 
   return (
@@ -64,8 +61,8 @@ export function SiteHeader() {
           <Link href="/" className="text-lg font-extrabold tracking-tight">
             당첨각
           </Link>
-          <nav aria-label="주 메뉴" className="-mx-2 hidden h-full sm:flex">
-            {top.map(({ href, label }) => (
+          <nav aria-label="주 메뉴" className="app-only -mx-2 hidden h-full sm:flex">
+            {menu.map(({ href, label }) => (
               <Link
                 key={href}
                 href={href}
@@ -78,15 +75,18 @@ export function SiteHeader() {
               </Link>
             ))}
           </nav>
+          <a href={APK_URL} download className="web-only btn btn-primary ml-auto h-10 min-h-0 px-3.5 text-sm">
+            앱 받기
+          </a>
         </div>
       </header>
 
       <nav
         aria-label="하단 메뉴"
-        className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
+        className="app-only fixed inset-x-0 bottom-0 z-20 border-t border-line bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
       >
         <ul className="grid grid-cols-3">
-          {bottom.map(({ href, label, icon }) => (
+          {menu.map(({ href, label, icon }) => (
             <li key={href}>
               <Link
                 href={href}

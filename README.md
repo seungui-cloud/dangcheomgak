@@ -9,7 +9,10 @@ npm install
 npm run dev      # http://localhost:3210
 ```
 
-Chrome에서 `chrome://extensions` → 개발자 모드 → "압축해제된 확장 프로그램을 로드합니다" → `extension` 폴더를 선택합니다.
+사이트의 기능(이벤트 목록, 응모, 내 정보)은 안드로이드 앱 안에서만 보입니다. 일반 브라우저로 열면 앱 소개·설치 페이지(`/install`)가 나옵니다(`src/proxy.ts`, User-Agent의 `DangcheomgakApp`으로 구분). 개인정보처리방침(`/privacy`)과 계정 삭제(`/account`)는 웹에서도 열립니다.
+브라우저로 앱 화면을 보려면 User-Agent에 `DangcheomgakApp`을 덧붙입니다(테스트도 그렇게 합니다).
+
+확장 프로그램(`extension/`)은 앱이 확인 화면과 입력 코드를 가져다 쓰므로 그대로 둡니다. 개발 중에 써 보려면 Chrome에서 `chrome://extensions` → 개발자 모드 → "압축해제된 확장 프로그램을 로드합니다" → `extension` 폴더를 선택합니다.
 
 ## 구조
 

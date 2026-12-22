@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { AppMarker } from "@/components/app-marker";
 import { RefreshOnReturn } from "@/components/refresh-on-return";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "당첨각", template: "%s | 당첨각" },
-  description: "무료 이벤트를 모아 응모 폼에 내 정보를 채워 주고, 당첨 발표일까지 챙겨 드려요.",
+  description: "공공기관·지자체 무료 이벤트를 모아 보고, 확인한 뒤에만 응모 폼을 대신 채워 주는 안드로이드 앱이에요.",
 };
 
 export const viewport: Viewport = {
@@ -18,7 +19,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ko">
+    // data-app은 AppMarker가 화면을 그리기 전에 붙인다.
+    <html lang="ko" suppressHydrationWarning>
+      <head>
+        <AppMarker />
+      </head>
       <body className="min-h-dvh antialiased">
         <SiteHeader />
         <RefreshOnReturn />
@@ -27,6 +32,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Link href="/privacy" className="link">
             개인정보처리방침
           </Link>
+          {/* 앱에서는 아래 메뉴의 계정에서 탈퇴한다. */}
+          <span className="web-only">
+            <span aria-hidden="true"> · </span>
+            <Link href="/account" className="link">
+              계정 삭제
+            </Link>
+          </span>
         </footer>
       </body>
     </html>

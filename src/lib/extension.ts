@@ -17,13 +17,6 @@ function subscribe(listener: () => void) {
 
 export const useVersion = () => useSyncExternalStore(subscribe, () => version, () => "");
 
-/** 이 브라우저에 확장 프로그램이 연결돼 있는지 여부 */
-/** 당첨각 앱 안에서는 앱이 같은 일을 하므로 연결된 것으로 본다. */
-export const useExtensionConnected = () => {
-  const isApp = useIsApp();
-  return useVersion() !== "" || isApp;
-};
-
 /** 자동 응모는 0.2.0부터 된다. */
 /** 이 설명서를 처리할 수 있는 실행기의 최소 버전 */
 export function requiredRunner(auto: AutoApply | undefined): number[] {
