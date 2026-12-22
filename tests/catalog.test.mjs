@@ -25,6 +25,14 @@ test("위험하거나 틀린 값은 막는다", () => {
   assert.notDeepEqual(broken((event) => (event.auto.recipe.fields[0].value = "answer.없는질문")), []);
   assert.notDeepEqual(broken((event) => (event.auto.recipe.fields[0].value = "profile.password")), []);
   assert.notDeepEqual(broken((event) => (event.deadline = "12월 20일")), []);
+  // 선택 동의와 동의에 따라 넣는 값
+  assert.deepEqual(broken((event) => (event.auto.consents[0].optional = true)), []);
+  assert.notDeepEqual(broken((event) => (event.auto.consents[0].optional = "yes")), []);
+  assert.notDeepEqual(broken((event) => (event.auto.consents[0].extra = 1)), []);
+  assert.deepEqual(broken((event) => (event.auto.recipe.fields[0].value = "consent.0:동의함")), []);
+  assert.notDeepEqual(broken((event) => (event.auto.recipe.fields[0].value = "consent.9:동의함")), []);
+  assert.notDeepEqual(broken((event) => (event.auto.recipe.fields[0].value = "consent.0:")), []);
+  assert.notDeepEqual(broken((event) => (event.auto.recipe.fields[0].value = "consent.0")), []);
   assert.notDeepEqual(broken((event) => (event.typo = 1)), []);
   assert.notDeepEqual(broken((event) => (event.answers = [{ label: "정답", text: "" }])), []);
   assert.notDeepEqual(broken((event) => (event.answers = [{ label: "정답", text: "X", url: "http://instagram.com" }])), []);

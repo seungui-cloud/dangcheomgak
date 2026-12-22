@@ -46,9 +46,12 @@ async function attachPopup(cdp) {
   };
 }
 
+// 사이트의 기능은 앱 안에서만 보인다. 앱처럼 User-Agent에 DangcheomgakApp을 덧붙인다.
+const APP_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 DangcheomgakApp/test";
 const context = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), "dangcheomgak-e2e-")), {
   channel: "chrome",
   viewport: { width: 1100, height: 800 },
+  userAgent: APP_UA,
   ignoreDefaultArgs: ["--disable-extensions"],
   args: ["--enable-unsafe-extension-debugging"],
 });
@@ -110,9 +113,18 @@ try {
   await (await card("하반기호 초성 퀴즈")).getByText("내 정보로 응모할 수 있어요").waitFor();
   console.log("참여 가능 여부 표시 확인");
 
+  // 앱 밖의 브라우저에는 앱 소개만 보이고, 개인정보처리방침·계정·공개 목록은 열린다.
+  const web = async (path) => (await fetch(`${SITE}${path}`)).text();
+  for (const path of ["/", "/events/nps-webzine-206-quiz", "/profile"]) {
+    assert.ok((await web(path)).includes("안드로이드 앱 받기"), `${path}가 앱 소개가 아니에요`);
+  }
+  assert.ok((await web("/privacy")).includes("개인정보처리방침"));
+  assert.ok((await web("/account")).includes("<title>계정 | 당첨각</title>"));
+  assert.ok(Array.isArray(JSON.parse(await web("/events.json"))));
   await page.goto(`${SITE}/install`);
-  await page.getByText("이 브라우저에 연결됐어요.").waitFor();
+  await page.getByRole("heading", { name: "무료 이벤트, 모아 보고 대신 응모해요" }).waitFor();
   await shot("5-install");
+  console.log("웹은 앱 소개만, 앱은 기능 화면 확인");
 
   const helper = await context.newPage();
   await helper.goto(`chrome-extension://${id}/popup.html`);

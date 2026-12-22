@@ -72,12 +72,16 @@ const oxEvent = {
     },
   },
 };
+let oxOpenedAt = 0;
 function oxRoute(route) {
   const request = route.request();
   if (request.method() === "POST") {
+    // 페이지가 열린 뒤 5초가 지나야 제출한다(너무 빨리 내면 거절하는 폼이 있다).
+    assert.ok(Date.now() - oxOpenedAt >= 4800, `너무 빨리 제출했어요: ${Date.now() - oxOpenedAt}ms`);
     oxReceived.push(Object.fromEntries(new URLSearchParams(request.postData())));
     return route.fulfill({ contentType: "application/json", body: "{}" });
   }
+  oxOpenedAt = Date.now();
   return route.fulfill({ contentType: "text/html; charset=utf-8", body: oxPage });
 }
 
@@ -192,6 +196,8 @@ const naverPage = () => `<!doctype html><meta charset="utf-8"><title>네이버 �
   ${naverQuestion("2. 이름을 알려주세요.", `<textarea name="q2"></textarea>`)}
   ${naverQuestion("3. 인증샷을 올려 주세요.", `<input type="file" name="q3">`)}
   ${naverQuestion("4. 개인정보 수집 및 이용 동의", `<input id="agree" type="checkbox" name="agree" value="Y"><label for="agree" class="nsv_survey_question_personal_info_label">동의합니다</label>`)}
+  ${naverQuestion("5. 이벤트 소식 받기(선택)", ["동의함", "동의 안 함"].map((text, i) =>
+    `<input id="q5-${i}" type="radio" name="q5" value="${i}"><label for="q5-${i}">${text}</label>`).join(""))}
   <button type="submit">제출</button>
 </form>`;
 function naverRoute(route) {
@@ -214,7 +220,11 @@ const naverEvent = {
   announceDate: "", method: "quiz", fields: ["name"], tasks: [], note: "", verifiedAt: "2026-12-18",
   auto: {
     questions: [],
-    consents: [{ label: "정답을 ②로 골라 응모해요", detail: "" }, { label: "개인정보 수집·이용에 동의해요", detail: "이름" }],
+    consents: [
+      { label: "정답을 ②로 골라 응모해요", detail: "" },
+      { label: "개인정보 수집·이용에 동의해요", detail: "이름" },
+      { label: "이벤트 소식 받기에 동의해요", detail: "폼의 5번에 '동의함'으로 답해요.", optional: true },
+    ],
     recipe: {
       url: "https://www.seocho.go.kr/naver/form",
       stopBeforeSubmit: true,
@@ -225,15 +235,20 @@ const naverEvent = {
         { question: "이름을 알려", value: "profile.name" },
         // 로그인해야 보이는 폼은 미리 볼 수 없어, 없는 질문이 적혀 있어도 건너뛰고 사용자에게 맡긴다.
         { question: "연락처를 알려", value: "profile.phone" },
+        // 선택 동의: 체크했을 때만 '동의함'을 고른다.
+        { question: "이벤트 소식 받기", value: "consent.2:동의함" },
       ],
       checks: [{ selector: "label", text: "동의합니다" }],
     },
   },
 };
 
+// 사이트의 기능은 앱 안에서만 보인다. 앱처럼 User-Agent에 DangcheomgakApp을 덧붙인다.
+const APP_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 DangcheomgakApp/test";
 const context = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), "dangcheomgak-apply-")), {
   channel: "chrome",
   viewport: { width: 1100, height: 900 },
+  userAgent: APP_UA,
   ignoreDefaultArgs: ["--disable-extensions"],
   args: ["--enable-unsafe-extension-debugging", "--host-resolver-rules=MAP *.seocho.go.kr ~NOTFOUND"],
 });
@@ -455,8 +470,14 @@ try {
   await locked.evaluate(() => document.querySelector("p").remove());
   const lockedOnly = await locked.evaluate((recipe) => DangcheomgakRecipe.fill(recipe, { "answer.gender": "여성", "answer.aware": "예" }, 0), gformEvent.auto.recipe);
   assert.deepEqual(lockedOnly, { filled: false, problem: "입력할 수 없게 잠긴 칸이 있어요." });
+  // 제출을 거절하는 안내가 보이면 접수 안내를 더 기다리지 않는다. 숨은 글자는 보지 않는다.
+  await locked.evaluate(() => document.body.insertAdjacentHTML("beforeend", "<p id='reject' hidden>설문 상태가 변경되어 답변 제출에 실패하였습니다.</p>"));
+  const doneRecipe = { done: { selector: "body", text: "답변이 제출되었습니다" } };
+  assert.deepEqual(await locked.evaluate((recipe) => DangcheomgakRecipe.isDone(recipe), doneRecipe), { done: false, rejected: false });
+  await locked.evaluate(() => (document.getElementById("reject").hidden = false));
+  assert.deepEqual(await locked.evaluate((recipe) => DangcheomgakRecipe.isDone(recipe), doneRecipe), { done: false, rejected: true });
   await locked.close();
-  console.log("로그인이 필요한 폼과 잠긴 칸에서는 멈춤 확인");
+  console.log("로그인이 필요한 폼과 잠긴 칸에서는 멈춤, 제출 거절 안내 알아보기 확인");
 
   // 채우고 멈추기: 로그인 화면을 거쳐 폼이 보이면 아는 칸만 채우고, 제출은 하지 않는다.
   const naverConfirm = await context.newPage();
@@ -470,6 +491,10 @@ try {
   assert.equal(await naverConfirm.getByLabel("모두 동의해요").isChecked(), false);
   await naverConfirm.getByLabel("정답을 ②로 골라 응모해요").check();
   assert.equal(await naverConfirm.getByLabel("모두 동의해요").isChecked(), true);
+  // 필수와 선택이 표시되고, 선택 동의는 풀어도 응모할 수 있다.
+  await naverConfirm.getByText("개인정보 수집·이용에 동의해요 (필수)").waitFor();
+  await naverConfirm.getByLabel("이벤트 소식 받기에 동의해요 (선택)").uncheck();
+  assert.equal(await naverConfirm.getByLabel("모두 동의해요").isChecked(), false);
   const naverOpening = context.waitForEvent("page");
   await naverConfirm.getByRole("button", { name: "동의하고 채우기" }).click();
   const naverPageTab = await naverOpening;
@@ -478,6 +503,15 @@ try {
   assert.equal(await naverPageTab.locator("#q1-1").isChecked(), true);
   assert.equal(await naverPageTab.locator("#q1-0").isChecked(), false);
   assert.equal(await naverPageTab.locator("#agree").isChecked(), true);
+  // 선택 동의를 하지 않아 5번은 비워 둔다. 체크했다면 '동의함'을 고른다.
+  assert.equal(await naverPageTab.locator("input[name=q5]:checked").count(), 0);
+  await naverPageTab.addScriptTag({ path: resolve("extension/recipe-runner.js") });
+  await naverPageTab.evaluate(
+    (recipe) => DangcheomgakRecipe.fill(recipe, { "profile.name": "김테스트", "profile.phone": "01012345678", "consent.2": "1" }),
+    naverEvent.auto.recipe,
+  );
+  assert.equal(await naverPageTab.locator("#q5-0").isChecked(), true);
+  await naverPageTab.locator("#q5-0").evaluate((el) => (el.checked = false));
   // 당첨각은 제출하지 않는다. 사용자가 사진을 첨부하고 직접 제출한 뒤 알려 준다.
   await new Promise((done) => setTimeout(done, 1500));
   assert.equal(naverReceived.length, 0);
