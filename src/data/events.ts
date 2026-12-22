@@ -160,6 +160,7 @@ export const CATALOG: CatalogEvent[] = [
         ],
         checks: [{ selector: "#nsv-survey-question-personal-info-agree-v2-7-0" }, { selector: "#nsv-survey-question-personal-info-agree-v2-8-0" }],
         submit: "#nsv_page_control_submit",
+        done: { selector: "body", text: "답변이 제출되었습니다" },
       },
     },
     answers: [
@@ -313,6 +314,7 @@ export const CATALOG: CatalogEvent[] = [
         ],
         checks: [{ selector: "#nsv-survey-question-personal-info-agree-v2-9-0" }, { selector: "#nsv-survey-question-personal-info-agree-v2-10-0" }],
         submit: "#nsv_page_control_submit",
+        done: { selector: "body", text: "답변이 제출되었습니다" },
       },
     },
     answers: [
@@ -407,6 +409,7 @@ export const CATALOG: CatalogEvent[] = [
         ],
         checks: [{ selector: "#nsv-survey-question-personal-info-agree-v2-9-0" }, { selector: "#nsv-survey-question-personal-info-agree-v2-10-0" }],
         submit: "#nsv_page_control_submit",
+        done: { selector: "body", text: "답변이 제출되었습니다" },
       },
     },
     note: "25일 오후 11시 30분까지. 응모는 네이버 폼에서 해요. 웹진 이벤트 4종은 중복 당첨이 안 돼요.",
@@ -1427,6 +1430,7 @@ export const CATALOG: CatalogEvent[] = [
         ],
         checks: [{ selector: "#nsv-survey-question-personal-info-agree-v2-13-0" }],
         submit: "#nsv_page_control_submit",
+        done: { selector: "body", text: "답변이 제출되었습니다" },
       },
     },
     answers: [
@@ -1485,6 +1489,7 @@ export const CATALOG: CatalogEvent[] = [
         ],
         checks: [{ selector: "#nsv-survey-question-personal-info-agree-v2-11-0" }],
         submit: "#nsv_page_control_submit",
+        done: { selector: "body", text: "답변이 제출되었습니다" },
       },
     },
     note: "25일 자정까지. 폼에 경품과 발표일 안내가 없어 비워 뒀어요. 이름과 전화번호는 한 칸에 함께 적어요.",
@@ -1554,6 +1559,7 @@ export const CATALOG: CatalogEvent[] = [
         ],
         checks: [{ selector: "#nsv-survey-question-personal-info-agree-v2-3-0" }],
         submit: "#nsv_page_control_submit",
+        done: { selector: "body", text: "답변이 제출되었습니다" },
       },
     },
     note: "31일 오후 2시까지. 코레일+ 앱과 코레일 홈페이지에서도 같은 투표에 참여할 수 있어요. 서비스 3개를 골라야 해요. 이름과 연락처를 적어야 커피쿠폰 추첨 대상이에요.",
