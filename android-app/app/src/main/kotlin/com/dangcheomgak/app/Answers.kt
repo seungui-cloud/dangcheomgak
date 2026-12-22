@@ -39,12 +39,6 @@ fun answersFor(events: List<JSONObject>, url: Uri): List<Answer> {
     }.distinct()
 }
 
-/** 이벤트 하나의 정답 전부(자동 응모 중인 이벤트) */
-fun answersOf(event: JSONObject): List<Answer> {
-    val answers = event.optJSONArray("answers") ?: return emptyList()
-    return List(answers.length(), answers::getJSONObject).map { Answer(it.getString("label"), it.getString("text")) }
-}
-
 /**
  * 웹페이지 아래에 떠 있는 정답 창. 정답마다 복사 버튼이 있고, 제목을 누르면 접고 편다.
  * 붙여 넣을 칸은 사용자가 고른다. 정답이 없으면 숨긴다.

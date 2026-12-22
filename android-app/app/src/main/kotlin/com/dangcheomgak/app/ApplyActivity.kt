@@ -220,7 +220,8 @@ class ApplyActivity : ComponentActivity() {
         views.page.status.setText(if (manual) R.string.manual_opening else R.string.working)
         views.page.primary.visibility = View.GONE
         views.page.secondary.visibility = View.GONE
-        views.page.answers.showAnswers(answersOf(event!!))
+        // 정답 창은 '직접 응모하기'로 연 화면(EventActivity)에서만 보인다. 자동 응모는 정답을 알아서 넣는다.
+        views.page.answers.visibility = View.GONE
         views.page.root.visibility = View.VISIBLE
         // 채우고 멈추기 폼은 로그인 화면이 먼저 나올 수 있어 로그인할 시간을 준다.
         failAfter(
