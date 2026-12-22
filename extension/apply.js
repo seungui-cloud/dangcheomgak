@@ -1,7 +1,9 @@
 // 자동 응모 확인 화면. 확장 프로그램과 앱이 함께 쓰며, 서로 다른 부분은 platform.js에 있다.
 const $ = (id) => document.getElementById(id);
 // 주소의 #는 '이벤트 id' 또는 사이트에서 고른 사람까지 담은 'id:사람'이다.
+// 앱이 여러 이벤트를 한 번에 응모할 때는 #_bulk다(이벤트 id에는 _가 없다).
 const [eventId, wantedPerson] = decodeURIComponent(location.hash.slice(1)).split(":");
+const BULK = "_bulk";
 
 const LABELS = {
   name: "이름", phone: "휴대폰 번호", email: "이메일", birth: "생년월일", gender: "성별",
@@ -117,11 +119,20 @@ function renderPeople(event, people, submitted, selected, onPick) {
  * 보기가 똑같은 질문들(예: '뉴스 3개 고르기')은 서로 다른 보기를 고른다.
  */
 function pickRandomly(questions) {
+  for (const [id, value] of Object.entries(randomAnswers(questions))) {
+    const radio = [...document.getElementsByName(id)].find((input) => input.value === value);
+    if (radio) radio.checked = true;
+  }
+}
+
+/** 보기가 있는 질문마다 무작위로 고른 보기. 보기가 똑같은 질문들은 서로 다른 보기를 받는다. */
+function randomAnswers(questions) {
   const groups = new Map();
   for (const question of questions.filter(({ options }) => options?.length > 0)) {
     const key = JSON.stringify(question.options);
     groups.set(key, [...(groups.get(key) ?? []), question]);
   }
+  const answers = {};
   for (const [key, group] of groups) {
     const options = JSON.parse(key);
     // 섞은 뒤 앞에서부터 나눠 준다. 질문이 보기보다 많으면 다시 처음부터 쓴다.
@@ -129,12 +140,9 @@ function pickRandomly(questions) {
       const j = Math.floor(Math.random() * (i + 1));
       [options[i], options[j]] = [options[j], options[i]];
     }
-    group.forEach(({ id }, index) => {
-      const value = options[index % options.length];
-      const radio = [...document.getElementsByName(id)].find((input) => input.value === value);
-      if (radio) radio.checked = true;
-    });
+    group.forEach(({ id }, index) => (answers[id] = options[index % options.length]));
   }
+  return answers;
 }
 
 function render({ title, host, auto }) {
@@ -291,8 +299,149 @@ async function start() {
   };
 }
 
+/**
+ * 한 번에 응모(묶음)에 넣을 수 있는 이벤트인지. src/lib/bulk.ts의 canApplyInBulk와 같은 기준이다. 바꾸면 둘 다 바꾼다.
+ * 채우고 멈추기는 빼고, 필수 질문은 보기가 있고 그 사람에 대한 질문(성별·연령대 등)이 아니어야 한다.
+ */
+const PERSONAL_WORDS = /성별|연령|나이|출생|생년|거주|사는 지역|직업|학년|구독/;
+const isPersonal = (question) => question.personal === true || PERSONAL_WORDS.test(question.label);
+const canBulk = (auto) =>
+  Boolean(auto) &&
+  !auto.recipe.stopBeforeSubmit &&
+  auto.questions.every((question) => question.optional === true || (question.options?.length > 0 && !isPersonal(question)));
+
+/** 응모에 쓸 그 사람의 정보. 함께 응모할 사람의 구분용 항목은 뺀다. */
+function profileOf(person) {
+  const chosen = { ...person.profile };
+  delete chosen.id;
+  delete chosen.relation;
+  delete chosen.agreedAt;
+  return chosen;
+}
+
+/**
+ * 앱 전용: 자동 응모할 수 있는 이벤트를 한 번에 응모한다.
+ * 이벤트 목록, 보낼 내 정보, 무작위로 고른 답, 필수 동의를 한 화면에 모아 보여 주고, 한 번 동의하면 차례로 응모한다.
+ * 선택 동의는 하지 않는다(선택 질문도 비워 둔다). 광고는 처음 한 번만 나온다(Platform.allow).
+ */
+async function startBulk() {
+  const { events: loaded, profile, person: personId, submitted = [] } = await Platform.loadBulk();
+  const { companions = [], ...mine } = profile ?? {};
+  const me = profile && { key: "me", label: mine.name ? `나 (${mine.name})` : "나", profile: mine };
+  const companion = companions.find((item) => item.id === personId);
+  const person = personId === "me" || !companion ? me : { key: personId, label: `${companion.relation} (${companion.name})`, profile: companion };
+  if (!person) throw new Error("내 정보에서 먼저 저장해 주세요.");
+  const keyOf = (event) => (person === me ? event.id : `${event.id}:${person.key}`);
+  // 사이트가 고른 목록을 한 번 더 확인한다: 마감, 정보 부족, 이미 제출, 묶음에 넣을 수 없는 이벤트는 뺀다.
+  const events = loaded.filter(
+    (event) =>
+      canBulk(event.auto) &&
+      !(event.deadline && event.deadline < today()) &&
+      missingOf(event, person).length === 0 &&
+      !submitted.includes(keyOf(event)),
+  );
+  if (events.length === 0) throw new Error("한 번에 응모할 수 있는 이벤트가 없어요. 이미 응모했거나 마감됐을 수 있어요.");
+
+  // 필수 질문 중 보기가 있는 것만 무작위로 고른다. 선택 질문은 비워 둔다.
+  const answersOf = new Map(
+    events.map((event) => [event.id, randomAnswers(event.auto.questions.filter((question) => !question.optional))]),
+  );
+  const fields = [...new Set(events.flatMap((event) => event.fields))];
+  const status = new Map();
+
+  $("host").textContent = `${person.label}(으)로 응모해요`;
+  $("title").textContent = `자동 응모 ${events.length}건 한 번에`;
+  // 한 번에 응모할 때는 기본 번호로 낸다.
+  renderProfile(fields, { ...person, profile: { ...person.profile, otherPhones: "" } });
+  const renderList = () =>
+    $("questions").replaceChildren(
+      element("h2", { textContent: "응모할 이벤트" }),
+      ...events.map((event) => {
+        const picked = Object.values(answersOf.get(event.id));
+        const notes = [
+          event.prize,
+          event.deadline && `마감 ${event.deadline.slice(5).replace("-", "/")}`,
+          picked.length > 0 && `고른 답: ${picked.join(", ")}`,
+        ].filter(Boolean);
+        return element(
+          "div",
+          { className: "bulk-event" },
+          element("strong", { textContent: `${status.get(event.id) ?? ""}${event.title}` }),
+          element("small", { textContent: notes.join(" · ") }),
+        );
+      }),
+    );
+  renderList();
+  $("questions").hidden = false;
+
+  const required = events.flatMap((event) => event.auto.consents.filter((consent) => !consent.optional).map((consent) => ({ event, consent })));
+  const skipped = events.reduce((count, event) => count + event.auto.consents.filter((consent) => consent.optional).length, 0);
+  const agree = element("input", { type: "checkbox", required: true });
+  $("consents").replaceChildren(
+    ...required.map(({ event, consent }) =>
+      element("div", { className: "bulk-consent" }, element("strong", { textContent: `${event.title}: ${consent.label}` }), element("small", { textContent: consent.detail })),
+    ),
+    ...(skipped > 0 ? [element("p", { className: "hint", textContent: `선택 동의 ${skipped}개는 하지 않고 응모해요.` })] : []),
+    element("label", { className: "consent all" }, agree, element("span", { textContent: `위 ${events.length}건의 필수 동의에 모두 동의해요` })),
+  );
+  $("primary").textContent = `동의하고 ${events.length}건 응모하기`;
+  $("hint").textContent =
+    "누르면 하나씩 차례로 이벤트 페이지를 열어 입력하고 제출해요. 접수 안내를 알아보지 못하는 이벤트는 접수됐는지 물어봐요.";
+  if (Platform.adNotice) $("hint").textContent += ` ${Platform.adNotice}`;
+  $("form").hidden = false;
+
+  $("form").onsubmit = async (submitEvent) => {
+    submitEvent.preventDefault();
+    $("primary").disabled = true;
+    // 광고는 묶음을 시작할 때 한 번만 나온다.
+    const allowed = await Platform.allow(events[0]).catch((error) => (say(error.message), null));
+    if (!allowed) {
+      $("primary").disabled = false;
+      return;
+    }
+    $("consents").closest("section").hidden = true;
+    $("primary").hidden = true;
+    $("hint").hidden = true;
+    let accepted = 0;
+    const problems = [];
+    for (const [index, event] of events.entries()) {
+      say(`(${index + 1}/${events.length}) ${event.title} 응모하고 있어요.`, { top: true });
+      // 필수 동의만 한 것으로 넘긴다. 선택 동의에 따라 넣는 칸(consent.)은 건너뛴다.
+      const agreed = event.auto.consents.map((consent) => !consent.optional);
+      try {
+        const values = collectValues(profileOf(person), answersOf.get(event.id), agreed);
+        const ok = await Platform.apply(event, values, keyOf(event));
+        status.set(event.id, ok ? "✅ " : "⚠️ ");
+        if (ok) accepted += 1;
+        else problems.push(`${event.title}: 접수를 확인하지 못해 기록하지 않았어요.`);
+      } catch (error) {
+        console.error("[당첨각]", error);
+        status.set(event.id, "⚠️ ");
+        problems.push(`${event.title}: ${error.message}`);
+        // 사용자가 이벤트 페이지를 닫아 멈췄으면 남은 이벤트도 응모하지 않는다.
+        if (error.stopped) {
+          renderList();
+          break;
+        }
+      }
+      renderList();
+    }
+    const left = events.length - status.size;
+    say(
+      [
+        `${accepted > 0 ? "✅ " : ""}${accepted}건 응모했고 응모 완료 탭에 기록했어요.`,
+        left > 0 ? `남은 ${left}건은 응모하지 않았어요.` : "",
+        ...problems,
+      ]
+        .filter(Boolean)
+        .join("\n"),
+      { done: accepted > 0 && problems.length === 0, top: true },
+    );
+  };
+}
+
 $("back").onclick = () => Platform.goHome();
-start().catch((error) => {
+(eventId === BULK ? startBulk() : start()).catch((error) => {
   console.error("[당첨각]", error);
   $("title").textContent = "자동 응모를 할 수 없어요";
   say(error.message);

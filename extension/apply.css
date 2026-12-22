@@ -29,3 +29,7 @@ button.random { width: 100%; margin-bottom: 18px; background: #fff; border: 1.5p
 #back { margin-top: 12px; }
 .phones { display: grid; gap: 6px; font-weight: 400; }
 .phones label.option { margin-top: 0; }
+/* 한 번에 응모: 이벤트 목록과 이벤트별 필수 동의 */
+.bulk-event, .bulk-consent { padding: 10px 0; }
+.bulk-event + .bulk-event, .bulk-consent + .bulk-consent { border-top: 1px solid #eef1f8; }
+#message { white-space: pre-line; }

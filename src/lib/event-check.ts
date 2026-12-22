@@ -128,6 +128,7 @@ function checkAuto(auto: Value, problem: (message: string) => void) {
         (question.maxLength as number) > 0 &&
         isOptionalFlag(question.multiline) &&
         isOptionalFlag(question.optional) &&
+        isOptionalFlag(question.personal) &&
         (question.options === undefined ||
           (Array.isArray(question.options) && question.options.length > 0 && question.options.every((option) => isFilled(option, 300))));
       if (!ok) problem(`auto.questions 형식이 맞지 않아요: ${JSON.stringify(question).slice(0, 80)}`);

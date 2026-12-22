@@ -123,7 +123,7 @@ export const CATALOG: CatalogEvent[] = [
     tasks: [],
     auto: {
       questions: [
-        { id: "subscribe", label: "<내 곁에 국민연금> 구독 여부", hint: "웹진 소식지를 받고 있는지 골라 주세요. 이 폼에는 미구독이 '미구'로 적혀 있어요.", maxLength: 10, options: ["기존 구독", "신규 구독", "미구"] },
+        { id: "subscribe", label: "<내 곁에 국민연금> 구독 여부", hint: "웹진 소식지를 받고 있는지 골라 주세요. 이 폼에는 미구독이 '미구'로 적혀 있어요.", maxLength: 10, options: ["기존 구독", "신규 구독", "미구"], personal: true },
       ],
       consents: [
         { label: "정답을 '치매안심재산관리서비스'로 적어 응모해요", detail: "웹진 본문에 나온 서비스 이름이에요." },
@@ -271,7 +271,7 @@ export const CATALOG: CatalogEvent[] = [
     tasks: [],
     auto: {
       questions: [
-        { id: "subscribe", label: "<내 곁에 국민연금> 구독 여부", hint: "웹진 소식지를 받고 있는지 골라 주세요.", maxLength: 10, options: ["기존 구독", "신규 구독", "미구독"] },
+        { id: "subscribe", label: "<내 곁에 국민연금> 구독 여부", hint: "웹진 소식지를 받고 있는지 골라 주세요.", maxLength: 10, options: ["기존 구독", "신규 구독", "미구독"], personal: true },
       ],
       consents: [
         { label: "OX 퀴즈 3문항 모두 O로 골라 응모해요", detail: "세 문장 모두 웹진 본문 내용과 맞아요." },
@@ -350,12 +350,12 @@ export const CATALOG: CatalogEvent[] = [
         { id: "format1", label: "선호하는 콘텐츠 형태 1", hint: "여러 개 고를 수 있어요. 2번째부터는 비워도 돼요.", maxLength: 60, options: ["핵심 정보를 간결하게 정리한 카드뉴스·인포그래픽","전문가가 설명하는 심층 기사","인물 인터뷰 및 실제 사례를 담은 스토리형 기사","궁금증을 해결하는 Q&A","실생활에 활용할 수 있는 체크리스트·가이드","영상 콘텐츠"] },
         { id: "format2", label: "선호하는 콘텐츠 형태 2", hint: "", maxLength: 60, options: ["핵심 정보를 간결하게 정리한 카드뉴스·인포그래픽","전문가가 설명하는 심층 기사","인물 인터뷰 및 실제 사례를 담은 스토리형 기사","궁금증을 해결하는 Q&A","실생활에 활용할 수 있는 체크리스트·가이드","영상 콘텐츠"], optional: true },
         { id: "route", label: "웹진을 처음 알게 된 경로", hint: "", maxLength: 60, options: ["국민연금공단 홈페이지","국민연금공단 SNS(인스타그램, 블로그 등)","이메일 뉴스레터","인터넷 검색","지인 소개"] },
-        { id: "subscribe", label: "웹진 구독 여부", hint: "", maxLength: 60, options: ["기존 구독","신규 구독","미구독"] },
-        { id: "period", label: "웹진 구독 기간", hint: "", maxLength: 60, options: ["미구독","이번 호부터 구독","1년 미만","1년 이상~2년 미만","2년 이상~3년 미만","3년 이상"] },
+        { id: "subscribe", label: "웹진 구독 여부", hint: "", maxLength: 60, options: ["기존 구독","신규 구독","미구독"], personal: true },
+        { id: "period", label: "웹진 구독 기간", hint: "", maxLength: 60, options: ["미구독","이번 호부터 구독","1년 미만","1년 이상~2년 미만","2년 이상~3년 미만","3년 이상"], personal: true },
         { id: "inconv1", label: "이용하면서 불편했던 점 1", hint: "여러 개 고를 수 있어요. 2번째부터는 비워도 돼요.", maxLength: 60, options: ["특별히 불편한 점이 없다","원하는 콘텐츠를 찾기 어렵다","글자 크기나 화면 구성이 보기 불편하다","모바일에서 이용하기 불편하다","콘텐츠를 읽거나 화면을 이동하는 데 시간이 오래 걸린다"] },
         { id: "inconv2", label: "이용하면서 불편했던 점 2", hint: "", maxLength: 60, options: ["특별히 불편한 점이 없다","원하는 콘텐츠를 찾기 어렵다","글자 크기나 화면 구성이 보기 불편하다","모바일에서 이용하기 불편하다","콘텐츠를 읽거나 화면을 이동하는 데 시간이 오래 걸린다"], optional: true },
-        { id: "gender", label: "성별", hint: "", maxLength: 60, options: ["남성","여성"] },
-        { id: "age", label: "연령대", hint: "", maxLength: 60, options: ["10대","20대","30대","40대","50대","60대","70대 이상"] },
+        { id: "gender", label: "성별", hint: "", maxLength: 60, options: ["남성","여성"], personal: true },
+        { id: "age", label: "연령대", hint: "", maxLength: 60, options: ["10대","20대","30대","40대","50대","60대","70대 이상"], personal: true },
       ],
       consents: [
         {
@@ -484,16 +484,17 @@ export const CATALOG: CatalogEvent[] = [
     tasks: [],
     auto: {
       questions: [
-        { id: "gender", label: "성별", hint: "", maxLength: 10, options: ["남성", "여성", "선택하지 않음"] },
-        { id: "age", label: "연령대", hint: "", maxLength: 10, options: ["10대 이하", "20대", "30대", "40대", "50대", "60대 이상"] },
+        { id: "gender", label: "성별", hint: "", maxLength: 10, options: ["남성", "여성", "선택하지 않음"], personal: true },
+        { id: "age", label: "연령대", hint: "", maxLength: 10, options: ["10대 이하", "20대", "30대", "40대", "50대", "60대 이상"], personal: true },
         {
           id: "region",
           label: "사는 지역",
+          personal: true,
           hint: "",
           maxLength: 30,
           options: ["수도권(서울·인천·경기)", "전남광주통합특별시", "부울경(부산·울산·경남)", "충청권(대전·세종·충남·충북)", "대구·경북권", "강원특별자치도", "전북특별자치도", "제주특별자치도"],
         },
-        { id: "job", label: "직업", hint: "", maxLength: 10, options: ["직장인", "학생", "자영업", "전업주부", "프리랜서", "취업준비생", "기타"] },
+        { id: "job", label: "직업", hint: "", maxLength: 10, options: ["직장인", "학생", "자영업", "전업주부", "프리랜서", "취업준비생", "기타"], personal: true },
         { id: "interest", label: "주로 관심 있는 정책 분야", hint: "", maxLength: 20, options: ["일자리·경제", "교육·인재양성", "지역복지·생활환경", "교통·인프라", "문화·관광", "정치·행정", "기타"] },
         { id: "aware", label: "지방시대위원회를 알고 있었나요?", hint: "", maxLength: 10, options: ["예", "아니오"] },
         {
@@ -1455,7 +1456,7 @@ export const CATALOG: CatalogEvent[] = [
     auto: {
       questions: [
         { id: "purpose", label: "코레일 열차를 타는 목적", hint: "", maxLength: 20, options: ["여행", "친지 방문", "출장 등 업무", "출퇴근 또는 통학"] },
-        { id: "age", label: "연령대", hint: "", maxLength: 10, options: ["10대", "20~30대", "40~50대", "60대 이상"] },
+        { id: "age", label: "연령대", hint: "", maxLength: 10, options: ["10대", "20~30대", "40~50대", "60대 이상"], personal: true },
         { id: "region", label: "국내 여행 계획 지역", hint: "", maxLength: 10, options: ["수도권", "강원도", "충청도", "경상도", "전라도", "제주도"] },
         { id: "theme", label: "좋아하는 여행 테마", hint: "", maxLength: 10, options: ["휴식", "자연", "미식", "레저", "문화 예술"] },
         { id: "satisfaction", label: "KTX매거진 콘텐츠 만족도", hint: "", maxLength: 20, options: ["매우 만족한다", "만족한다", "보통이다", "만족하지 않는다", "매우 만족하지 않는다"] },

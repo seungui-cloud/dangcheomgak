@@ -17,6 +17,12 @@ function subscribe(listener: () => void) {
 
 export const useVersion = () => useSyncExternalStore(subscribe, () => version, () => "");
 
+/**
+ * 선택 동의(consent. 값)와 한 번에 응모(묶음)가 들어간 앱·확장 버전.
+ * 배포할 때 이 버전 이상으로 올려야 두 기능이 켜진다. 다른 번호로 배포하면 여기도 바꾼다.
+ */
+export const CONSENT_AND_BULK_VERSION = [0, 8, 0];
+
 /** 자동 응모는 0.2.0부터 된다. */
 /** 이 설명서를 처리할 수 있는 실행기의 최소 버전 */
 export function requiredRunner(auto: AutoApply | undefined): number[] {
@@ -24,9 +30,9 @@ export function requiredRunner(auto: AutoApply | undefined): number[] {
   const consents = auto?.consents;
   // 채우고 멈추기, 질문 제목으로 찾는 칸, 글자로 찾는 체크는 0.7.0부터다.
   const screens = recipe ? [...(recipe.pages ?? []), recipe] : [];
-  // 선택 동의와 동의에 따라 넣는 값(consent.)은 0.8.0부터다. 그 전 버전은 선택 동의까지 모두 체크하게 하고 이 값을 모른다.
+  // 선택 동의와 동의에 따라 넣는 값(consent.)은 CONSENT_AND_BULK_VERSION부터다. 그 전 버전은 선택 동의까지 모두 체크하게 하고 이 값을 모른다.
   const usesConsents = screens.some((screen) => screen.fields.some(({ value }) => value.startsWith("consent.")));
-  if (usesConsents || consents?.some((consent) => consent.optional)) return [0, 8, 0];
+  if (usesConsents || consents?.some((consent) => consent.optional)) return CONSENT_AND_BULK_VERSION;
   const usesTitles = screens.some(
     (screen) => screen.fields.some((field) => "question" in field) || screen.checks.some((check) => check.text !== undefined),
   );
@@ -68,6 +74,16 @@ export const openAutoApply = (id: string, personId: string, version: string) => 
   const withPerson = personId !== "me" && atLeast(version, [0, 7, 0]);
   window.dispatchEvent(new CustomEvent("dangcheomgak:apply", { detail: withPerson ? `${id}:${personId}` : id }));
 };
+
+/** 앱이 자동 응모할 수 있는 이벤트를 한 번에 응모하는 것은 CONSENT_AND_BULK_VERSION부터다. 확장 프로그램은 하지 않는다. */
+export const canBulkApply = (version: string, isApp: boolean) => isApp && atLeast(version, CONSENT_AND_BULK_VERSION);
+
+/** 이 버전의 실행기가 이 설명서를 처리할 수 있는지 */
+export const runnerSupports = (version: string, auto: AutoApply | undefined) => atLeast(version, requiredRunner(auto));
+
+/** 앱에 한 번에 응모할 이벤트들을 넘긴다. 앱이 확인 화면에서 목록과 동의를 보여 주고, 동의하면 차례로 응모한다. */
+export const openBulkApply = (ids: string[], personId: string) =>
+  window.dispatchEvent(new CustomEvent("dangcheomgak:bulk-apply", { detail: { ids, person: personId } }));
 
 const subscribeNothing = () => () => {};
 
