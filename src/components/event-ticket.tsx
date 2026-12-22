@@ -43,6 +43,32 @@ export function Due({ event }: { event: EventItem }) {
   );
 }
 
+/** 응모 전 이벤트의 당첨 발표일. 응모 완료면 위의 Due가 이미 발표일을 보여 준다. */
+export function Announce({ event, className = "" }: { event: EventItem; className?: string }) {
+  if (event.status !== "todo") return null;
+  return (
+    <p className={`text-sm text-sub ${className}`}>
+      {event.announceDate ? `당첨 발표 ${formatDate(event.announceDate)}` : "발표일 미정"}
+    </p>
+  );
+}
+
+/** 경품. 사용자에게 가장 중요한 정보라 제목보다 크게 보여 준다. */
+export function Prize({ event, className = "" }: { event: EventItem; className?: string }) {
+  return (
+    <p className={`leading-snug font-extrabold break-words ${className}`}>
+      {event.prize ? (
+        <>
+          <span aria-hidden="true">{prizeEmoji(event)} </span>
+          {event.prize}
+        </>
+      ) : (
+        <span className="text-sub">경품 정보 없음</span>
+      )}
+    </p>
+  );
+}
+
 const LEVEL_STYLE = {
   ready: { text: "text-ok", dot: "bg-ok" },
   check: { text: "text-ink", dot: "bg-[#d29b00]" },
@@ -262,7 +288,7 @@ export function EventTicket({
   const todo = event.status === "todo";
   const offersAuto = todo && event.auto !== undefined;
   const mark = (status: Status) => changeStatus(recordKey(event.id, personId), status);
-  const facts = [event.host, METHODS[event.method], event.prize && `${prizeEmoji(event)} ${event.prize}`].filter(Boolean);
+  const facts = [event.host, METHODS[event.method]];
 
   return (
     <article className="ticket">
@@ -273,8 +299,11 @@ export function EventTicket({
             <span className="rounded-md bg-mark px-2 py-0.5 text-xs font-bold whitespace-nowrap">자동 응모</span>
           )}
         </div>
-        <h1 className="mt-2.5 text-xl leading-snug font-extrabold">{event.title}</h1>
-        <p className="mt-1 text-sm text-sub">{facts.join(" · ")}</p>
+        {/* 마감일, 경품, 발표일을 앞세우고 이벤트 이름은 작게 아래에 둔다. */}
+        <Prize event={event} className="mt-3 text-[22px]" />
+        <Announce event={event} className="mt-1" />
+        <h1 className="mt-3 text-[15px] leading-snug font-semibold">{event.title}</h1>
+        <p className="mt-0.5 text-sm text-sub">{facts.join(" · ")}</p>
         {todo && <Readiness event={event} profile={profile} />}
         {todo && event.answers && event.answers.length > 0 && <Answers answers={event.answers} applyHref={applyHref} />}
         <Details event={event} profile={profile} />
