@@ -9,5 +9,9 @@
   window.addEventListener("dangcheomgak:ping", announce);
   // 0.6.1부터: 사이트의 '앱 업데이트' 버튼
   window.addEventListener("dangcheomgak:update", () => send({ type: "update" }));
+  // 0.7.4부터: 계정 화면의 테스터 코드. 코드가 없으면 상태만 묻는다.
+  window.addEventListener("dangcheomgak:tester", ({ detail }) =>
+    send(typeof detail?.code === "string" ? { type: "tester", code: detail.code } : { type: "tester" }),
+  );
   window.addEventListener("dangcheomgak:apply", ({ detail }) => send({ type: "apply", id: String(detail) }));
 })();

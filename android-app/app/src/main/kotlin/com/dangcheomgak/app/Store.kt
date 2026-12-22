@@ -28,6 +28,11 @@ class Store(context: Context) {
         get() = prefs.getBoolean("askedNotification", false)
         set(value) = prefs.edit { putBoolean("askedNotification", value) }
 
+    /** 테스터 코드를 넣고 받은 토큰. 있으면 광고를 보여 주지 않는다. 코드 자체는 저장하지 않는다. */
+    var testerToken: String?
+        get() = prefs.getString("testerToken", null)
+        set(value) = prefs.edit { if (value == null) remove("testerToken") else putString("testerToken", value) }
+
     private fun read(key: String) = prefs.getStringSet(key, null).orEmpty().toSet()
     private fun write(key: String, value: Set<String>) = prefs.edit { putStringSet(key, value) }
 }

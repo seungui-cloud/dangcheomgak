@@ -19,7 +19,12 @@
     });
 
   globalThis.Platform = {
-    load: (eventId) => call("load", { eventId }),
+    load: async (eventId) => {
+      const loaded = await call("load", { eventId });
+      // 광고 없는 빌드는 광고 안내를 띄우지 않는다.
+      if (loaded.ads === false) delete globalThis.Platform.adNotice;
+      return loaded;
+    },
     // 응모를 시작하기 전에 보상형 광고를 한 번 보여 준다. 끝까지 보지 않으면 그 이유로 거절한다.
     allow: () => call("ad"),
     adNotice: "이 화면에서 처음 응모할 때 짧은 광고가 한 번 나와요. 광고 수익은 당첨각 운영에 쓰여요.",

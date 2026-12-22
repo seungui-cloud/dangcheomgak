@@ -36,6 +36,11 @@ android {
         val admobRewardedId = localProperties.getProperty("admob.rewardedId", ADMOB_TEST_REWARDED_ID)
         require(admobAppId.matches(Regex("ca-app-pub-[0-9]+~[0-9]+"))) { "admob.appId 형식이 맞지 않습니다." }
         require(admobRewardedId.matches(Regex("ca-app-pub-[0-9]+/[0-9]+"))) { "admob.rewardedId 형식이 맞지 않습니다." }
+        // 지인 테스트용 광고 없는 빌드: ./gradlew bundlePlayRelease -Pads=off
+        val ads = providers.gradleProperty("ads").getOrElse("on")
+        require(ads in listOf("on", "off")) { "ads는 on 또는 off로 정합니다." }
+        buildConfigField("boolean", "ADS", "${ads == "on"}")
+        if (ads == "off") versionNameSuffix = "-noads"
         manifestPlaceholders["admobAppId"] = admobAppId
         buildConfigField("String", "ADMOB_REWARDED_ID", "\"$admobRewardedId\"")
     }

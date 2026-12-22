@@ -65,7 +65,7 @@ class ApplyActivity : ComponentActivity() {
         // 최소 버전보다 낮은 앱은 응모하지 않는다. 메인 화면이 업데이트를 안내한다.
         if (Updater.mustUpdate(this)) return finish()
         store = Store(this)
-        ad = ApplyAd(this).also { it.preload() }
+        ad = ApplyAd(this, store).also { it.preload() }
         views = ActivityApplyBinding.inflate(layoutInflater)
         setContentView(views.root)
         views.root.avoidSystemBars()
@@ -128,7 +128,8 @@ class ApplyActivity : ComponentActivity() {
                 val profile = intent.getStringExtra(MainActivity.EXTRA_PROFILE)?.let(::JSONObject)
                 respond(
                     JSONObject().put("event", event).put("profile", profile)
-                        .put("submitted", org.json.JSONArray(store.submittedFor(eventId))),
+                        .put("submitted", org.json.JSONArray(store.submittedFor(eventId)))
+                        .put("ads", ad.enabled),
                     null,
                 )
             }

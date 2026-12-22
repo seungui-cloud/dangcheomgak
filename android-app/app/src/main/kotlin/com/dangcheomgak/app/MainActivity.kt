@@ -197,6 +197,7 @@ class MainActivity : ComponentActivity() {
         when (message.optString("type")) {
             "ready" -> reportApplied()
             "update" -> checkUpdate(asked = true)
+            "tester" -> onTesterCode(if (message.has("code")) message.optString("code") else null)
             // 최소 버전보다 낮으면 응모하지 않고 업데이트 화면을 보여 준다.
             "apply" -> if (Updater.mustUpdate(this)) showUpdateRequired() else withProfile { profile ->
                 startActivity(
@@ -204,6 +205,33 @@ class MainActivity : ComponentActivity() {
                         .putExtra(ApplyActivity.EVENT_ID, message.getString("id"))
                         .putExtra(EXTRA_PROFILE, profile),
                 )
+            }
+        }
+    }
+
+    /**
+     * 계정 화면의 테스터 코드. code가 null이면 지금 상태만 알리고, 빈 글자면 지운다.
+     * 결과는 dangcheomgak:tester-state 이벤트로 사이트에 돌려준다. 코드는 서버에서만 확인하고 저장하지 않는다.
+     */
+    private fun onTesterCode(code: String?) {
+        fun reply(result: String) {
+            if (isDestroyed || views.web.url?.toUri()?.origin != siteOrigin) return
+            val detail = JSONObject().put("active", store.testerToken != null).put("result", result)
+            views.web.evaluateJavascript("window.dispatchEvent(new CustomEvent('dangcheomgak:tester-state', { detail: $detail }))", null)
+        }
+        when {
+            code == null -> reply("state")
+            code.isBlank() -> {
+                store.testerToken = null
+                reply("cleared")
+            }
+            else -> thread {
+                val result = runCatching { Tester.redeem(code) }
+                runOnUiThread {
+                    result.onSuccess { token -> if (token != null) store.testerToken = token }
+                        .onFailure { Log.w(TAG, "테스터 코드를 확인하지 못했습니다.", it) }
+                    reply(result.fold({ if (it != null) "ok" else "wrong" }, { "offline" }))
+                }
             }
         }
     }
