@@ -295,7 +295,8 @@ class ApplyActivity : ComponentActivity() {
         val screens = recipe().optJSONArray("pages")?.let { pages -> List(pages.length()) { pages.getJSONObject(it) } }.orEmpty() + recipe()
         val names = screens.flatMap { screen ->
             val fields = screen.getJSONArray("fields")
-            List(fields.length()) { fields.getJSONObject(it).getString("value") }
+            // consent.<번호>:<글자>는 그 동의에 체크했는지(consent.<번호>)만 넘기면 된다.
+            List(fields.length()) { fields.getJSONObject(it).getString("value").substringBefore(':') }
         }.filter { it in values.keys().asSequence().toSet() }
         return JSONObject(values, names.toTypedArray())
     }

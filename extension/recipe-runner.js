@@ -132,7 +132,17 @@
     return accepted ? null : "폼이 입력한 내용을 받아들이지 않았어요.";
   }
 
-  const textOf = (value, values) => (value.startsWith("text:") ? value.slice(5) : (values[value] ?? ""));
+  /**
+   * 값 이름을 넣을 글자로 바꾼다. text:는 그대로, consent.<번호>:<글자>는 그 동의에 체크했을 때만 글자를 넣는다.
+   * 체크하지 않은 동의는 빈 글자라서, 그 칸은 선택 질문처럼 건너뛴다.
+   */
+  function textOf(value, values) {
+    if (value.startsWith("text:")) return value.slice(5);
+    const consent = /^consent\.(\d+):([\s\S]+)$/.exec(value);
+    if (consent) return values[`consent.${consent[1]}`] ? consent[2] : "";
+    return values[value] ?? "";
+  }
+  const isConsentValue = (value) => value.startsWith("consent.");
 
   /** 고르라고 한 선택지 중 아직 선택되지 않은 것이 있으면 이유를 돌려준다. */
   function unchecked(screen, values) {
@@ -157,7 +167,7 @@
     for (const field of screen.fields) {
       const text = textOf(field.value, values);
       if (!text) {
-        if (field.optional) continue;
+        if (field.optional || isConsentValue(field.value)) continue;
         return "입력한 내용이 폼과 맞지 않아요.";
       }
       const el = fieldElement(form, field);

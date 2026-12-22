@@ -134,12 +134,18 @@ function checkAuto(auto: Value, problem: (message: string) => void) {
       else if (ids.has(question.id as string)) problem(`auto.questions id가 겹쳐요: ${question.id}`);
       else ids.add(question.id as string);
     }
-  if (!Array.isArray(auto.consents) || !auto.consents.every((consent) => isObject(consent) && isFilled(consent.label, 300) && isText(consent.detail)))
-    problem("auto.consents 형식이 맞지 않아요");
+  const isConsent = (consent: Value) =>
+    isObject(consent) &&
+    Object.keys(consent).every((key) => ["label", "detail", "optional"].includes(key)) &&
+    isFilled(consent.label, 300) &&
+    isText(consent.detail) &&
+    isOptionalFlag(consent.optional);
+  const consents = Array.isArray(auto.consents) ? auto.consents.length : 0;
+  if (!Array.isArray(auto.consents) || !auto.consents.every(isConsent)) problem("auto.consents 형식이 맞지 않아요");
 
   const recipe = auto.recipe;
   if (!isObject(recipe)) return problem("auto.recipe가 객체가 아니에요");
-  checkScreen(recipe, "recipe", ids, problem);
+  checkScreen(recipe, "recipe", ids, consents, problem);
   if (recipe.url !== undefined && !isHttps(recipe.url)) problem("auto.recipe.url은 https 주소여야 해요");
   if (recipe.stopBeforeSubmit !== undefined && recipe.stopBeforeSubmit !== true)
     problem("auto.recipe.stopBeforeSubmit은 true만 쓸 수 있어요");
@@ -152,7 +158,7 @@ function checkAuto(auto: Value, problem: (message: string) => void) {
     else
       recipe.pages.forEach((page, index) => {
         if (!isObject(page)) return problem(`auto.recipe.pages[${index}]가 객체가 아니에요`);
-        checkScreen(page, `pages[${index}]`, ids, problem);
+        checkScreen(page, `pages[${index}]`, ids, consents, problem);
         if (!isButton(page.next)) problem(`auto.recipe.pages[${index}].next 형식이 맞지 않아요`);
       });
   }
@@ -162,7 +168,13 @@ const isSelector = (value: Value) => isFilled(value, 500);
 const isMatch = (value: Value) => isObject(value) && isSelector(value.selector) && isFilled(value.text, 300);
 const isButton = (value: Value) => isSelector(value) || isMatch(value);
 
-function checkScreen(screen: Record<string, Value>, where: string, ids: Set<string>, problem: (message: string) => void) {
+function checkScreen(
+  screen: Record<string, Value>,
+  where: string,
+  ids: Set<string>,
+  consents: number,
+  problem: (message: string) => void,
+) {
   if (!isSelector(screen.form)) problem(`${where}.form이 비었어요`);
   if (!Array.isArray(screen.expect) || screen.expect.length === 0 || !screen.expect.every(isMatch))
     problem(`${where}.expect는 selector와 text가 있는 목록이어야 해요`);
@@ -188,9 +200,16 @@ function checkScreen(screen: Record<string, Value>, where: string, ids: Set<stri
       (value.startsWith("profile.") && Object.hasOwn(PROFILE_KEYS, value.slice(8))) ||
       /^phone\.[123]$/.test(value) ||
       (value.startsWith("answer.") && ids.has(value.slice(7))) ||
-      (value.startsWith("text:") && value.length > 5 && value.length <= 1005);
+      (value.startsWith("text:") && value.length > 5 && value.length <= 1005) ||
+      isConsentValue(value, consents);
     if (!ok) problem(`${where}.fields의 값을 알 수 없어요: ${value || "(없음)"}`);
   }
+}
+
+/** consent.<번호>:<글자>: 번호는 consents 안에 있어야 하고 글자는 비면 안 된다. */
+function isConsentValue(value: string, consents: number) {
+  const match = /^consent\.(\d+):([\s\S]+)$/.exec(value);
+  return match !== null && Number(match[1]) < consents && match[2].trim() !== "" && match[2].length <= 300;
 }
 
 /** 목록 전체를 검사한다. id가 겹치는지도 본다. */

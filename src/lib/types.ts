@@ -51,8 +51,17 @@ export const PROFILE_LABELS: Record<keyof Profile, string> = {
   instagram: "인스타그램 아이디",
 };
 
-/** 설명서의 값: 내 정보, 휴대폰 번호 앞·가운데·끝, 확인 화면에서 받은 답, 정해진 글자(퀴즈 정답 등) */
-export type RecipeValue = `profile.${string}` | `phone.${1 | 2 | 3}` | `answer.${string}` | `text:${string}`;
+/**
+ * 설명서의 값: 내 정보, 휴대폰 번호 앞·가운데·끝, 확인 화면에서 받은 답, 정해진 글자(퀴즈 정답 등),
+ * 동의에 따라 넣는 글자. consent.<번호>:<글자>는 consents[번호]에 체크했을 때만 그 글자를 넣고,
+ * 체크하지 않았으면 그 칸을 건너뛴다(예: 선택 동의인 마케팅 수신 질문에 'consent.2:동의함').
+ */
+export type RecipeValue =
+  | `profile.${string}`
+  | `phone.${1 | 2 | 3}`
+  | `answer.${string}`
+  | `text:${string}`
+  | `consent.${number}:${string}`;
 
 /** 누를 버튼. 구글 폼처럼 모양이 같은 버튼이 여럿이면 글자까지 맞춘다. */
 export type RecipeButton = string | { selector: string; text: string };
@@ -97,8 +106,11 @@ export type AutoApply = {
     /** 비워 둘 수 있는 질문 */
     optional?: boolean;
   }[];
-  /** 폼의 동의 문구를 그대로 옮긴다. 사용자가 모두 직접 체크해야 한다. */
-  consents: { label: string; detail: string }[];
+  /**
+   * 폼의 동의 문구를 그대로 옮긴다. 필수 동의는 사용자가 모두 직접 체크해야 응모할 수 있다.
+   * optional은 폼에서도 선택인 동의(마케팅 수신 등)다. 체크하지 않아도 응모하고, 폼에 넣으려면 consent.<번호> 값을 쓴다.
+   */
+  consents: { label: string; detail: string; optional?: boolean }[];
   /** 마지막 화면. 앞 화면이 있으면 pages에 적는다. */
   recipe: RecipeScreen & {
     /** 응모 폼 주소가 이벤트 안내 주소(url)와 다를 때 */

@@ -209,7 +209,7 @@ function Answers({ answers, applyHref }: { answers: NonNullable<EventItem["answe
 }
 
 function AutoApplyButton({ event, personId }: { event: EventItem; personId: string }) {
-  const state = useAutoApplyState(requiredRunner(event.auto?.recipe));
+  const state = useAutoApplyState(requiredRunner(event.auto));
   const isApp = useIsApp();
   const version = useVersion();
   const wide = "col-span-2 h-12 text-base";

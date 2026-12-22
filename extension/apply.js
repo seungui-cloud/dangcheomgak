@@ -28,8 +28,8 @@ function today() {
   return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
 }
 
-/** 설명서의 값 이름에 실제 값을 연결한다. */
-function collectValues(profile, answers) {
+/** 설명서의 값 이름에 실제 값을 연결한다. agreed는 동의마다 체크했는지(consent.<번호>: 체크했으면 "1") */
+function collectValues(profile, answers, agreed = []) {
   const { phone, otherPhones, ...rest } = profile;
   return {
     "profile.phone": phone,
@@ -38,8 +38,15 @@ function collectValues(profile, answers) {
     "phone.2": phone.slice(3, -4),
     "phone.3": phone.slice(-4),
     ...Object.fromEntries(Object.entries(answers).map(([key, value]) => [`answer.${key}`, value])),
+    ...Object.fromEntries(agreed.map((checked, index) => [`consent.${index}`, checked ? "1" : ""])),
   };
 }
+
+/** 동의 이름 뒤에 필수·선택을 붙인다. */
+const consentTitle = ({ label, optional }) => `${label} ${optional ? "(선택)" : "(필수)"}`;
+
+/** 동의 칸들. 확인 화면을 그릴 때 만들고, 응모할 때 체크했는지 읽는다. */
+let consentBoxes = [];
 
 const formatPhone = (phone) => phone.replace(/^(\d{3})(\d{3,4})(\d{4})$/, "$1-$2-$3");
 
@@ -171,8 +178,10 @@ function render({ title, host, auto }) {
   );
   // 질문이 없는 이벤트는 빈 칸을 보이지 않는다.
   $("questions").hidden = auto.questions.length === 0;
-  const boxes = auto.consents.map(() => element("input", { type: "checkbox", required: true }));
-  // 모두 동의: 동의가 둘 이상이면 한 번에 체크한다. 하나씩 바꾸면 모두 동의도 따라 바뀐다.
+  // 필수 동의만 체크하면 응모할 수 있다. 선택 동의는 체크했을 때만 폼에 넣는다(consent.<번호> 값).
+  const boxes = auto.consents.map(({ optional }) => element("input", { type: "checkbox", required: !optional }));
+  consentBoxes = boxes;
+  // 모두 동의: 동의가 둘 이상이면 선택 동의까지 한 번에 체크한다. 하나씩 바꾸면 모두 동의도 따라 바뀐다.
   const all = element("input", { type: "checkbox", id: "all-consents" });
   all.onchange = () => boxes.forEach((box) => (box.checked = all.checked));
   boxes.forEach((box) => (box.onchange = () => (all.checked = boxes.every((item) => item.checked))));
@@ -180,12 +189,12 @@ function render({ title, host, auto }) {
     ...(boxes.length > 1
       ? [element("label", { className: "consent all" }, all, element("span", { textContent: "모두 동의해요" }))]
       : []),
-    ...auto.consents.map(({ label, detail }, index) =>
+    ...auto.consents.map((consent, index) =>
       element(
         "label",
         { className: "consent" },
         boxes[index],
-        element("span", {}, label, element("small", { textContent: detail })),
+        element("span", {}, consentTitle(consent), element("small", { textContent: consent.detail })),
       ),
     ),
   );
@@ -255,7 +264,8 @@ async function start() {
     }
     say("응모하고 있어요. 열린 이벤트 페이지를 확인해 주세요.");
     try {
-      if (await Platform.apply(event, collectValues(chosen, answers), person.key)) {
+      const agreed = consentBoxes.map((box) => box.checked);
+      if (await Platform.apply(event, collectValues(chosen, answers, agreed), person.key)) {
         submitted = [...submitted, person.key];
         const next = people.find((item) => !submitted.includes(item.key) && missingOf(event, item).length === 0);
         if (next) {

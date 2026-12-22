@@ -26,9 +26,14 @@ export const useExtensionConnected = () => {
 
 /** 자동 응모는 0.2.0부터 된다. */
 /** 이 설명서를 처리할 수 있는 실행기의 최소 버전 */
-export function requiredRunner(recipe: AutoApply["recipe"] | undefined): number[] {
+export function requiredRunner(auto: AutoApply | undefined): number[] {
+  const recipe = auto?.recipe;
+  const consents = auto?.consents;
   // 채우고 멈추기, 질문 제목으로 찾는 칸, 글자로 찾는 체크는 0.7.0부터다.
   const screens = recipe ? [...(recipe.pages ?? []), recipe] : [];
+  // 선택 동의와 동의에 따라 넣는 값(consent.)은 0.8.0부터다. 그 전 버전은 선택 동의까지 모두 체크하게 하고 이 값을 모른다.
+  const usesConsents = screens.some((screen) => screen.fields.some(({ value }) => value.startsWith("consent.")));
+  if (usesConsents || consents?.some((consent) => consent.optional)) return [0, 8, 0];
   const usesTitles = screens.some(
     (screen) => screen.fields.some((field) => "question" in field) || screen.checks.some((check) => check.text !== undefined),
   );
