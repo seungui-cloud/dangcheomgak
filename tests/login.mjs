@@ -62,8 +62,13 @@ try {
 
   const count = async (table) => Number((await db.query(`select count(*) n from ${table}`)).rows[0].n);
   browser = await chromium.launch({ channel: "chrome" });
+  // 서초구 새해 소원(12/20 마감) 같은 실제 이벤트를 쓰므로, 마감이 지나 목록에서 숨지 않도록 마감 전 날짜에서 시작한다.
+  // 시간은 흐르고 모든 기기가 같은 시계를 쓴다: 동기화가 기록 시각으로 최신을 고르므로.
+  const clockStart = Date.now();
   const open = async () => {
-    const page = await (await browser.newContext()).newPage();
+    const context = await browser.newContext();
+    await context.clock.setSystemTime(Date.parse("2026-12-15T12:00:00+09:00") + (Date.now() - clockStart));
+    const page = await context.newPage();
     page.on("pageerror", (error) => assert.fail(String(error)));
     page.on("dialog", (dialog) => dialog.accept());
     return page;

@@ -238,6 +238,8 @@ const context = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir()
   args: ["--enable-unsafe-extension-debugging", "--host-resolver-rules=MAP *.seocho.go.kr ~NOTFOUND"],
 });
 try {
+  // 서초구 새해 소원(12/20 마감)과 같은 실제 이벤트를 쓰므로, 마감이 지나 목록에서 숨지 않도록 마감 전 날짜에서 시작한다(시간은 흐른다: 기록 시각으로 최신을 고르므로).
+  await context.clock.setSystemTime(new Date("2026-12-15T12:00:00+09:00"));
   await context.route("https://www.seocho.go.kr/**", (route) => {
     const request = route.request();
     if (request.url().includes("/ox-quiz")) return oxRoute(route);

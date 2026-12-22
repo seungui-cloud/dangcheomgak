@@ -53,6 +53,8 @@ const context = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir()
   args: ["--enable-unsafe-extension-debugging"],
 });
 try {
+  // 서초구 새해 소원(12/20 마감) 같은 실제 이벤트를 쓰므로, 마감이 지나 목록에서 숨지 않도록 마감 전 날짜에서 시작한다(시간은 흐른다: 기록 시각으로 최신을 고르므로).
+  await context.clock.setSystemTime(new Date("2026-12-15T12:00:00+09:00"));
   const page = await context.newPage();
   const problems = [];
   page.on("console", (m) => ["error", "warning"].includes(m.type()) && problems.push(m.text()));
