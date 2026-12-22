@@ -4,11 +4,12 @@
   let lastId = 0;
 
   DangcheomgakApp.onmessage = ({ data }) => {
-    const { id, value, error } = JSON.parse(data);
+    const { id, value, error, stopped } = JSON.parse(data);
     const { resolve, reject } = waiting.get(id);
     waiting.delete(id);
     if (error === undefined) resolve(value);
-    else reject(new Error(error));
+    // stopped: 사용자가 이벤트 페이지를 닫아 멈췄다. 한 번에 응모 중이면 남은 이벤트도 멈춘다.
+    else reject(Object.assign(new Error(error), { stopped: stopped === true }));
   };
 
   const call = (type, data = {}) =>
@@ -25,10 +26,16 @@
       if (loaded.ads === false) delete globalThis.Platform.adNotice;
       return loaded;
     },
+    // 한 번에 응모: 사이트가 고른 이벤트들과 내 정보, 누구로 응모할지, 이미 제출한 기록
+    loadBulk: async () => {
+      const loaded = await call("loadBulk");
+      if (loaded.ads === false) delete globalThis.Platform.adNotice;
+      return loaded;
+    },
     // 응모를 시작하기 전에 보상형 광고를 한 번 보여 준다. 끝까지 보지 않으면 그 이유로 거절한다.
     allow: () => call("ad"),
     adNotice: "이 화면에서 처음 응모할 때 짧은 광고가 한 번 나와요. 광고 수익은 당첨각 운영에 쓰여요.",
-    apply: (event, values, key) => call("apply", { values, key }),
+    apply: (event, values, key) => call("apply", { eventId: event.id, values, key }),
     goHome: () => call("home"),
   };
 })();

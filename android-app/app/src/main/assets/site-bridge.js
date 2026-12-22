@@ -14,4 +14,8 @@
     send(typeof detail?.code === "string" ? { type: "tester", code: detail.code } : { type: "tester" }),
   );
   window.addEventListener("dangcheomgak:apply", ({ detail }) => send({ type: "apply", id: String(detail) }));
+  // 0.8.0부터: 자동 응모할 수 있는 이벤트를 한 번에 응모
+  window.addEventListener("dangcheomgak:bulk-apply", ({ detail }) => {
+    if (Array.isArray(detail?.ids)) send({ type: "bulk", ids: detail.ids.map(String), person: String(detail.person ?? "me") });
+  });
 })();

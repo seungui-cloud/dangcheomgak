@@ -41,6 +41,10 @@ class ApplyActivity : ComponentActivity() {
     /** 방금 채우고 '다음'을 누른 화면. 처음에는 -1 */
     private var previousScreen = -1
     private var event: JSONObject? = null
+    /** 한 번에 응모(묶음)할 이벤트들. 확인 화면이 하나씩 응모할 때 그 이벤트를 event로 고른다. */
+    private var bulkEvents: Map<String, JSONObject> = emptyMap()
+    /** 사용자가 이벤트 페이지를 닫아 멈췄는지. 묶음이면 남은 이벤트도 응모하지 않는다. */
+    private var stoppedByUser = false
     private var values = JSONObject()
     /** 누구로 응모하는지. 중복 응모 기록에 쓴다. */
     private var personKey = ""
@@ -75,7 +79,8 @@ class ApplyActivity : ComponentActivity() {
         onBackPressedDispatcher.addCallback(this) {
             if (step == Step.IDLE) finish() else stopWatching()
         }
-        val id = intent.getStringExtra(EVENT_ID).orEmpty()
+        // 묶음은 확인 화면에 #_bulk로 알린다. 이벤트 id에는 _가 없다.
+        val id = if (intent.hasExtra(BULK_IDS)) BULK_HASH else intent.getStringExtra(EVENT_ID).orEmpty()
         views.confirm.loadUrl("$ASSET_ORIGIN/assets/apply.html#${android.net.Uri.encode(id)}")
     }
 
@@ -105,14 +110,23 @@ class ApplyActivity : ComponentActivity() {
     private fun onConfirmMessage(message: JSONObject, reply: JavaScriptReplyProxy) {
         val respond = { value: Any?, error: String? ->
             val response = JSONObject().put("id", message.getInt("id")).put("value", value).put("error", error)
+            // 사용자가 멈춘 응모는 확인 화면이 묶음의 남은 이벤트를 멈출 수 있게 표시한다.
+            if (error != null && stoppedByUser) response.put("stopped", true)
             reply.postMessage(response.toString())
         }
         when (message.getString("type")) {
             "load" -> load(message.getString("eventId"), respond)
+            "loadBulk" -> loadBulk(respond)
             "ad" -> ad.show { allowed ->
                 if (allowed) respond(true, null) else respond(null, "광고를 끝까지 보면 응모를 시작해요.")
             }
-            "apply" -> apply(message.getJSONObject("values"), message.optString("key"), respond)
+            "apply" -> {
+                // 묶음이면 확인 화면이 고른 이벤트로 바꾼다. 앱이 불러온 묶음 안의 이벤트만 쓴다.
+                if (bulkEvents.isNotEmpty() && step == Step.IDLE) {
+                    event = bulkEvents[message.optString("eventId")] ?: return respond(null, "이벤트 정보를 다시 불러와 주세요.")
+                }
+                apply(message.getJSONObject("values"), message.optString("key"), respond)
+            }
             "home" -> finish()
         }
     }
@@ -129,6 +143,33 @@ class ApplyActivity : ComponentActivity() {
                 respond(
                     JSONObject().put("event", event).put("profile", profile)
                         .put("submitted", org.json.JSONArray(store.submittedFor(eventId)))
+                        .put("ads", ad.enabled),
+                    null,
+                )
+            }
+        }
+    }
+
+    /**
+     * 한 번에 응모할 이벤트들을 불러온다. 사이트가 넘긴 id 중 지금 목록에 있고 앱에서 열 수 있는 것만 쓴다.
+     * 이미 제출한 기록(사람별)도 함께 넘겨, 확인 화면이 한 번 더 뺀다.
+     */
+    private fun loadBulk(respond: (Any?, String?) -> Unit) = thread {
+        val ids = intent.getStringArrayListExtra(BULK_IDS).orEmpty().toSet()
+        val result = runCatching { fetchEvents().filter { it.getString("id") in ids } }
+        runOnUiThread {
+            result.onFailure {
+                Log.w(TAG, "이벤트 정보를 읽지 못했습니다.", it)
+                respond(null, "이벤트 정보를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.")
+            }.onSuccess { found ->
+                val usable = found.filter { canOpenInApp(it.getString("url").toUri()) && canOpenInApp(formUrl(it).toUri()) }
+                bulkEvents = usable.associateBy { it.getString("id") }
+                val profile = intent.getStringExtra(MainActivity.EXTRA_PROFILE)?.let(::JSONObject)
+                val submitted = usable.flatMap { store.submittedFor(it.getString("id")) }
+                respond(
+                    JSONObject().put("events", org.json.JSONArray(usable)).put("profile", profile)
+                        .put("person", intent.getStringExtra(BULK_PERSON) ?: ME)
+                        .put("submitted", org.json.JSONArray(submitted))
                         .put("ads", ad.enabled),
                     null,
                 )
@@ -214,6 +255,7 @@ class ApplyActivity : ComponentActivity() {
         val url = event?.let(::formUrl) ?: return respond(null, "이벤트 정보를 다시 불러와 주세요.")
         if (step != Step.IDLE) return respond(null, "이미 응모하고 있어요.")
         answer = respond
+        stoppedByUser = false
         values = newValues
         val eventId = event!!.getString("id")
         // 확인 화면이 준 값이 이 이벤트의 것일 때만 쓴다.
@@ -363,6 +405,7 @@ class ApplyActivity : ComponentActivity() {
 
     /** 사용자가 진행 중인 이벤트 페이지를 닫았다. */
     private fun stopWatching() {
+        stoppedByUser = true
         val submitted = step == Step.SUBMITTING || step == Step.ASKING
         web.stopLoading()
         finishWith(
@@ -392,6 +435,10 @@ class ApplyActivity : ComponentActivity() {
 
     companion object {
         const val EVENT_ID = "eventId"
+        /** 한 번에 응모할 이벤트 id들과 누구로 응모할지(나는 me) */
+        const val BULK_IDS = "bulkIds"
+        const val BULK_PERSON = "bulkPerson"
+        private const val BULK_HASH = "_bulk"
         private const val ASSET_ORIGIN = "https://${WebViewAssetLoader.DEFAULT_DOMAIN}"
     }
 }

@@ -206,6 +206,24 @@ class MainActivity : ComponentActivity() {
                         .putExtra(EXTRA_PROFILE, profile),
                 )
             }
+            "bulk" -> if (Updater.mustUpdate(this)) showUpdateRequired() else startBulk(message)
+        }
+    }
+
+    /** 자동 응모할 수 있는 이벤트들을 한 번에 응모한다. 확인 화면이 목록과 동의를 보여 주고, 동의하면 차례로 응모한다. */
+    private fun startBulk(message: JSONObject) {
+        val list = message.optJSONArray("ids") ?: return
+        // 이벤트 id 모양인 것만 받는다.
+        val ids = List(list.length()) { list.optString(it) }.filter { it.matches(Regex("[a-z0-9][a-z0-9-]{2,99}")) }.distinct()
+        val person = message.optString("person").takeIf { it.matches(Regex("[A-Za-z0-9_-]{1,64}")) } ?: ME
+        if (ids.isEmpty()) return
+        withProfile { profile ->
+            startActivity(
+                Intent(this, ApplyActivity::class.java)
+                    .putStringArrayListExtra(ApplyActivity.BULK_IDS, ArrayList(ids))
+                    .putExtra(ApplyActivity.BULK_PERSON, person)
+                    .putExtra(EXTRA_PROFILE, profile),
+            )
         }
     }
 
