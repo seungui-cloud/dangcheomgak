@@ -1809,15 +1809,46 @@ export const CATALOG: CatalogEvent[] = [
   {
     id: "bukgu-welfare-bukssaetong-16-quiz",
     title: "제16호 북새통 퀴즈 이벤트",
-    host: "북구종합사회복지관",
+    host: "울산 북구종합사회복지관",
     url: "https://form.naver.com/response/GTa7JYqqsIo",
     prize: "베스킨라빈스 아이스크림 기프티콘 (추첨)",
     deadline: "2026-12-22",
     announceDate: "",
     method: "quiz",
     fields: ["name", "phone"],
-    tasks: ["소식지 북새통 제16호 '지역통합돌봄사업' 내용에서 느린학습지원사업 교실 이름 찾기", "네이버 폼에서 퀴즈 1문항 답하고 이름·연락처 적기"],
-    note: "22일 오후 11시 30분까지. 정답 보기는 '쇠부리'와 '세보리' 두 개인데, 소식지 원문을 찾지 못해 정답을 확인하지 못했어요. 연락처는 숫자만 적어요. 당첨 인원은 폼에 안내가 없어요.",
+    tasks: [],
+    answers: [{ label: "느린학습지원사업 교실", text: "세보리" }],
+    auto: {
+      questions: [],
+      consents: [
+        {
+          label: "퀴즈 정답을 '세보리'로 골라 응모해요",
+          detail: "복지관이 2026년 복권기금사업으로 하는 기초학습·사회적응력 향상 지원사업 이름이 '세보리 교실'이에요(복지관 홈페이지 프로그램 사진 게시판).",
+        },
+        {
+          label: "북구종합사회복지관의 개인정보 수집·이용에 동의해요",
+          detail: "항목: 이름, 연락처. 목적: 이벤트 참여자 확인과 당첨자 안내. 보관: 당첨자 발표 후 5년.",
+        },
+      ],
+      recipe: {
+        form: "form.nsv_survey_reply",
+        expect: [
+          { selector: "#nsv_page_control_submit", text: "제출" },
+          { selector: "form.nsv_survey_reply", text: "느린학습지원사업은" },
+        ],
+        fields: [
+          { question: "느린학습지원사업은", value: 'text:2. "세보리"' },
+          // 이 폼의 동의 칸은 옛 모양(input이 inert, label이 role=checkbox)이라 질문 묶음으로 찾아 label을 누른다.
+          { question: "개인정보 수집 및 이용 동의", value: "text:개인정보 수집 및 이용에 동의합니다." },
+          { selector: "input[type=text].nsv_survey_question_respondent_input", value: "profile.name" },
+          { selector: "input[type=tel].nsv_survey_question_respondent_input", value: "profile.phone" },
+        ],
+        checks: [],
+        submit: "#nsv_page_control_submit",
+        done: { selector: "body", text: "참여해주셔서 감사합니다" },
+      },
+    },
+    note: "22일 오후 11시 30분까지. 울산 북구종합사회복지관 소식지 북새통 퀴즈예요. 정답은 '세보리'예요.",
     verifiedAt: "2026-12-22",
   },
   {
