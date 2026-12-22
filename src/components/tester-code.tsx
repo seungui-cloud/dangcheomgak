@@ -57,12 +57,12 @@ export function TesterCode() {
 
   return (
     <section className="mt-4 rounded-2xl bg-card p-5 sm:p-8">
-      <h2 className="text-lg font-bold">테스터 코드</h2>
+      <h2 className="text-lg font-bold">코드 입력</h2>
       {state === null ? (
         <p className="mt-1 text-sub">{unsupported ? "앱을 업데이트하면 쓸 수 있어요." : "확인하는 중이에요."}</p>
       ) : state.active ? (
         <>
-          <p className="mt-1 text-sub">테스터로 등록돼 광고 없이 쓰고 있어요.</p>
+          <p className="mt-1 text-sub">코드가 등록돼 광고 없이 쓰고 있어요.</p>
           <button type="button" className="link mt-3 min-h-11 text-sm text-sub" disabled={waiting} onClick={() => send("")}>
             코드 지우기
           </button>
@@ -72,7 +72,7 @@ export function TesterCode() {
           <input
             className="field flex-1"
             name="code"
-            aria-label="테스터 코드"
+            aria-label="코드 입력"
             placeholder="받은 코드를 넣어 주세요"
             autoComplete="off"
             autoCorrect="off"
