@@ -1,5 +1,9 @@
 import java.util.Properties
 
+/** Google이 공개한 AdMob 시험용 ID. 수익이 나지 않고, 눌러도 괜찮다. */
+val ADMOB_TEST_APP_ID = "ca-app-pub-3940256099942544~3347511713"
+val ADMOB_TEST_REWARDED_ID = "ca-app-pub-3940256099942544/5224354917"
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -26,6 +30,14 @@ android {
         val kakaoKey = providers.gradleProperty("kakaoNativeKey").orNull ?: localProperties.getProperty("kakao.nativeKey", "")
         require(kakaoKey.matches(Regex("[0-9a-f]*"))) { "kakao.nativeKey 형식이 맞지 않습니다." }
         buildConfigField("String", "KAKAO_NATIVE_KEY", "\"$kakaoKey\"")
+        // AdMob 앱 ID와 자동 응모 전 보상형 광고 단위 ID. local.properties에 admob.appId=..., admob.rewardedId=... 로 넣는다.
+        // 없으면 Google 시험용 광고가 나온다. 디버그 빌드는 언제나 시험용 광고를 쓴다(내 광고를 직접 보면 계정이 정지될 수 있다).
+        val admobAppId = localProperties.getProperty("admob.appId", ADMOB_TEST_APP_ID)
+        val admobRewardedId = localProperties.getProperty("admob.rewardedId", ADMOB_TEST_REWARDED_ID)
+        require(admobAppId.matches(Regex("ca-app-pub-[0-9]+~[0-9]+"))) { "admob.appId 형식이 맞지 않습니다." }
+        require(admobRewardedId.matches(Regex("ca-app-pub-[0-9]+/[0-9]+"))) { "admob.rewardedId 형식이 맞지 않습니다." }
+        manifestPlaceholders["admobAppId"] = admobAppId
+        buildConfigField("String", "ADMOB_REWARDED_ID", "\"$admobRewardedId\"")
     }
 
     /**
@@ -70,6 +82,10 @@ android {
         viewBinding = true
     }
     buildTypes {
+        debug {
+            manifestPlaceholders["admobAppId"] = ADMOB_TEST_APP_ID
+            buildConfigField("String", "ADMOB_REWARDED_ID", "\"$ADMOB_TEST_REWARDED_ID\"")
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -124,4 +140,5 @@ dependencies {
     implementation("androidx.webkit:webkit:1.14.0")
     implementation("androidx.work:work-runtime:2.9.1")
     implementation("com.kakao.sdk:v2-user:2.26.0")
+    implementation("com.google.android.gms:play-services-ads:25.6.0")
 }

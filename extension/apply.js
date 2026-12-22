@@ -195,6 +195,8 @@ function render({ title, host, auto }) {
     $("hint").textContent =
       "누르면 이벤트 페이지가 열려요. 로그인이 필요하면 먼저 로그인해 주세요. 아는 칸을 채운 뒤 멈추니, 남은 칸을 채우고 직접 제출해 주세요.";
   }
+  // 앱은 응모를 시작하기 전에 광고를 보여 준다. 누르기 전에 알린다.
+  if (Platform.adNotice) $("hint").textContent += ` ${Platform.adNotice}`;
   $("form").hidden = false;
 }
 
@@ -243,10 +245,14 @@ async function start() {
     const blank = event.auto.questions.find(({ id, optional }) => !optional && !answers[id]);
     if (blank) return say(`"${blank.label}"에 답해 주세요.`);
     // 권한 요청은 클릭 직후에만 할 수 있어 가장 먼저 한다.
-    const allowed = await Platform.allow(event);
-    if (!allowed) return say("이벤트 페이지 접근을 허용해야 응모할 수 있어요.");
-
+    // 앱은 여기서 광고를 보여 준다. 그동안 다시 누르지 못하게 막는다.
     $("primary").disabled = true;
+    const allowed = await Platform.allow(event).catch((error) => (say(error.message), null));
+    if (!allowed) {
+      $("primary").disabled = false;
+      if (allowed === false) say("이벤트 페이지 접근을 허용해야 응모할 수 있어요.");
+      return;
+    }
     say("응모하고 있어요. 열린 이벤트 페이지를 확인해 주세요.");
     try {
       if (await Platform.apply(event, collectValues(chosen, answers), person.key)) {

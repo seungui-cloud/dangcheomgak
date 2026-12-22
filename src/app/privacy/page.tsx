@@ -50,6 +50,16 @@ export default function PrivacyPage() {
             <li>Vercel: 웹사이트 운영</li>
             <li>Neon: 데이터베이스 보관</li>
           </ul>
+          <p>
+            안드로이드 앱은 자동 응모를 시작하기 전에 Google AdMob 광고를 보여 줘요. 이때 Google이 광고를 보여 주고
+            부정 클릭을 막기 위해 기기의 광고 ID, IP 주소로 추정한 대략적인 위치, 광고를 보고 누른 기록을 수집해요. 내 정보에
+            저장한 이름과 연락처는 광고 쪽으로 보내지 않아요. 광고 ID는 휴대폰 설정의 개인정보 보호 &gt; 광고에서 지울 수
+            있어요. 자세한 내용은{" "}
+            <a href="https://policies.google.com/technologies/ads?hl=ko" className="link">
+              Google 광고 정책
+            </a>
+            에서 볼 수 있어요.
+          </p>
           <p>이 밖의 다른 곳에 정보를 팔거나 제공하지 않아요.</p>
           <p>주소 찾기는 카카오 우편번호 서비스를 사용하며, 입력한 검색어는 카카오로 전송돼요.</p>
         </Section>

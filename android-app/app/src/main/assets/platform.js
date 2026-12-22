@@ -20,7 +20,9 @@
 
   globalThis.Platform = {
     load: (eventId) => call("load", { eventId }),
-    allow: async () => true,
+    // 응모를 시작하기 전에 보상형 광고를 한 번 보여 준다. 끝까지 보지 않으면 그 이유로 거절한다.
+    allow: () => call("ad"),
+    adNotice: "이 화면에서 처음 응모할 때 짧은 광고가 한 번 나와요. 광고 수익은 당첨각 운영에 쓰여요.",
     apply: (event, values, key) => call("apply", { values, key }),
     goHome: () => call("home"),
   };

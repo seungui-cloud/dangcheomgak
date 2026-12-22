@@ -34,6 +34,7 @@ class ApplyActivity : ComponentActivity() {
 
     private lateinit var views: ActivityApplyBinding
     private lateinit var store: Store
+    private lateinit var ad: ApplyAd
     private val timer = Handler(Looper.getMainLooper())
     /** 화면이 바뀌기를 기다리는 확인. 시간 제한(timer)과 따로 지운다. */
     private val poll = Handler(Looper.getMainLooper())
@@ -62,6 +63,7 @@ class ApplyActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = Store(this)
+        ad = ApplyAd(this).also { it.preload() }
         views = ActivityApplyBinding.inflate(layoutInflater)
         setContentView(views.root)
         views.root.avoidSystemBars()
@@ -105,6 +107,9 @@ class ApplyActivity : ComponentActivity() {
         }
         when (message.getString("type")) {
             "load" -> load(message.getString("eventId"), respond)
+            "ad" -> ad.show { allowed ->
+                if (allowed) respond(true, null) else respond(null, "광고를 끝까지 보면 응모를 시작해요.")
+            }
             "apply" -> apply(message.getJSONObject("values"), message.optString("key"), respond)
             "home" -> finish()
         }
