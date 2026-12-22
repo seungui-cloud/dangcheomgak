@@ -17,7 +17,7 @@ export default function PrivacyPage() {
   return (
     <>
       <h1 className="text-2xl font-extrabold tracking-tight">개인정보처리방침</h1>
-      <p className="mt-1 text-sub">2026년 12월 18일부터 적용돼요.</p>
+      <p className="mt-1 text-sub">2026년 12월 22일부터 적용돼요.</p>
       <div className="mt-6 grid gap-8 rounded-2xl bg-card p-5 leading-relaxed sm:p-8">
         <Section title="서버에 저장하는 정보">
           <p>카카오 로그인을 한 경우에만 아래 정보를 저장해요. 로그인하지 않으면 서버에 저장하는 정보가 없어요.</p>
