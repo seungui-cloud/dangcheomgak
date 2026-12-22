@@ -18,6 +18,8 @@
   const QUESTIONS = "[role=group], [role=listitem], fieldset";
 
   const screens = (recipe) => [...(recipe.pages ?? []), recipe];
+  /** 제출을 거절했다는 안내 문구. 네이버 폼은 너무 빨리 내면 '설문 상태가 변경되어 답변 제출에 실패하였습니다'를 띄운다. */
+  const REJECTED = ["제출에 실패하였습니다", "설문 상태가 변경되어"];
 
   const needsLogin = () => clean(document.body.textContent).includes("로그인해야 합니다");
   const lockedControl = (form) =>
@@ -211,7 +213,10 @@
     /** 페이지 이동 없이 접수 안내를 보여 주는 폼에서, 안내가 화면에 보이는지 확인한다. */
     isDone(recipe) {
       const el = recipe.done && document.querySelector(recipe.done.selector);
-      return { done: Boolean(el && el.getClientRects().length > 0 && clean(el.textContent).includes(recipe.done.text)) };
+      const done = Boolean(el && el.getClientRects().length > 0 && clean(el.textContent).includes(recipe.done.text));
+      // 거절 안내가 화면에 보이면(숨은 글자는 innerText에 없다) 더 기다리지 않는다.
+      const visible = clean(document.body?.innerText);
+      return { done, rejected: !done && REJECTED.some((text) => visible.includes(text)) };
     },
     /**
      * 화면을 채운다. screen을 빼면 마지막 화면이다.

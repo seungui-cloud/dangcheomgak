@@ -51,6 +51,8 @@ async function showSelf() {
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+/** 이벤트 페이지가 열린 뒤 제출하기까지 기다리는 가장 짧은 시간 */
+const MIN_SUBMIT_MS = 5000;
 const formUrl = (event) => event.auto.recipe.url ?? event.url;
 
 /** 탭에 실행기를 넣고 함수를 부른다. 페이지가 바뀌는 중이면 undefined */
@@ -115,6 +117,7 @@ async function apply(event, values, key) {
   // 채우고 멈추기 폼은 로그인 화면으로 먼저 갈 수 있어, 폼이 보일 때까지 waitScreen이 기다린다.
   if (event.auto.recipe.stopBeforeSubmit) opened.catch(() => {});
   else await opened;
+  const openedAt = Date.now();
 
   const target = { tabId: tab.id };
   await fillAll(tab.id, event.auto.recipe, values);
@@ -136,7 +139,8 @@ async function apply(event, values, key) {
   const finished = recipe.done
     ? null
     : whenLoaded(tab.id, origin, 120_000, "제출 결과를 확인하지 못했어요. 이벤트 페이지에서 접수됐는지 직접 확인해 주세요.");
-  await sleep(500);
+  // 페이지가 열린 지 몇 초 안에 내면 거절하는 폼이 있다(네이버 폼: "설문 상태가 변경되어"). 열린 뒤 5초는 기다린다.
+  await sleep(Math.max(500, MIN_SUBMIT_MS - (Date.now() - openedAt)));
   const pressed = await run(tab.id, "submit", recipe, values);
   if (!pressed?.pressed) throw new Error(`${pressed?.problem ?? "제출 버튼을 찾지 못했어요."} 제출하지 않았어요.`);
   const accepted = recipe.done ? await waitDone(tab.id, recipe) : (await finished, await askResult(tab.id));
@@ -174,7 +178,11 @@ async function waitDone(tabId, recipe) {
   for (let i = 0; i < 60; i += 1) {
     await sleep(1000);
     // 제출 뒤 페이지가 바뀌었을 수 있어 실행기를 다시 넣는다.
-    if ((await run(tabId, "isDone", recipe))?.done) return true;
+    const result = await run(tabId, "isDone", recipe);
+    if (result?.done) return true;
+    if (result?.rejected) {
+      throw new Error("이벤트 페이지가 제출을 거절했어요. 이벤트 페이지에서 다시 제출해 보거나 접수됐는지 직접 확인해 주세요.");
+    }
   }
   throw new Error("접수 안내가 보이지 않았어요. 이벤트 페이지에서 접수됐는지 직접 확인해 주세요.");
 }

@@ -38,6 +38,8 @@ class ApplyActivity : ComponentActivity() {
     private val timer = Handler(Looper.getMainLooper())
     /** 화면이 바뀌기를 기다리는 확인. 시간 제한(timer)과 따로 지운다. */
     private val poll = Handler(Looper.getMainLooper())
+    /** 이벤트 페이지가 열려 채우기 시작한 때(elapsedRealtime). 너무 빨리 제출하지 않는 데 쓴다. */
+    private var fillStartedAt = 0L
     /** 방금 채우고 '다음'을 누른 화면. 처음에는 -1 */
     private var previousScreen = -1
     private var event: JSONObject? = null
@@ -215,6 +217,14 @@ class ApplyActivity : ComponentActivity() {
         web = next
         web.setUp()
         web.webChromeClient = object : WebChromeClient() {
+            override fun onJsAlert(view: WebView, url: String, message: String, result: JsResult): Boolean {
+                // 제출 뒤 페이지가 거절 안내 창을 띄우면 기다리지 않고 실패로 알린다. 창은 그대로 보여 준다.
+                if (step == Step.SUBMITTING && REJECT_WORDS.any { it in message }) {
+                    poll.post { if (step == Step.SUBMITTING) finishWith(null, REJECTED) }
+                }
+                return false
+            }
+
             override fun onJsConfirm(view: WebView, url: String, message: String, result: JsResult): Boolean {
                 // 사용자는 확인 화면에서 이미 응모에 동의했다. 설명서에 적힌 문구의 확인 창 한 번만 대신 누른다.
                 if (step != Step.SUBMITTING || message != expectedConfirm) return false
@@ -282,6 +292,7 @@ class ApplyActivity : ComponentActivity() {
     private fun fill() {
         step = Step.FILLING
         previousScreen = -1
+        fillStartedAt = android.os.SystemClock.elapsedRealtime()
         failAfter(180_000, "응모 화면을 끝까지 채우지 못했어요. 제출하지 않았어요.")
         fillNextScreen(0)
     }
@@ -314,7 +325,9 @@ class ApplyActivity : ComponentActivity() {
                 if (screen == last && manual) {
                     askManual()
                 } else if (screen == last) {
-                    poll.postDelayed({ if (step == Step.FILLING) submit() }, 500)
+                    // 페이지가 열린 지 몇 초 안에 내면 거절하는 폼이 있다(네이버 폼: "설문 상태가 변경되어"). 열린 뒤 5초는 기다린다.
+                    val waited = android.os.SystemClock.elapsedRealtime() - fillStartedAt
+                    poll.postDelayed({ if (step == Step.FILLING) submit() }, maxOf(500L, MIN_SUBMIT_MILLIS - waited))
                 } else {
                     poll.postDelayed({ pressNext(screen) }, 500)
                 }
@@ -375,6 +388,8 @@ class ApplyActivity : ComponentActivity() {
                 if (result?.optBoolean("done") == true) {
                     store.addApplied(personKey)
                     finishWith(true, null)
+                } else if (result?.optBoolean("rejected") == true) {
+                    finishWith(null, REJECTED)
                 } else {
                     checkDone()
                 }
@@ -439,6 +454,11 @@ class ApplyActivity : ComponentActivity() {
         const val BULK_IDS = "bulkIds"
         const val BULK_PERSON = "bulkPerson"
         private const val BULK_HASH = "_bulk"
+        /** 이벤트 페이지가 열린 뒤 제출하기까지 기다리는 가장 짧은 시간 */
+        private const val MIN_SUBMIT_MILLIS = 5_000L
+        /** 제출을 거절했다는 안내 문구(recipe-runner.js의 REJECTED와 같다) */
+        private val REJECT_WORDS = listOf("제출에 실패하였습니다", "설문 상태가 변경되어")
+        private const val REJECTED = "이벤트 페이지가 제출을 거절했어요. 이벤트 페이지에서 다시 제출해 보거나 접수됐는지 직접 확인해 주세요."
         private const val ASSET_ORIGIN = "https://${WebViewAssetLoader.DEFAULT_DOMAIN}"
     }
 }
