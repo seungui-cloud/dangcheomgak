@@ -8787,4 +8787,771 @@ export const CATALOG: CatalogEvent[] = [
     note: "27일(일) 밤 12시까지. 1,600명을 추첨해 컴포즈커피 아메리카노를 줘요. 당첨자는 30일(수) 발표해요. 인스타그램 이벤트 게시물에 좋아요까지 눌러야 참여 완료예요. 자동화 프로그램으로 응모하면 당첨에서 빠진다는 안내가 있어 직접 응모해요.",
     verifiedAt: "2026-12-23"
   },
+  {
+    id: "soudal-korea-2026-homepage-quiz",
+    title: "수달코리아 홈페이지 리뉴얼 기념 퀴즈",
+    host: "㈜수달코리아",
+    url: "https://soudalkorea.com/",
+    applyUrl: "https://form.naver.com/response/2KeBsoUikE5",
+    prize: "스타벅스 1만 원 모바일 상품권, 30명",
+    deadline: "2026-12-24",
+    deadlineTime: "23:30",
+    announceDate: "2026-12-30",
+    method: "quiz",
+    fields: [
+      "name",
+      "phone",
+      "email"
+    ],
+    tasks: [],
+    auto: {
+      questions: [
+        {
+          id: "cheer",
+          label: "홈페이지 리뉴얼 축하·응원 메시지",
+          hint: "한두 문장이면 돼요. 정성껏 쓰면 당첨 확률이 올라간대요.",
+          multiline: true,
+          maxLength: 2000
+        }
+      ],
+      consents: [
+        {
+          label: "정답을 '픽스올'로 적어 응모해요",
+          detail: "수달코리아 홈페이지 첫 화면에 대표 브랜드로 'Fix ALL — 씰링, 접착, 모든 모재와 모든 표면에 접착'이 소개되고, 영상 제목에 '픽스올 크리스탈'로 나와요. 힌트(ㅍㅅㅇ, 3글자)와도 맞아요."
+        },
+        {
+          label: "㈜수달코리아의 개인정보 수집·이용에 동의해요",
+          detail: "항목: 이름, 연락처, 이메일. 목적: 이벤트 진행과 당첨자 안내. 보관: 당첨자 발표 후 1년 보관 뒤 폐기. 동의하지 않으면 참여가 제한될 수 있어요."
+        }
+      ],
+      recipe: {
+        url: "https://form.naver.com/response/2KeBsoUikE5",
+        form: "form.nsv_survey_reply",
+        expect: [
+          {
+            selector: "#nsv_page_control_submit",
+            text: "제출"
+          },
+          {
+            selector: "form.nsv_survey_reply",
+            text: "다목적 실란트·접착제 브랜드의 이름은 무엇일까요?"
+          },
+          {
+            selector: "form.nsv_survey_reply",
+            text: "홈페이지 리뉴얼 축하 및 응원 메시지를 남겨주세요!"
+          },
+          {
+            selector: "form.nsv_survey_reply",
+            text: "개인정보 수집 및 이용 동의"
+          }
+        ],
+        fields: [
+          {
+            question: "다목적 실란트·접착제 브랜드의 이름은",
+            value: "text:픽스올"
+          },
+          {
+            question: "홈페이지 리뉴얼 축하 및 응원 메시지를",
+            value: "answer.cheer"
+          },
+          {
+            selector: "input[type=text].nsv_survey_question_respondent_input",
+            value: "profile.name"
+          },
+          {
+            selector: "input[type=tel].nsv_survey_question_respondent_input",
+            value: "profile.phone"
+          },
+          {
+            selector: "input[type=email].nsv_survey_question_respondent_input",
+            value: "profile.email"
+          }
+        ],
+        checks: [
+          {
+            selector: "#nsv-survey-question-personal-info-agree-v2-7-0"
+          }
+        ],
+        submit: "#nsv_page_control_submit",
+        done: {
+          selector: "body",
+          text: "답변이 제출되었습니다"
+        }
+      }
+    },
+    answers: [
+      {
+        label: "퀴즈 정답",
+        text: "픽스올"
+      }
+    ],
+    note: "12월 24일(목) 밤 11시 30분까지(응모 폼 기준). 정답자 중 30명을 추첨해 스타벅스 1만 원 상품권을 줘요. 당첨자는 12월 30일(수) 수달코리아 홈페이지에 올리고, 상품권은 12월 말에 문자로 보내요.",
+    verifiedAt: "2026-12-23"
+  },
+  {
+    id: "seawolf-marine-2026-winter-survey",
+    title: "씨울프에게 바란다! 구명조끼 의견 설문",
+    host: "시울프마린",
+    url: "https://form.naver.com/response/4uyajkjGD3r",
+    prize: "편의점 상품권 3,000원 30명(추첨), 팽창식 구명조끼(HS-CP03) 2명(베스트 의견)",
+    deadline: "2026-12-29",
+    deadlineTime: "23:30",
+    announceDate: "2026-12-30",
+    method: "survey",
+    fields: [
+      "phone"
+    ],
+    tasks: [],
+    auto: {
+      questions: [
+        {
+          id: "important",
+          label: "구명조끼 고를 때 가장 중요한 점",
+          hint: "폼은 3개까지 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 40,
+          options: [
+            "부력·안전 성능 (KC·KOMSA 인증 포함)",
+            "착용감·핏",
+            "무게·통기성",
+            "활동성·수납 포켓",
+            "디자인·가격",
+            "야간 시인성",
+            "관리·소모품 교체 편의"
+          ]
+        },
+        {
+          id: "pain",
+          label: "구명조끼를 쓰면서 불편했던 점",
+          hint: "착용감, 조작, 내구성 등 한 줄이면 돼요.",
+          multiline: true,
+          maxLength: 2000
+        },
+        {
+          id: "wish",
+          label: "다음 신제품에 바라는 점",
+          hint: "기능이든 디자인이든 한 줄이면 돼요. 베스트 의견 2명은 구명조끼를 받아요.",
+          multiline: true,
+          maxLength: 2000
+        }
+      ],
+      consents: [
+        {
+          label: "시울프마린의 개인정보 수집·이용에 동의해요",
+          detail: "항목: 연락처, 주소. 목적: 이벤트 진행과 당첨자 안내. 보관: 당첨자 발표 후 3개월. 동의하지 않으면 참여가 제한될 수 있어요."
+        }
+      ],
+      recipe: {
+        form: "form.nsv_survey_reply",
+        expect: [
+          {
+            selector: "#nsv_page_control_submit",
+            text: "제출"
+          },
+          {
+            selector: "form.nsv_survey_reply",
+            text: "구명조끼 고를 때 뭐가 제일 중요해요?"
+          },
+          {
+            selector: "form.nsv_survey_reply",
+            text: "불편했던 거, 참지 말고 나한테 말해!"
+          },
+          {
+            selector: "form.nsv_survey_reply",
+            text: "다음 신제품은 어떻게 만들면 좋을까요?"
+          },
+          {
+            selector: "form.nsv_survey_reply",
+            text: "개인정보 수집 및 이용 동의"
+          }
+        ],
+        fields: [
+          {
+            question: "구명조끼 고를 때 뭐가 제일 중요해요?",
+            value: "answer.important"
+          },
+          {
+            question: "불편했던 거, 참지 말고 나한테 말해!",
+            value: "answer.pain"
+          },
+          {
+            question: "다음 신제품은 어떻게 만들면 좋을까요?",
+            value: "answer.wish"
+          },
+          {
+            selector: "input[type=tel].nsv_survey_question_respondent_input",
+            value: "profile.phone"
+          }
+        ],
+        checks: [
+          {
+            selector: "#nsv-survey-question-personal-info-agree-v2-20-0"
+          }
+        ],
+        submit: "#nsv_page_control_submit",
+        done: {
+          selector: "body",
+          text: "답변이 제출되었습니다"
+        }
+      }
+    },
+    note: "12월 29일(화) 밤 11시 30분까지. 참여자 중 30명을 추첨해 편의점 상품권 3,000원권을 주고, 베스트 의견 2명에게는 팽창식 구명조끼를 줘요. 당첨자는 12월 30일(수)에 개별 연락과 공지로 알려요.",
+    verifiedAt: "2026-12-23"
+  },
+  {
+    id: "railplus-10th-subscriber-event",
+    title: "레일플러스 유튜브 채널 10주년 구독자 이벤트",
+    host: "레일플러스 l Rail Plus (유튜브 채널)",
+    url: "https://www.youtube.com/watch?v=W6SwouaiJ5A",
+    applyUrl: "https://form.naver.com/response/EQwjuYP0xwV",
+    prize: "신세계상품권 10만 원 1명, BBQ 황금올리브 치킨+콜라 2명, 배달의민족 1만 원권 4명, 메가커피 아이스 아메리카노 20명",
+    deadline: "2027-01-02",
+    deadlineTime: "23:30",
+    announceDate: "2027-01-03",
+    method: "survey",
+    fields: [
+      "phone"
+    ],
+    tasks: [
+      {
+        text: "유튜브에서 '레일플러스 l Rail Plus' 채널 구독하기 (구독하지 않으면 추첨에서 빠져요)",
+        url: "https://www.youtube.com/@railpluskr"
+      }
+    ],
+    auto: {
+      questions: [
+        {
+          id: "subscribed",
+          label: "레일플러스 채널 구독 여부",
+          hint: "구독 중이 아니면 추첨에서 빠져요. 먼저 채널을 구독해 주세요.",
+          maxLength: 20,
+          options: [
+            "구독 중 입니다.",
+            "구독 중이 아닙니다."
+          ],
+          personal: true
+        },
+        {
+          id: "account",
+          label: "구독 확인용 구글 이메일 또는 유튜브 닉네임(채널명)",
+          hint: "구독한 계정의 구글 이메일이나 유튜브 채널명(@...)을 적어 주세요. 구독 확인에만 써요.",
+          maxLength: 100
+        },
+        {
+          id: "favorite",
+          label: "레일플러스 채널에서 가장 즐겨 보는 콘텐츠",
+          hint: "폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 60,
+          options: [
+            "역 구내 출사 (Train Station Videos)",
+            "포인트 출사 (Train Shooting Spot Videos)",
+            "특수열차 & 열차 추격 (Special Train & Chasing Train)",
+            "1인칭 리얼체험 (Train V-log Videos)",
+            "전면 / 후부 영상 (Train Front & Rear View)",
+            "여객 열차 안내방송 (Train Announcement Videos)",
+            "4K로 보는 자연경관 (Natural Scenery of Korea)",
+            "국립한국교통대학교 의왕캠퍼스 철도대학"
+          ]
+        },
+        {
+          id: "bestVideo",
+          label: "가장 인상 깊었던 영상의 제목이나 링크",
+          hint: "비워 둬도 돼요. 적으면 당첨 확률이 높아진대요. 알아볼 수 있을 만큼 짧게 적어도 돼요.",
+          maxLength: 200,
+          optional: true
+        },
+        {
+          id: "opinion",
+          label: "채널의 좋았던 점이나 바라는 점",
+          hint: "비워 둬도 돼요. 적으면 당첨 확률이 높아진대요.",
+          multiline: true,
+          maxLength: 2000,
+          optional: true
+        }
+      ],
+      consents: [
+        {
+          label: "레일플러스의 개인정보 수집·이용에 동의해요",
+          detail: "항목: 휴대전화 번호, 유튜브 닉네임, 이메일 주소. 목적: 이벤트 참여자 확인과 당첨자 안내. 보관: 당첨자 발표 후 1개월. 동의하지 않으면 경품 당첨에서 빠져요."
+        }
+      ],
+      recipe: {
+        url: "https://form.naver.com/response/EQwjuYP0xwV",
+        pages: [
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "레일플러스 구독자 확인 여부"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "구글 이메일 주소나 유튜브 닉네임(채널명)중 하나를 기입해주세요."
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "레일플러스 채널에서 가장 즐겨보는 콘텐츠를 알려주세요."
+              }
+            ],
+            fields: [
+              {
+                question: "레일플러스 구독자 확인 여부",
+                value: "answer.subscribed"
+              },
+              {
+                question: "구글 이메일 주소나 유튜브 닉네임(채널명)중 하나를",
+                value: "answer.account"
+              },
+              {
+                question: "레일플러스 채널에서 가장 즐겨보는 콘텐츠를",
+                value: "answer.favorite"
+              },
+              {
+                question: "가장 인상깊었던 영상의 제목 또는 링크를",
+                value: "answer.bestVideo",
+                optional: true
+              },
+              {
+                question: "좋았던점이나 개선이 됐으면 하는 점을",
+                value: "answer.opinion",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          }
+        ],
+        form: "form.nsv_survey_reply",
+        expect: [
+          {
+            selector: "#nsv_page_control_submit",
+            text: "제출"
+          },
+          {
+            selector: "form.nsv_survey_reply",
+            text: "이벤트 참여를 위한 정보 입력"
+          },
+          {
+            selector: "form.nsv_survey_reply",
+            text: "경품을 수령할 전화번호를 기입해주세요."
+          },
+          {
+            selector: "form.nsv_survey_reply",
+            text: "경품을 수령할 전화번호를 동일하게 다시한번 기입해주세요."
+          }
+        ],
+        fields: [
+          {
+            selector: "#nsv-survey-question-17-short-text-input",
+            value: "profile.phone"
+          },
+          {
+            selector: "#nsv-survey-question-18-short-text-input",
+            value: "profile.phone"
+          }
+        ],
+        checks: [
+          {
+            selector: "#nsv-survey-question-personal-info-agree-v2-16-0"
+          }
+        ],
+        submit: "#nsv_page_control_submit",
+        done: {
+          selector: "body",
+          text: "답변이 제출되었습니다"
+        }
+      }
+    },
+    note: "2027년 1월 2일(토) 밤 11시 30분까지. 레일플러스 유튜브 채널을 구독한 사람만 추첨해요. 신세계상품권 10만 원(1명), BBQ 치킨+콜라(2명), 배달의민족 1만 원권(4명), 메가커피 아이스 아메리카노(20명)를 줘요. 당첨자는 1월 3일(일) 오후 8시 채널 커뮤니티 게시물로 알려요.",
+    verifiedAt: "2026-12-23"
+  },
+  {
+    id: "kvca-2026-webzine-newsletter-survey",
+    title: "한국벤처캐피탈협회 웹진·뉴스레터 만족도 조사",
+    host: "한국벤처캐피탈협회(KVCA)",
+    url: "https://www.instagram.com/p/Dg6MIZsMB9n/",
+    applyUrl: "https://www.menteimo.com/survey.html?e_idx=959",
+    prize: "네이버페이 포인트 2만 원권, 30명",
+    deadline: "2026-12-27",
+    deadlineTime: "23:59",
+    announceDate: "",
+    method: "survey",
+    fields: [
+      "name",
+      "phone"
+    ],
+    tasks: [],
+    auto: {
+      questions: [
+        {
+          id: "gender",
+          label: "성별",
+          hint: "",
+          maxLength: 5,
+          options: [
+            "남",
+            "여"
+          ],
+          personal: true
+        },
+        {
+          id: "age",
+          label: "연령대",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "20대 이하",
+            "30대",
+            "40대",
+            "50대 이상"
+          ],
+          personal: true
+        },
+        {
+          id: "job",
+          label: "직업",
+          hint: "맞는 게 없으면 가장 가까운 것을 골라 주세요.",
+          maxLength: 60,
+          options: [
+            "벤처캐피탈(VC) 등 투자기관 종사자",
+            "스타트업 / 벤처기업 / 예비 창업자",
+            "대기업 / 중견기업 종사자 (전략투자, M&A, 신사업 담당 등)",
+            "정부 / 공공기관 / 유관기관 종사자 (정책, 지원, 보육기관 등)",
+            "금융기관 종사자 (은행, 증권, 보험, 연기금 등)",
+            "학계 / 연구기관 / 언론사 종사자"
+          ],
+          personal: true
+        },
+        {
+          id: "found",
+          label: "VC Discovery 웹진을 알게 된 경로",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "인터넷 포털 검색",
+            "한국벤처캐피탈협회(KVCA) 홈페이지",
+            "한국벤처캐피탈협회(KVCA) SNS 채널 (인스타그램, 유튜브 등)",
+            "한국벤처캐피탈협회(KVCA) 뉴스레터",
+            "지인 추천 및 소개"
+          ]
+        },
+        {
+          id: "why",
+          label: "웹진을 구독하는 이유",
+          hint: "",
+          maxLength: 80,
+          options: [
+            "VC/스타트업/투자 업계의 최신 동향과 주요 이슈를 파악하기 위해",
+            "투자 유치 성공 사례 등 구체적인 투자 정보를 얻기 위해",
+            "한국벤처캐피탈협회 및 유관기관의 정책, 사업, 행사(IR, 로드쇼, 세미나 등) 정보를 확인하기 위해",
+            "벤처투자 관련 교육, 네트워킹 등 역량 강화 프로그램 정보를 얻기 위해"
+          ]
+        },
+        {
+          id: "visit",
+          label: "웹진 방문 빈도",
+          hint: "",
+          maxLength: 20,
+          options: [
+            "주 1~2회",
+            "주 3회 이상",
+            "월 1~4회",
+            "월 5회 이상",
+            "방문하지 않음"
+          ],
+          personal: true
+        },
+        {
+          id: "category",
+          label: "웹진에서 가장 흥미 있는 카테고리",
+          hint: "",
+          maxLength: 40,
+          options: [
+            "인터뷰(NEW People, VC People)",
+            "회원사 소식",
+            "팁스 소식, 스케일업 팁스 소식",
+            "투자지원",
+            "KVCA NEWS",
+            "한국벤처캐피탈연수원 소식"
+          ]
+        },
+        {
+          id: "webzineSat",
+          label: "웹진 전반 만족도",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "매우 만족",
+            "만족",
+            "보통",
+            "불만족",
+            "매우 불만족"
+          ]
+        },
+        {
+          id: "improve",
+          label: "웹진에서 개선했으면 하는 부분",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "VC, 스타트업, 정책 동향 등 투자 관련 정보 확대",
+            "콘텐츠의 흥미도 및 몰입도 강화",
+            "가독성 및 디자인 개선",
+            "모바일 환경 개선",
+            "웹진 발행주기"
+          ]
+        },
+        {
+          id: "moreTopics",
+          label: "웹진에서 더 다뤘으면 하는 내용",
+          hint: "한두 문장이면 돼요.",
+          multiline: true,
+          maxLength: 5000
+        },
+        {
+          id: "newsletter",
+          label: "VC Discovery 뉴스레터 구독 여부",
+          hint: "",
+          maxLength: 5,
+          options: [
+            "네",
+            "아니오"
+          ],
+          personal: true
+        },
+        {
+          id: "newsletterFreq",
+          label: "뉴스레터를 확인하는 빈도",
+          hint: "",
+          maxLength: 40,
+          options: [
+            "발행되는 모든 호수를 확인한다",
+            "관심가는 내용이 있을 때만 확인한다",
+            "가끔 확인한다",
+            "거의 확인하지 않는다"
+          ],
+          personal: true
+        },
+        {
+          id: "newsletterSat",
+          label: "뉴스레터 전반 만족도",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "매우 만족",
+            "만족",
+            "보통",
+            "불만족",
+            "매우 불만족"
+          ]
+        },
+        {
+          id: "opinion",
+          label: "웹진·뉴스레터에 대한 의견",
+          hint: "한두 문장이면 돼요.",
+          multiline: true,
+          maxLength: 5000
+        }
+      ],
+      consents: [
+        {
+          label: "한국벤처캐피탈협회 설문의 개인정보 수집·이용에 동의해요",
+          detail: "항목: 이름, 전화번호. 목적: 설문·이벤트 운영(참여 확인, 결과·당첨 안내). 보관: 목적을 이룬 뒤 바로 파기(이벤트는 경품 발송 뒤 파기). 동의하지 않으면 참여할 수 없어요."
+        }
+      ],
+      recipe: {
+        url: "https://www.menteimo.com/survey.html?e_idx=959",
+        form: "#playForm",
+        expect: [
+          {
+            selector: "#submitBtn",
+            text: "제출하기"
+          },
+          {
+            selector: "body",
+            text: "2026 한국벤처캐피탈협회"
+          },
+          {
+            selector: "#playForm",
+            text: "VC Discovery 웹진에 대해 전반적으로 만족하시나요?"
+          },
+          {
+            selector: "#playForm",
+            text: "한국벤처캐피탈협회의 웹진&뉴스레터에 대한 의견을 자유롭게 남겨주세요."
+          },
+          {
+            selector: "#privacyBox",
+            text: "개인정보 수집·이용에 동의합니다"
+          }
+        ],
+        fields: [
+          {
+            selector: "#pf_user_name",
+            value: "profile.name"
+          },
+          {
+            selector: "#pf_user_phone",
+            value: "profile.phone"
+          },
+          {
+            selector: "section[data-qid=qtmqqwt]",
+            value: "answer.gender"
+          },
+          {
+            selector: "section[data-qid=qd72obp]",
+            value: "answer.age"
+          },
+          {
+            selector: "section[data-qid=qt585wl]",
+            value: "answer.job"
+          },
+          {
+            selector: "section[data-qid=qms4kdl]",
+            value: "answer.found"
+          },
+          {
+            selector: "section[data-qid=qip807n]",
+            value: "answer.why"
+          },
+          {
+            selector: "section[data-qid=qq80g0y]",
+            value: "answer.visit"
+          },
+          {
+            selector: "section[data-qid=q1mqy40]",
+            value: "answer.category"
+          },
+          {
+            selector: "section[data-qid=qkehanm]",
+            value: "answer.webzineSat"
+          },
+          {
+            selector: "section[data-qid=quew551]",
+            value: "answer.improve"
+          },
+          {
+            selector: "section[data-qid=q25cdhb]",
+            value: "answer.moreTopics"
+          },
+          {
+            selector: "section[data-qid=qvutvcd]",
+            value: "answer.newsletter"
+          },
+          {
+            selector: "section[data-qid=q5mzxe0]",
+            value: "answer.newsletterFreq"
+          },
+          {
+            selector: "section[data-qid=q8pikfm]",
+            value: "answer.newsletterSat"
+          },
+          {
+            selector: "section[data-qid=qvbkw0u]",
+            value: "answer.opinion"
+          }
+        ],
+        checks: [
+          {
+            selector: "#privacyAgree"
+          }
+        ],
+        submit: "#submitBtn",
+        done: {
+          selector: "body",
+          text: "응답이 저장되었습니다"
+        }
+      }
+    },
+    note: "12월 27일(일) 밤 11시 59분까지. 참여자 중 30명을 추첨해 네이버페이 포인트 2만 원권을 줘요. 따로 발표하지 않고 12월 31일쯤 경품을 보내요.",
+    verifiedAt: "2026-12-23"
+  },
+  {
+    id: "ace-etf-us-ai-top6-chosung-quiz",
+    title: "ACE 미국AI TOP6 Plus 초성 퀴즈",
+    host: "한국투자신탁운용 ACE ETF",
+    url: "https://www.aceetf.co.kr/cs/notice/7544",
+    prize: "투썸플레이스 망고생 케이크 50명, 투썸플레이스 애플망고주스R+아메리카노R 50명",
+    deadline: "2026-12-31",
+    announceDate: "2027-01-07",
+    method: "quiz",
+    fields: [
+      "name",
+      "phone"
+    ],
+    target: {
+      minAge: 14
+    },
+    tasks: [
+      "공지 아래쪽 'A로 시작하는 기업' 칸에 정답을 적고 '제출하기' 누르기",
+      "이어 뜨는 창에 이름·휴대폰 번호를 적고 개인정보 수집·이용(만 14세 이상)에 동의해 응모"
+    ],
+    answers: [
+      {
+        label: "초성 퀴즈 정답 (A로 시작하는 기업, ㅇㅌㄹㅍ)",
+        text: "앤트로픽"
+      }
+    ],
+    note: "12월 31일(목)까지. 정답자 중 추첨으로 투썸플레이스 망고생 케이크 50명, 애플망고주스+아메리카노 50명에게 줘요. 당첨자는 2027년 1월 7일(목) ACE ETF 홈페이지에 올라와요. 정답은 공지 속 'MANGOS' 설명의 Anthropic(앤트로픽)이에요.",
+    verifiedAt: "2026-12-23"
+  },
+  {
+    id: "homelearn-2026-winter-lyrics-quiz",
+    title: "아이스크림 홈런 '내일도 홈런' 가사 맞히기",
+    host: "아이스크림 홈런(아이스크림에듀)",
+    url: "https://www.home-learn.co.kr/event/evt26H2CfExpEdu.do",
+    prize: "신세계상품권 5만 원 5명, 배달의민족 2만 원권 15명, 치킨 10명, 다이소 모바일 금액권 5천 원 100명, 홈런볼 200명",
+    deadline: "2027-01-31",
+    announceDate: "2027-02-11",
+    method: "quiz",
+    fields: [
+      "name",
+      "phone"
+    ],
+    tasks: [
+      "이벤트 페이지 아래 댓글 칸에 이름·전화번호를 적고 필수 동의 2개(만 14세 이상, 개인정보 수집·이용)에 체크",
+      "가사 빈칸 정답과 응원 한마디를 함께 댓글로 남기기 ('글쓰기')"
+    ],
+    answers: [
+      {
+        label: "가사 빈칸 정답 (ㅎㄹ)",
+        text: "홈런"
+      },
+      {
+        label: "댓글 예시",
+        text: "정답은 홈런! 오늘보다 더 멀리, 내일도 홈런! 초등 친구들 모두 씩씩하게 자라길 응원해요."
+      }
+    ],
+    note: "2027년 1월 31일(일)까지. 가사 빈칸 정답과 응원 댓글을 남기면 추첨으로 신세계상품권 5만 원(5명), 배달의민족 2만 원권(15명), 치킨(10명), 다이소 5천 원권(100명), 홈런볼(200명)을 줘요. 당첨자는 2월 11일(목)에 이벤트 페이지에 올라오고, 모바일 경품은 적은 번호로 보내요. 한 사람당 댓글 하나만 인정돼요. 같은 페이지의 무료체험 신청 경품은 체험 신청이 조건이라 따로예요.",
+    verifiedAt: "2026-12-23"
+  },
+  {
+    id: "samchully-together-2026-12-event",
+    title: "삼천리 온라인 사보 <Together> 12월호 댓글·퀴즈·설문 이벤트",
+    host: "삼천리",
+    url: "https://sabo.samchully.co.kr/202612/event.php",
+    applyUrl: "https://moaform.com/q/0X8bTc",
+    prize: "메가MGC커피 기프티콘, 20명",
+    deadline: "2026-12-28",
+    announceDate: "",
+    method: "quiz",
+    fields: [
+      "phone"
+    ],
+    tasks: [
+      {
+        text: "사보 12월호 기사를 읽고 퀴즈·설문(모아폼)에 답하기",
+        url: "https://moaform.com/q/0X8bTc"
+      },
+      {
+        text: "기사를 읽고 느낀 점을 칼럼 댓글란에 남기면 당첨 확률이 올라가요",
+        url: "https://sabo.samchully.co.kr/202612/"
+      }
+    ],
+    note: "12월 28일(월)까지. 칼럼 댓글을 남기거나 퀴즈·설문에 참여한 사람 중 20명을 추첨해 메가MGC커피 기프티콘을 줘요. 당첨자는 2027년 1월호 사보에 올리고 따로 알려 주며, 기프티콘은 참여한 휴대폰 번호로 보내요. 퀴즈·설문 폼에 자동 응답 방지 확인이 있어서 직접 응모해야 해요.",
+    verifiedAt: "2026-12-23"
+  },
 ];
