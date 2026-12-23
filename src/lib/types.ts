@@ -159,6 +159,8 @@ export type CatalogEvent = {
   prize: string;
   /** YYYY-MM-DD, 모르면 빈 문자열 */
   deadline: string;
+  /** 마감일의 마감 시각(한국 시간 HH:MM, 예: "18:00"). 없으면 그날 밤 12시까지 받는다. */
+  deadlineTime?: string;
   announceDate: string;
   method: Method;
   /** 응모 폼이 요구하는 내 정보 */

@@ -18,7 +18,7 @@ export function Text({
   value: string;
   onChange: (value: string) => void;
   hint?: string;
-  type?: "text" | "url" | "date" | "number";
+  type?: "text" | "url" | "date" | "time" | "number";
   placeholder?: string;
   mono?: boolean;
   disabled?: boolean;

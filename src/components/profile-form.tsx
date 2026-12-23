@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ChangeEvent, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
-import { daysUntil } from "@/lib/dates";
+import { isClosed } from "@/lib/dates";
 import { checkReadiness } from "@/lib/readiness";
 import { deleteProfile, saveCompanions, saveProfile, useCompanions, useProfile } from "@/lib/store";
 import { PROFILE_LABELS, type CatalogEvent, type Companion, type Profile } from "@/lib/types";
@@ -188,7 +188,7 @@ function ProfileEditor({
   const errors: Partial<Record<keyof Profile | "relation" | "agreed", string>> = validate(current);
   if (companion && !relation.trim()) errors.relation = "어떤 사이인지 적어 주세요. 예: 엄마, 남편";
   if (companion && !agreed) errors.agreed = "본인이 동의한 사람의 정보만 저장할 수 있어요.";
-  const open = catalog.filter((event) => (daysUntil(event.deadline) ?? 0) >= 0);
+  const open = catalog.filter((event) => !isClosed(event));
   const usable = {
     ...toProfile(current),
     phone: errors.phone ? "" : digits(draft.phone),

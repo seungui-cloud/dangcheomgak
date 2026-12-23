@@ -237,8 +237,15 @@ export function EventEditor({
               onChange={(applyUrl) => edit({ applyUrl })}
             />
             <Text label="경품" value={draft.prize} onChange={(prize) => edit({ prize })} />
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-4">
               <Text label="마감일" type="date" value={draft.deadline} onChange={(deadline) => edit({ deadline })} />
+              <Text
+                label="마감 시각"
+                type="time"
+                value={draft.deadlineTime ?? ""}
+                onChange={(deadlineTime) => edit({ deadlineTime })}
+                hint="'오후 6시까지'처럼 시각이 있을 때만. 지나면 목록에서 빠져요."
+              />
               <Text label="발표일" type="date" value={draft.announceDate} onChange={(announceDate) => edit({ announceDate })} />
               <Text label="원문 확인한 날" type="date" value={draft.verifiedAt} onChange={(verifiedAt) => edit({ verifiedAt })} />
             </div>

@@ -5,7 +5,7 @@ import { useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { PRIZE_KINDS, prizeKinds } from "@/lib/categories";
 import { canApplyInBulk, hasBulkInputs } from "@/lib/bulk";
-import { daysUntil } from "@/lib/dates";
+import { daysUntil, isClosed } from "@/lib/dates";
 import { canBulkApply, canBulkWithInputs, openBulkApply, runnerSupports, useIsApp, useVersion } from "@/lib/extension";
 import { usePeople, type Person } from "@/lib/people";
 import { checkReadiness } from "@/lib/readiness";
@@ -41,14 +41,14 @@ const SOON_DAYS = 3;
 
 /** 응모 방식 줄: 자동 응모, 마감 임박, 퀴즈·설문 등. 경품 줄과 하나씩 함께 고를 수 있다. */
 const KIND_CHOICES: Choice[] = [
-  { id: "today", label: "오늘 마감", urgent: true, test: (event) => event.status === "todo" && daysUntil(event.deadline) === 0 },
+  { id: "today", label: "오늘 마감", urgent: true, test: (event) => event.status === "todo" && daysUntil(event.deadline) === 0 && !isClosed(event) },
   { id: "auto", label: "자동 응모", test: (event) => Boolean(event.auto) },
   {
     id: "soon",
     label: "마감 임박",
     test: (event) => {
       const days = daysUntil(event.deadline);
-      return days !== null && days >= 0 && days <= SOON_DAYS;
+      return days !== null && days >= 0 && days <= SOON_DAYS && !isClosed(event);
     },
   },
   ...(Object.keys(METHODS) as Method[]).map((id) => ({
@@ -137,7 +137,7 @@ export function EventBoard({ catalog }: { catalog: CatalogEvent[] }) {
   const { people, current } = loaded;
   const events = catalog
     .map((event): EventItem => ({ ...event, status: records[recordKey(event.id, current.id)]?.status ?? "todo" }))
-    .filter((event) => event.status !== "todo" || (daysUntil(event.deadline) ?? 0) >= 0);
+    .filter((event) => event.status !== "todo" || !isClosed(event));
   const inTab = events.filter((event) => tabOf(event) === tab && matchesSearch(event, query.trim()));
   const activeKind = KIND_CHOICES.find(({ id }) => id === kind);
   const activePrize = PRIZE_CHOICES.find(({ id }) => id === prize);
@@ -217,7 +217,7 @@ function BulkApply({ events, person }: { events: EventItem[]; person: Person }) 
   const picked = events.filter(
     (event) =>
       event.status === "todo" &&
-      (daysUntil(event.deadline) ?? 0) >= 0 &&
+      !isClosed(event) &&
       canApplyInBulk(event.auto, withInputs) &&
       runnerSupports(version, event.auto) &&
       checkReadiness(event, person.profile).level === "ready",

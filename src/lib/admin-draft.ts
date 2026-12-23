@@ -86,6 +86,7 @@ export function formatValue({ kind, key, text }: ValueParts): RecipeValue {
 export function cleanEvent(draft: CatalogEvent): CatalogEvent {
   const event: CatalogEvent = structuredClone(draft);
   if (!event.applyUrl?.trim()) delete event.applyUrl;
+  if (!event.deadlineTime?.trim() || !event.deadline) delete event.deadlineTime;
   if (event.target) {
     const target: NonNullable<CatalogEvent["target"]> = {};
     if (typeof event.target.minAge === "number" && Number.isFinite(event.target.minAge)) target.minAge = event.target.minAge;

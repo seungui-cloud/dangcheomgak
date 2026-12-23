@@ -6,8 +6,8 @@ import { getCatalog } from "@/server/catalog";
  */
 export async function GET() {
   return Response.json(
-    (await getCatalog()).map(({ id, title, host, prize, url, applyUrl, deadline, fields, auto, answers }) => ({
-      id, title, host, prize, url, applyUrl, deadline, fields, auto, answers,
+    (await getCatalog()).map(({ id, title, host, prize, url, applyUrl, deadline, deadlineTime, fields, auto, answers }) => ({
+      id, title, host, prize, url, applyUrl, deadline, deadlineTime, fields, auto, answers,
     })),
   );
 }

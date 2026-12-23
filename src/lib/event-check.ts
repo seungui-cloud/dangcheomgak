@@ -25,6 +25,7 @@ const EVENT_KEYS = {
   applyUrl: true,
   prize: true,
   deadline: true,
+  deadlineTime: true,
   announceDate: true,
   method: true,
   fields: true,
@@ -79,6 +80,10 @@ export function checkEvent(event: Value): string[] {
   if (!isText(event.note)) problem("note는 글자여야 해요");
   for (const key of ["deadline", "announceDate", "verifiedAt"])
     if (!isDate(event[key])) problem(`${key}는 YYYY-MM-DD이거나 빈 글자여야 해요`);
+  if (event.deadlineTime !== undefined) {
+    if (typeof event.deadlineTime !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(event.deadlineTime)) problem("deadlineTime은 HH:MM(24시간)이어야 해요");
+    else if (!event.deadline) problem("deadlineTime은 deadline이 있을 때만 쓸 수 있어요");
+  }
   if (typeof event.method !== "string" || !Object.hasOwn(METHOD_KEYS, event.method)) problem("method가 정해진 값이 아니에요");
   if (!Array.isArray(event.fields) || !event.fields.every((field) => typeof field === "string" && Object.hasOwn(PROFILE_KEYS, field)))
     problem("fields에 모르는 정보가 있어요");

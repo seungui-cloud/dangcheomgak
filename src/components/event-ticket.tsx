@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { prizeEmoji } from "@/lib/categories";
-import { daysUntil, formatDate } from "@/lib/dates";
+import { daysUntil, formatDate, formatTime, isClosed } from "@/lib/dates";
 import { changeStatus } from "@/lib/account";
 import { noteManualApply } from "@/lib/manual";
 import { ME, recordKey } from "@/lib/store";
@@ -26,19 +26,24 @@ export function Due({ event }: { event: EventItem }) {
   const days = daysUntil(date);
   const finished = event.status === "won" || event.status === "lost";
 
+  // 마감 시각이 있으면 마감일에 시각도 보여 준다. 그 시각이 지나면 그날도 '마감'이다.
+  const closedToday = !announcing && days === 0 && isClosed(event);
+  const time = !announcing && event.deadlineTime ? ` ${formatTime(event.deadlineTime)}` : "";
+
   let headline = "미정";
   if (finished) headline = STATUSES[event.status];
+  else if (closedToday) headline = "마감";
   else if (days === 0) headline = "오늘";
   else if (days !== null) headline = days > 0 ? `D-${days}` : announcing ? "발표됨" : "마감";
 
-  const urgent = !finished && days !== null && days >= 0 && days <= 1;
+  const urgent = !finished && !closedToday && days !== null && days >= 0 && days <= 1;
   const tone = urgent ? "bg-stamp text-white" : event.status === "won" ? "bg-ok text-white" : "bg-ink text-white";
   return (
     <div className="flex items-center gap-2 text-[13px]">
       <strong className={`rounded-md px-2 py-0.5 font-extrabold tabular-nums ${tone}`}>{headline}</strong>
       <span className="text-sub">
         {finished ? "결과" : announcing ? "당첨 발표" : "응모 마감"}
-        {!finished && date && ` ${formatDate(date)}`}
+        {!finished && date && ` ${formatDate(date)}${time}`}
       </span>
     </div>
   );

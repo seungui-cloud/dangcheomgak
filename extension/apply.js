@@ -53,6 +53,15 @@ function today() {
   return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
 }
 
+/** 마감됐는지. 마감일이 지났거나, 마감일 당일에 마감 시각(deadlineTime, "18:00")이 지났으면 마감 */
+function isClosed(event) {
+  if (!event.deadline || event.deadline > today()) return false;
+  if (event.deadline < today()) return true;
+  const now = new Date();
+  const time = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  return Boolean(event.deadlineTime) && time >= event.deadlineTime;
+}
+
 /** 설명서의 값 이름에 실제 값을 연결한다. agreed는 동의마다 체크했는지(consent.<번호>: 체크했으면 "1") */
 function collectValues(profile, answers, agreed = []) {
   const { phone, otherPhones, ...rest } = profile;
@@ -309,7 +318,7 @@ async function start() {
   // 예전 앱·확장은 제출 여부를 true/false로만 준다.
   let submitted = Array.isArray(loaded.submitted) ? loaded.submitted : loaded.submitted ? [eventId] : [];
   if (!event?.auto) throw new Error("자동 응모를 지원하지 않는 이벤트예요.");
-  if (event.deadline < today()) throw new Error("마감된 이벤트예요.");
+  if (isClosed(event)) throw new Error("마감된 이벤트예요.");
 
   const people = peopleOf(profile);
   if (people.length === 0 || people.every((person) => missingOf(event, person).length > 0)) {
@@ -435,7 +444,7 @@ async function startBulk() {
   const events = loaded.filter(
     (event) =>
       canBulk(event.auto) &&
-      !(event.deadline && event.deadline < today()) &&
+      !isClosed(event) &&
       missingOf(event, person).length === 0 &&
       !submitted.includes(keyOf(event)),
   );
