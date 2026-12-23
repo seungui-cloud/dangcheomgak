@@ -1783,10 +1783,1032 @@ export const CATALOG: CatalogEvent[] = [
     deadline: "2026-12-27",
     announceDate: "2026-12-30",
     method: "survey",
-    fields: ["name", "phone", "email"],
-    tasks: ["네이버 폼 설문 응답 (30여 문항, 최대 2개 고르기 문항 포함)"],
-    note: "폼 첫 안내에는 20명, 응모 정보 화면에는 50명으로 적혀 있어요. 이름, 연락처, 이메일을 적고 개인정보 수집에 동의해야 해요.",
-    verifiedAt: "2026-12-22",
+    fields: [
+      "name",
+      "phone",
+      "email"
+    ],
+    tasks: [],
+    auto: {
+      questions: [
+        {
+          id: "q7",
+          label: "귀하의 성별은 무엇인가요?",
+          hint: "",
+          maxLength: 2,
+          options: [
+            "남성",
+            "여성"
+          ],
+          personal: true
+        },
+        {
+          id: "q8",
+          label: "연령대는 어떻게 되나요?",
+          hint: "",
+          maxLength: 6,
+          options: [
+            "20세 미만",
+            "20~24세",
+            "25~29세",
+            "30~34세",
+            "35~39세",
+            "40세 이상"
+          ],
+          personal: true
+        },
+        {
+          id: "q9",
+          label: "현재 거주 지역은 어디인가요?",
+          hint: "",
+          maxLength: 9,
+          options: [
+            "서울특별시",
+            "부산광역시",
+            "대구광역시",
+            "인천광역시",
+            "전남광주통합특별시",
+            "대전광역시",
+            "울산광역시",
+            "세종특별자치시",
+            "경기도",
+            "강원특별자치도",
+            "충청북도",
+            "충청남도",
+            "전북특별자치도",
+            "경상북도",
+            "경상남도",
+            "제주특별자치도",
+            "해외 거주"
+          ],
+          personal: true
+        },
+        {
+          id: "q10",
+          label: "강원특별자치도 여행 및 관광 인프라 정보는 주로 어디에서 얻으시나요?",
+          hint: "",
+          maxLength: 45,
+          options: [
+            "검색 엔진(구글, 네이버 등)",
+            "여행 및 관광 플랫폼(마이리얼트립, 트립어드바이저, 호텔스컴바인, 에어비앤비 등)",
+            "정부 기관 제공 자료",
+            "유튜브",
+            "X (구 트위터)",
+            "페이스북",
+            "인스타그램",
+            "틱톡",
+            "잡지, 책",
+            "주변 추천",
+            "AI 검색"
+          ]
+        },
+        {
+          id: "q11",
+          label: "국내 여행을 계획할 때 중요하게 생각하는 요소는 무엇인가요?",
+          hint: "",
+          maxLength: 9,
+          options: [
+            "접근성",
+            "맛집",
+            "이색 체험 콘텐츠",
+            "액티비티",
+            "자연 풍경",
+            "숙소 및 편의시설"
+          ]
+        },
+        {
+          id: "q12",
+          label: "강원특별자치도를 방문한 적이 있나요?",
+          hint: "'있다'를 고르면 방문 경험 질문이 이어져요.",
+          maxLength: 2,
+          options: [
+            "있다",
+            "없다"
+          ],
+          personal: true
+        },
+        {
+          id: "q13",
+          label: "강원도를 방문한 목적",
+          hint: "여기부터 '가장 만족스러웠던 시·군'까지는 강원도를 방문한 적이 있을 때만 답해요. 방문한 적이 없으면 비워 둬요.",
+          maxLength: 12,
+          options: [
+            "여행",
+            "학업 (학교 진학 등)",
+            "지역 행사 참여",
+            "업무 출장"
+          ],
+          optional: true,
+          personal: true
+        },
+        {
+          id: "q14",
+          label: "강원특별자치도에서 열린 축제나 행사에 몇 회 참여하셨나요?",
+          hint: "",
+          maxLength: 8,
+          options: [
+            "1회",
+            "2회",
+            "3회",
+            "4회",
+            "5회 이상",
+            "참여한 적 없음"
+          ],
+          optional: true,
+          personal: true
+        },
+        {
+          id: "q15",
+          label: "강원특별자치도에서 여행하는 동안 평균적으로 사용하는 비용은 얼마인가요?",
+          hint: "",
+          maxLength: 19,
+          options: [
+            "5만 원 미만",
+            "5만 원 이상 ~ 10만 원 미만",
+            "10만 원 이상 ~ 20만 원 미만",
+            "20만 원 이상 ~ 30만 원 미만",
+            "30만 원 이상 ~ 50만 원 미만",
+            "50만 원 이상"
+          ],
+          optional: true,
+          personal: true
+        },
+        {
+          id: "q16",
+          label: "강원특별자치도 여행 시 총 체류 기간은 어느 정도인가요?",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "당일 (숙박 없음)",
+            "1박 2일",
+            "2박 3일",
+            "3박 4일",
+            "4박 5일 이상"
+          ],
+          optional: true,
+          personal: true
+        },
+        {
+          id: "q17_1",
+          label: "강원도 방문 때 가장 만족한 점",
+          hint: "방문한 적이 있으면 꼭 2개를 서로 다르게 골라요.",
+          maxLength: 21,
+          options: [
+            "자연경관",
+            "음식",
+            "접근성(거리, 교통편)",
+            "도시 인프라(호텔, 문화 및 편의시설)",
+            "문화유적"
+          ],
+          optional: true
+        },
+        {
+          id: "q17_2",
+          label: "가장 만족한 점 2",
+          hint: "",
+          maxLength: 21,
+          options: [
+            "자연경관",
+            "음식",
+            "접근성(거리, 교통편)",
+            "도시 인프라(호텔, 문화 및 편의시설)",
+            "문화유적"
+          ],
+          optional: true
+        },
+        {
+          id: "q18_1",
+          label: "강원도 방문 때 가장 아쉬웠던 점",
+          hint: "방문한 적이 있으면 꼭 2개를 서로 다르게 골라요.",
+          maxLength: 21,
+          options: [
+            "자연경관",
+            "음식",
+            "접근성(거리, 교통편)",
+            "도시 인프라(호텔, 문화 및 편의시설)",
+            "문화유적"
+          ],
+          optional: true
+        },
+        {
+          id: "q18_2",
+          label: "가장 아쉬웠던 점 2",
+          hint: "",
+          maxLength: 21,
+          options: [
+            "자연경관",
+            "음식",
+            "접근성(거리, 교통편)",
+            "도시 인프라(호텔, 문화 및 편의시설)",
+            "문화유적"
+          ],
+          optional: true
+        },
+        {
+          id: "q19_1",
+          label: "강원도 방문 때 한 활동",
+          hint: "방문한 적이 있으면 꼭 2개를 서로 다르게 골라요.",
+          maxLength: 41,
+          options: [
+            "음식 관광",
+            "쇼핑",
+            "자연경관 감상",
+            "지역 축제 참여",
+            "전통문화 체험 (한복 체험, 전통 음식 만들기, 고궁 및 유적지 방문 등)",
+            "액티비티 및 스포츠 활동 (루지, 레저, 수상 스포츠, 겨울 스포츠 등)",
+            "연극, 전시 등 문화공연 관람",
+            "출장 및 업무 활동 (연수, 교육, 학회 참여 등)",
+            "반려동물 동반 여행"
+          ],
+          optional: true,
+          personal: true
+        },
+        {
+          id: "q19_2",
+          label: "한 활동 2",
+          hint: "",
+          maxLength: 41,
+          options: [
+            "음식 관광",
+            "쇼핑",
+            "자연경관 감상",
+            "지역 축제 참여",
+            "전통문화 체험 (한복 체험, 전통 음식 만들기, 고궁 및 유적지 방문 등)",
+            "액티비티 및 스포츠 활동 (루지, 레저, 수상 스포츠, 겨울 스포츠 등)",
+            "연극, 전시 등 문화공연 관람",
+            "출장 및 업무 활동 (연수, 교육, 학회 참여 등)",
+            "반려동물 동반 여행"
+          ],
+          optional: true,
+          personal: true
+        },
+        {
+          id: "q20",
+          label: "강원 여행을 떠올리면 가장 먼저 생각나는 키워드는 무엇인가요?",
+          hint: "",
+          maxLength: 7,
+          options: [
+            "음식 관광",
+            "쇼핑",
+            "자연경관",
+            "지역 축제",
+            "전통문화",
+            "액티비티",
+            "문화 체험",
+            "워케이션",
+            "반려동물 여행",
+            "힐링"
+          ],
+          optional: true
+        },
+        {
+          id: "q21_1",
+          label: "가장 만족스러웠던 강원도 시·군",
+          hint: "방문한 적이 있으면 꼭 2개를 서로 다르게 골라요.",
+          maxLength: 3,
+          options: [
+            "강릉시",
+            "고성군",
+            "동해시",
+            "삼척시",
+            "속초시",
+            "양구군",
+            "양양군",
+            "영월군",
+            "원주시",
+            "인제군",
+            "정선군",
+            "철원군",
+            "춘천시",
+            "태백시",
+            "평창군",
+            "홍천군",
+            "화천군",
+            "횡성군"
+          ],
+          optional: true
+        },
+        {
+          id: "q21_2",
+          label: "만족스러웠던 시·군 2",
+          hint: "",
+          maxLength: 3,
+          options: [
+            "강릉시",
+            "고성군",
+            "동해시",
+            "삼척시",
+            "속초시",
+            "양구군",
+            "양양군",
+            "영월군",
+            "원주시",
+            "인제군",
+            "정선군",
+            "철원군",
+            "춘천시",
+            "태백시",
+            "평창군",
+            "홍천군",
+            "화천군",
+            "횡성군"
+          ],
+          optional: true
+        },
+        {
+          id: "q22",
+          label: "SNS를 이용할 때 주로 사용하는 기기는 무엇인가요?",
+          hint: "",
+          maxLength: 14,
+          options: [
+            "PC (데스크톱, 노트북)",
+            "모바일 (휴대폰, 태블릿)"
+          ],
+          personal: true
+        },
+        {
+          id: "q23",
+          label: "비짓강원 SNS 채널을 처음 알게 된 경로는 무엇인가요?",
+          hint: "",
+          maxLength: 12,
+          options: [
+            "인터넷 검색",
+            "공식 홈페이지",
+            "SNS 콘텐츠",
+            "오프라인 행사",
+            "채널 이벤트",
+            "지인 또는 친구의 소개",
+            "AI 검색"
+          ],
+          personal: true
+        },
+        {
+          id: "q24_1",
+          label: "평소 이용하는 SNS 채널",
+          hint: "여러 개 고를 수 있어요. 2번째, 3번째는 비워도 되고, 고를 때는 서로 다르게 골라요.",
+          maxLength: 9,
+          options: [
+            "네이버 블로그",
+            "페이스북",
+            "인스타그램",
+            "X (구 트위터)",
+            "유튜브",
+            "틱톡",
+            "카카오톡 채널"
+          ],
+          personal: true
+        },
+        {
+          id: "q24_2",
+          label: "이용하는 SNS 2",
+          hint: "",
+          maxLength: 9,
+          options: [
+            "네이버 블로그",
+            "페이스북",
+            "인스타그램",
+            "X (구 트위터)",
+            "유튜브",
+            "틱톡",
+            "카카오톡 채널"
+          ],
+          optional: true,
+          personal: true
+        },
+        {
+          id: "q24_3",
+          label: "이용하는 SNS 3",
+          hint: "",
+          maxLength: 9,
+          options: [
+            "네이버 블로그",
+            "페이스북",
+            "인스타그램",
+            "X (구 트위터)",
+            "유튜브",
+            "틱톡",
+            "카카오톡 채널"
+          ],
+          optional: true,
+          personal: true
+        },
+        {
+          id: "q25",
+          label: "비짓강원 SNS 채널 중 주로 이용하는 채널은 무엇인가요?",
+          hint: "",
+          maxLength: 7,
+          options: [
+            "네이버 블로그",
+            "페이스북",
+            "인스타그램",
+            "유튜브"
+          ],
+          personal: true
+        },
+        {
+          id: "q26",
+          label: "비짓강원 채널 중 선택하신 채널을 주로 이용하는 이유는 무엇인가요?",
+          hint: "",
+          maxLength: 21,
+          options: [
+            "정보를 찾기 편해서",
+            "새로운 소식을 빠르게 확인할 수 있어서",
+            "메신저 기능 때문에",
+            "다른 SNS 채널을 이용하지 않아서"
+          ]
+        },
+        {
+          id: "q27",
+          label: "비짓강원 SNS 채널을 얼마나 자주 이용하시나요?",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "일 1회 이상",
+            "주 2~3회 이상",
+            "주 1회 이상",
+            "격주 1회 이상",
+            "월 1회",
+            "거의 이용하지 않음"
+          ],
+          personal: true
+        },
+        {
+          id: "q28",
+          label: "비짓강원 SNS에서 가장 즐겨 보는 콘텐츠는 무엇인가요?",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "이달의 추천여행지",
+            "쇼츠 영상",
+            "관광지 소개",
+            "특산물, 맛집 소개",
+            "밸런스게임",
+            "이벤트"
+          ]
+        },
+        {
+          id: "q29_1",
+          label: "여행 정보를 볼 때 선호하는 콘텐츠 형식",
+          hint: "꼭 2개를 서로 다르게 골라요.",
+          maxLength: 21,
+          options: [
+            "사진 및 이미지 콘텐츠",
+            "카드뉴스 및 슬라이드형 콘텐츠",
+            "숏폼 영상(릴스, 쇼츠)",
+            "일반 영상(브이로그, 여행 가이드 등)",
+            "블로그형 상세 정보 콘텐츠"
+          ]
+        },
+        {
+          id: "q29_2",
+          label: "선호하는 형식 2",
+          hint: "",
+          maxLength: 21,
+          options: [
+            "사진 및 이미지 콘텐츠",
+            "카드뉴스 및 슬라이드형 콘텐츠",
+            "숏폼 영상(릴스, 쇼츠)",
+            "일반 영상(브이로그, 여행 가이드 등)",
+            "블로그형 상세 정보 콘텐츠"
+          ]
+        },
+        {
+          id: "q30",
+          label: "앞으로 비짓강원 SNS에서 더 자주 보고 싶은 여행 정보는 무엇인가요?",
+          hint: "",
+          maxLength: 11,
+          options: [
+            "자연경관 명소",
+            "전통문화 체험",
+            "이색 체험 명소",
+            "액티비티 체험",
+            "지역 맛집 및 특산물",
+            "숙소 및 인프라",
+            "힐링 및 휴식"
+          ]
+        },
+        {
+          id: "q31",
+          label: "비짓강원 SNS에서 새로 보고 싶거나 더 많아졌으면 하는 콘텐츠는 무엇인가요?",
+          hint: "",
+          maxLength: 22,
+          options: [
+            "여행 일정 콘텐츠(1박 2일 여행지 등)",
+            "테마 여행 콘텐츠",
+            "숙소 모음 콘텐츠",
+            "지역별 여행 코스 소개",
+            "여행 스케치 영상",
+            "쇼츠 영상",
+            "이벤트"
+          ]
+        },
+        {
+          id: "q32",
+          label: "비짓강원 SNS 콘텐츠를 본 후 강원 여행에 대한 관심은 어떻게 달라졌나요?",
+          hint: "",
+          maxLength: 7,
+          options: [
+            "매우 높아졌다",
+            "높아졌다",
+            "변화가 없다",
+            "낮아졌다",
+            "매우 낮아졌다"
+          ]
+        },
+        {
+          id: "q33",
+          label: "비짓강원 SNS 콘텐츠는 강원 여행을 계획하는 데 얼마나 도움이 되나요?",
+          hint: "",
+          maxLength: 17,
+          options: [
+            "매우 도움이 된다",
+            "도움이 된다",
+            "보통이다",
+            "도움이 되지 않는다",
+            "전혀 도움이 되지 않는다",
+            "여행 계획에 활용한 경험이 없다"
+          ]
+        },
+        {
+          id: "q34",
+          label: "비짓강원 SNS 채널 이용에 전반적으로 얼마나 만족하시나요?",
+          hint: "만족·매우 만족이면 만족한 이유, 불만족·매우 불만족이면 불만족한 이유를 이어서 물어요.",
+          maxLength: 6,
+          options: [
+            "매우 만족",
+            "만족",
+            "보통",
+            "불만족",
+            "매우 불만족"
+          ]
+        },
+        {
+          id: "q35_1",
+          label: "비짓강원 SNS에 만족한 이유",
+          hint: "앞에서 '매우 만족'이나 '만족'을 골랐을 때만, 꼭 2개를 서로 다르게 골라요. 아니면 비워 둬요.",
+          maxLength: 21,
+          options: [
+            "강원 여행에 참고할 정보가 많다",
+            "콘텐츠를 이해하기 쉽고 정보가 정확하다",
+            "콘텐츠가 상세하고 전문성이 있다",
+            "콘텐츠 형식이 다양하다",
+            "이벤트와 참여형 콘텐츠가 많다"
+          ],
+          optional: true
+        },
+        {
+          id: "q35_2",
+          label: "만족한 이유 2",
+          hint: "",
+          maxLength: 21,
+          options: [
+            "강원 여행에 참고할 정보가 많다",
+            "콘텐츠를 이해하기 쉽고 정보가 정확하다",
+            "콘텐츠가 상세하고 전문성이 있다",
+            "콘텐츠 형식이 다양하다",
+            "이벤트와 참여형 콘텐츠가 많다"
+          ],
+          optional: true
+        },
+        {
+          id: "q36_1",
+          label: "비짓강원 SNS에 불만족한 이유",
+          hint: "앞에서 '불만족'이나 '매우 불만족'을 골랐을 때만, 꼭 2개를 서로 다르게 골라요. 아니면 비워 둬요.",
+          maxLength: 23,
+          options: [
+            "강원 여행에 참고할 정보가 부족하다",
+            "콘텐츠를 이해하기 어렵고 정보가 부정확하다",
+            "콘텐츠가 상세하지 않고 전문성이 부족하다",
+            "콘텐츠 형식이 단조롭다",
+            "이벤트와 참여형 콘텐츠가 부족하다"
+          ],
+          optional: true
+        },
+        {
+          id: "q36_2",
+          label: "불만족한 이유 2",
+          hint: "",
+          maxLength: 23,
+          options: [
+            "강원 여행에 참고할 정보가 부족하다",
+            "콘텐츠를 이해하기 어렵고 정보가 부정확하다",
+            "콘텐츠가 상세하지 않고 전문성이 부족하다",
+            "콘텐츠 형식이 단조롭다",
+            "이벤트와 참여형 콘텐츠가 부족하다"
+          ],
+          optional: true
+        },
+        {
+          id: "q37",
+          label: "비짓강원 SNS 채널을 지인에게 추천할 의향이 있나요?",
+          hint: "",
+          maxLength: 13,
+          options: [
+            "매우 추천하고 싶다",
+            "추천하고 싶다",
+            "보통이다",
+            "추천하고 싶지 않다",
+            "전혀 추천하고 싶지 않다"
+          ]
+        },
+        {
+          id: "q38_1",
+          label: "앞으로 개선되면 좋겠는 점",
+          hint: "꼭 2개를 서로 다르게 골라요.",
+          maxLength: 24,
+          options: [
+            "더 다양하고 재미있는 콘텐츠를 보고 싶다",
+            "여행 정보와 소식을 더 자주 보고 싶다",
+            "이벤트와 참여형 콘텐츠가 더 많았으면 좋겠다",
+            "영상 콘텐츠가 더 많았으면 좋겠다",
+            "콘텐츠 디자인이 개선되면 좋겠다"
+          ]
+        },
+        {
+          id: "q38_2",
+          label: "개선되면 좋겠는 점 2",
+          hint: "",
+          maxLength: 24,
+          options: [
+            "더 다양하고 재미있는 콘텐츠를 보고 싶다",
+            "여행 정보와 소식을 더 자주 보고 싶다",
+            "이벤트와 참여형 콘텐츠가 더 많았으면 좋겠다",
+            "영상 콘텐츠가 더 많았으면 좋겠다",
+            "콘텐츠 디자인이 개선되면 좋겠다"
+          ]
+        }
+      ],
+      consents: [
+        {
+          label: "개인정보 수집·이용에 동의해요",
+          detail: "항목: 이름, 연락처, 이메일. 목적: 비짓강원 SNS 만족도 설문 진행과 당첨자 경품 발송. 보관: 경품 발송 후 3개월 안에 파기. 처리 위탁: 디자인오브(설문 진행과 경품 발송)."
+        }
+      ],
+      recipe: {
+        url: "https://form.naver.com/response/12Gs1ftPefJ",
+        pages: [
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "1/9"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              }
+            ],
+            fields: [],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "2/9"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              }
+            ],
+            fields: [
+              {
+                question: "귀하의 성함을 입력해 주세요.",
+                value: "profile.name"
+              },
+              {
+                question: "경품을 받으실 연락처를 입력해 주세요.",
+                value: "profile.phone"
+              },
+              {
+                question: "귀하의 이메일 주소를 입력해 주세요.",
+                value: "profile.email"
+              }
+            ],
+            checks: [
+              {
+                selector: "#nsv-survey-question-personal-info-agree-v2-5-0"
+              }
+            ],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "3/9"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              }
+            ],
+            fields: [
+              {
+                question: "귀하의 성별은 무엇인가요?",
+                value: "answer.q7"
+              },
+              {
+                question: "연령대는 어떻게 되나요?",
+                value: "answer.q8"
+              },
+              {
+                question: "현재 거주 지역은 어디인가요?",
+                value: "answer.q9"
+              },
+              {
+                question: "강원특별자치도 여행 및 관광 인프라 정보는 주로 어디에서 얻으시나요?",
+                value: "answer.q10"
+              },
+              {
+                question: "국내 여행을 계획할 때 중요하게 생각하는 요소는 무엇인가요?",
+                value: "answer.q11"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "4/9"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              }
+            ],
+            fields: [
+              {
+                question: "강원특별자치도를 방문한 적이 있나요?",
+                value: "answer.q12"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "5/9"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              }
+            ],
+            fields: [
+              {
+                question: "강원특별자치도를 방문한 목적은 무엇인가요?",
+                value: "answer.q13",
+                optional: true
+              },
+              {
+                question: "강원특별자치도에서 열린 축제나 행사에 몇 회 참여하셨나요?",
+                value: "answer.q14",
+                optional: true
+              },
+              {
+                question: "강원특별자치도에서 여행하는 동안 평균적으로 사용하는 비용은 얼마인가요?",
+                value: "answer.q15",
+                optional: true
+              },
+              {
+                question: "강원특별자치도 여행 시 총 체류 기간은 어느 정도인가요?",
+                value: "answer.q16",
+                optional: true
+              },
+              {
+                question: "강원특별자치도를 방문했을 때 가장 만족한 점은 무엇인가요?",
+                value: "answer.q17_1",
+                optional: true
+              },
+              {
+                question: "강원특별자치도를 방문했을 때 가장 만족한 점은 무엇인가요?",
+                value: "answer.q17_2",
+                optional: true
+              },
+              {
+                question: "강원특별자치도를 방문했을 때 가장 아쉬웠던 점은 무엇인가요?",
+                value: "answer.q18_1",
+                optional: true
+              },
+              {
+                question: "강원특별자치도를 방문했을 때 가장 아쉬웠던 점은 무엇인가요?",
+                value: "answer.q18_2",
+                optional: true
+              },
+              {
+                question: "강원특별자치도를 방문했을 때 어떤 활동을 하셨나요?",
+                value: "answer.q19_1",
+                optional: true
+              },
+              {
+                question: "강원특별자치도를 방문했을 때 어떤 활동을 하셨나요?",
+                value: "answer.q19_2",
+                optional: true
+              },
+              {
+                question: "강원 여행을 떠올리면 가장 먼저 생각나는 키워드는 무엇인가요?",
+                value: "answer.q20",
+                optional: true
+              },
+              {
+                question: "강원특별자치도 방문 중 가장 만족스러웠던 시·군은 어디입니까?",
+                value: "answer.q21_1",
+                optional: true
+              },
+              {
+                question: "강원특별자치도 방문 중 가장 만족스러웠던 시·군은 어디입니까?",
+                value: "answer.q21_2",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "6/9"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              }
+            ],
+            fields: [
+              {
+                question: "SNS를 이용할 때 주로 사용하는 기기는 무엇인가요?",
+                value: "answer.q22"
+              },
+              {
+                question: "비짓강원 SNS 채널을 처음 알게 된 경로는 무엇인가요?",
+                value: "answer.q23"
+              },
+              {
+                question: "평소 이용하는 SNS 채널은 무엇인가요?",
+                value: "answer.q24_1"
+              },
+              {
+                question: "평소 이용하는 SNS 채널은 무엇인가요?",
+                value: "answer.q24_2",
+                optional: true
+              },
+              {
+                question: "평소 이용하는 SNS 채널은 무엇인가요?",
+                value: "answer.q24_3",
+                optional: true
+              },
+              {
+                question: "비짓강원 SNS 채널 중 주로 이용하는 채널은 무엇인가요?",
+                value: "answer.q25"
+              },
+              {
+                question: "비짓강원 채널 중 선택하신 채널을 주로 이용하는 이유는 무엇인가요?",
+                value: "answer.q26"
+              },
+              {
+                question: "비짓강원 SNS 채널을 얼마나 자주 이용하시나요?",
+                value: "answer.q27"
+              },
+              {
+                question: "비짓강원 SNS에서 가장 즐겨 보는 콘텐츠는 무엇인가요?",
+                value: "answer.q28"
+              },
+              {
+                question: "비짓강원 SNS에서 여행 정보를 볼 때 가장 선호하는 콘텐츠 형식은 무엇인가요?",
+                value: "answer.q29_1"
+              },
+              {
+                question: "비짓강원 SNS에서 여행 정보를 볼 때 가장 선호하는 콘텐츠 형식은 무엇인가요?",
+                value: "answer.q29_2"
+              },
+              {
+                question: "앞으로 비짓강원 SNS에서 더 자주 보고 싶은 여행 정보는 무엇인가요?",
+                value: "answer.q30"
+              },
+              {
+                question: "비짓강원 SNS에서 새로 보고 싶거나 더 많아졌으면 하는 콘텐츠는 무엇인가요?",
+                value: "answer.q31"
+              },
+              {
+                question: "비짓강원 SNS 콘텐츠를 본 후 강원 여행에 대한 관심은 어떻게 달라졌나요?",
+                value: "answer.q32"
+              },
+              {
+                question: "비짓강원 SNS 콘텐츠는 강원 여행을 계획하는 데 얼마나 도움이 되나요?",
+                value: "answer.q33"
+              },
+              {
+                question: "비짓강원 SNS 채널 이용에 전반적으로 얼마나 만족하시나요?",
+                value: "answer.q34"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "7/9"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              }
+            ],
+            fields: [
+              {
+                question: "비짓강원 SNS 채널을 이용하며 만족한 이유는 무엇인가요?",
+                value: "answer.q35_1",
+                optional: true
+              },
+              {
+                question: "비짓강원 SNS 채널을 이용하며 만족한 이유는 무엇인가요?",
+                value: "answer.q35_2",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "8/9"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              }
+            ],
+            fields: [
+              {
+                question: "비짓강원 SNS 채널을 이용하며 불만족한 이유는 무엇인가요?",
+                value: "answer.q36_1",
+                optional: true
+              },
+              {
+                question: "비짓강원 SNS 채널을 이용하며 불만족한 이유는 무엇인가요?",
+                value: "answer.q36_2",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          }
+        ],
+        form: "form.nsv_survey_reply",
+        expect: [
+          {
+            selector: ".nsv_survey_reply_progress_bar_text",
+            text: "9/9"
+          },
+          {
+            selector: "#nsv_page_control_submit",
+            text: "제출"
+          }
+        ],
+        fields: [
+          {
+            question: "비짓강원 SNS 채널을 지인에게 추천할 의향이 있나요?",
+            value: "answer.q37"
+          },
+          {
+            question: "앞으로 비짓강원 SNS 채널에서 어떤 점이 개선되면 좋겠나요?",
+            value: "answer.q38_1"
+          },
+          {
+            question: "앞으로 비짓강원 SNS 채널에서 어떤 점이 개선되면 좋겠나요?",
+            value: "answer.q38_2"
+          }
+        ],
+        checks: [],
+        submit: "#nsv_page_control_submit",
+        done: {
+          selector: "body",
+          text: "답변이 제출되었습니다"
+        }
+      }
+    },
+    note: "27일(일)까지. 설문에 답하면 추첨으로 투썸플레이스 아메리카노 기프티콘을 줘요. 인원은 폼 첫 안내에 20명, 응모 정보 화면에 50명으로 적혀 있어요. 발표는 30일(수)이에요.",
+    verifiedAt: "2026-12-23"
   },
   {
     id: "koem-2026-edu-platform-survey",
@@ -1999,10 +3021,590 @@ export const CATALOG: CatalogEvent[] = [
     deadline: "2026-12-31",
     announceDate: "2027-01-08",
     method: "survey",
-    fields: ["name", "phone"],
-    tasks: ["캠페인 영상 3편 보기 (폼 첫 화면에 링크)", "네이버 폼 설문 응답 (주관식 2문항 포함)"],
-    note: "성의 있게 답한 사람 중 추첨해요. 주관식은 기억나는 내용이 없으면 '없음'으로 적어도 돼요. 당첨자에게만 1월 8일 따로 보내요.",
-    verifiedAt: "2026-12-22",
+    fields: [
+      "name",
+      "phone"
+    ],
+    tasks: [],
+    auto: {
+      questions: [
+        {
+          id: "q2",
+          label: "이 설문에 참여하기 전에 〈국가정상화 프로젝트〉를 들어보거나 본 적이 있습니까?",
+          hint: "폼 첫 화면에 캠페인 영상 3편(1분 58초, 40초, 2분 57초) 링크가 있어요. 영상을 보고 답하면 돼요.",
+          maxLength: 3,
+          options: [
+            "예",
+            "아니오"
+          ]
+        },
+        {
+          id: "q3",
+          label: "캠페인 영상을 시청하기 전에 〈국가정상화 프로젝트〉 대해 알고 계셨습니까?",
+          hint: "",
+          maxLength: 3,
+          options: [
+            "예",
+            "아니오"
+          ]
+        },
+        {
+          id: "q4",
+          label: "캠페인 영상에서 다룬 내용은 본인의 일상생활과 관련이 있다고 생각하십니까?",
+          hint: "",
+          maxLength: 3,
+          options: [
+            "예",
+            "아니오"
+          ]
+        },
+        {
+          id: "q5",
+          label: "캠페인 영상에서 다룬 주제는 우리 사회에서 중요하게 논의할 문제라고 생각하십니까?",
+          hint: "",
+          maxLength: 3,
+          options: [
+            "예",
+            "아니오"
+          ]
+        },
+        {
+          id: "q6",
+          label: "정책이나 공공 이슈를 영상으로 소개하는 홍보 방식이 마음에 드십니까?",
+          hint: "'매우 그렇다'부터 '전혀 그렇지 않다'까지 7단계예요.",
+          maxLength: 9,
+          options: [
+            "매우 그렇다",
+            "그렇다",
+            "약간 그렇다",
+            "보통이다",
+            "별로 그렇지 않다",
+            "그렇지 않다",
+            "전혀 그렇지 않다"
+          ]
+        },
+        {
+          id: "q7",
+          label: "캠페인 영상의 내용과 구성이 흥미로웠습니까?",
+          hint: "",
+          maxLength: 9,
+          options: [
+            "매우 그렇다",
+            "그렇다",
+            "약간 그렇다",
+            "보통이다",
+            "별로 그렇지 않다",
+            "그렇지 않다",
+            "전혀 그렇지 않다"
+          ]
+        },
+        {
+          id: "q8",
+          label: "캠페인 영상에서 소개한 정보가 유용했습니까?",
+          hint: "",
+          maxLength: 9,
+          options: [
+            "매우 그렇다",
+            "그렇다",
+            "약간 그렇다",
+            "보통이다",
+            "별로 그렇지 않다",
+            "그렇지 않다",
+            "전혀 그렇지 않다"
+          ]
+        },
+        {
+          id: "q9",
+          label: "시청 전과 비교했을 때, 〈국가정상화 프로젝트〉에 대한 관심이 달라졌습니까?",
+          hint: "",
+          maxLength: 9,
+          options: [
+            "매우 그렇다",
+            "그렇다",
+            "약간 그렇다",
+            "보통이다",
+            "별로 그렇지 않다",
+            "그렇지 않다",
+            "전혀 그렇지 않다"
+          ]
+        },
+        {
+          id: "q10",
+          label: "영상을 시청한 후 관련 정보를 더 찾아보고 싶어졌습니까?",
+          hint: "",
+          maxLength: 9,
+          options: [
+            "매우 그렇다",
+            "그렇다",
+            "약간 그렇다",
+            "보통이다",
+            "별로 그렇지 않다",
+            "그렇지 않다",
+            "전혀 그렇지 않다"
+          ]
+        },
+        {
+          id: "q11",
+          label: "〈대한민국 정상화: 대한민국에 놀라운 '힘'이 깨어났다!〉 영상 에 대해 얼마나 만족하십니까?",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "매우 만족",
+            "만족",
+            "약간 만족",
+            "보통",
+            "별로 만족하지 않음",
+            "만족하지 않음",
+            "전혀 만족하지 않음"
+          ]
+        },
+        {
+          id: "q12",
+          label: "<정상화를 그리다, 숏폼 시리즈>에 대해 얼마나 만족하십니까?",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "매우 만족",
+            "만족",
+            "약간 만족",
+            "보통",
+            "별로 만족하지 않음",
+            "만족하지 않음",
+            "전혀 만족하지 않음"
+          ]
+        },
+        {
+          id: "q13",
+          label: "〈우리 아빠는: 못말리는 울 아빠 열정, 그 끝에는…〉에 대해 얼마나 만족하십니까?",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "매우 만족",
+            "만족",
+            "약간 만족",
+            "보통",
+            "별로 만족하지 않음",
+            "만족하지 않음",
+            "전혀 만족하지 않음"
+          ]
+        },
+        {
+          id: "q14",
+          label: "캠페인에서 제공한 정보를 신뢰하십니까?",
+          hint: "",
+          maxLength: 9,
+          options: [
+            "매우 그렇다",
+            "그렇다",
+            "약간 그렇다",
+            "보통이다",
+            "별로 그렇지 않다",
+            "그렇지 않다",
+            "전혀 그렇지 않다"
+          ]
+        },
+        {
+          id: "q15",
+          label: "영상의 표현 방식이 핵심 메시지를 전달하는 데 효과적이었다고 생각하십니까?",
+          hint: "",
+          maxLength: 9,
+          options: [
+            "매우 그렇다",
+            "그렇다",
+            "약간 그렇다",
+            "보통이다",
+            "별로 그렇지 않다",
+            "그렇지 않다",
+            "전혀 그렇지 않다"
+          ]
+        },
+        {
+          id: "q16",
+          label: "이용하신 기기(PC·모바일 등)로 캠페인 영상을 시청하고 의견을 남기는데 얼마나 만족하십니까?",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "매우 만족",
+            "만족",
+            "약간 만족",
+            "보통",
+            "별로 만족하지 않음",
+            "만족하지 않음",
+            "전혀 만족하지 않음"
+          ]
+        },
+        {
+          id: "q17",
+          label: "캠페인 영상이 영상에서 소개한 주제를 이해하는 데 도움이 되었습니까?",
+          hint: "",
+          maxLength: 9,
+          options: [
+            "매우 그렇다",
+            "그렇다",
+            "약간 그렇다",
+            "보통이다",
+            "별로 그렇지 않다",
+            "그렇지 않다",
+            "전혀 그렇지 않다"
+          ]
+        },
+        {
+          id: "q18",
+          label: "영상의 내용과 메시지 전달 방식을 종합해 볼 때, 이번 캠페인에 얼마나 만족하십니까?",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "매우 만족",
+            "만족",
+            "약간 만족",
+            "보통",
+            "별로 만족하지 않음",
+            "만족하지 않음",
+            "전혀 만족하지 않음"
+          ]
+        },
+        {
+          id: "q19",
+          label: "영상 시청과 설문에 들인 시간과 노력을 고려할 때, 이번 이벤트 참여 방식에 얼마나 만족하십니까?",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "매우 만족",
+            "만족",
+            "약간 만족",
+            "보통",
+            "별로 만족하지 않음",
+            "만족하지 않음",
+            "전혀 만족하지 않음"
+          ]
+        },
+        {
+          id: "q20",
+          label: "시청 전과 비교했을 때, 〈국가정상화 프로젝트〉 관심과 공감이 커졌나요?",
+          hint: "",
+          maxLength: 9,
+          options: [
+            "매우 그렇다",
+            "그렇다",
+            "약간 그렇다",
+            "보통이다",
+            "별로 그렇지 않다",
+            "그렇지 않다",
+            "전혀 그렇지 않다"
+          ]
+        },
+        {
+          id: "q21",
+          label: "캠페인 영상에서 기억나는 정책이나 메시지",
+          hint: "정확하지 않아도 돼요. 없으면 '없음'으로 적어요. 예: \"비정상을 정상으로 만드는 국가정상화 프로젝트 진행 중!\"",
+          multiline: true,
+          maxLength: 2000
+        },
+        {
+          id: "q22",
+          label: "캠페인 영상에서 가장 인상 깊었던 장면이나 문구",
+          hint: "대략 글로 적어요. 없으면 '없음'으로 적어요. 예: \"모나리자가 하천계곡 불법시설물 청소하는 장면\"",
+          multiline: true,
+          maxLength: 2000
+        },
+        {
+          id: "q23",
+          label: "영상에서 다룬 주제와 관련해 앞으로 어떤 정보를 더 알고 싶으십니까?",
+          hint: "하나만 골라요.",
+          maxLength: 27,
+          options: [
+            "정책을 추진하는 배경과 목적",
+            "현재까지의 추진 내용",
+            "국민의 일상에 어떤 변화가 생기는지 보여주는 사례",
+            "앞으로의 계획과 일정",
+            "국민이 의견을 내거나 참여할 수 있는 방법",
+            "추가로 알고 싶은 정보가 없음",
+            "기타"
+          ]
+        },
+        {
+          id: "q24",
+          label: "귀하의 성별은 무엇입니까?",
+          hint: "",
+          maxLength: 7,
+          options: [
+            "남성",
+            "여성",
+            "응답하지 않음"
+          ],
+          personal: true
+        },
+        {
+          id: "q25",
+          label: "귀하의 연령대는 어떻게 되십니까?",
+          hint: "",
+          maxLength: 7,
+          options: [
+            "10대",
+            "20대",
+            "30대",
+            "40대",
+            "50대",
+            "60대",
+            "70대 이상",
+            "응답하지 않음"
+          ],
+          personal: true
+        },
+        {
+          id: "q26",
+          label: "현재 거주하시는 지역은 어디입니까?",
+          hint: "",
+          maxLength: 7,
+          options: [
+            "서울",
+            "부산",
+            "대구",
+            "인천",
+            "광주",
+            "대전",
+            "울산",
+            "세종",
+            "경기",
+            "강원",
+            "충북",
+            "충남",
+            "전북",
+            "전남",
+            "경북",
+            "경남",
+            "제주",
+            "해외",
+            "응답하지 않음"
+          ],
+          personal: true
+        },
+        {
+          id: "q27",
+          label: "캠페인에서 좋았던 점이나 개선할 점",
+          hint: "비워도 돼요.",
+          multiline: true,
+          maxLength: 2000,
+          optional: true
+        }
+      ],
+      consents: [
+        {
+          label: "개인정보 수집·이용에 동의해요",
+          detail: "항목: 이름, 연락처. 목적: 이벤트 참여자 확인과 당첨자 안내. 보관: 당첨자 발표 후 1개월."
+        }
+      ],
+      recipe: {
+        url: "https://form.naver.com/response/ELzF1DEjgGU",
+        pages: [
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "1/5"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              }
+            ],
+            fields: [],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "2/5"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              }
+            ],
+            fields: [
+              {
+                question: "이 설문에 참여하기 전에 〈국가정상화 프로젝트〉를 들어보거나 본 적이 있습니까?",
+                value: "answer.q2"
+              },
+              {
+                question: "캠페인 영상을 시청하기 전에 〈국가정상화 프로젝트〉 대해 알고 계셨습니까?",
+                value: "answer.q3"
+              },
+              {
+                question: "캠페인 영상에서 다룬 내용은 본인의 일상생활과 관련이 있다고 생각하십니까?",
+                value: "answer.q4"
+              },
+              {
+                question: "캠페인 영상에서 다룬 주제는 우리 사회에서 중요하게 논의할 문제라고 생각하십니까?",
+                value: "answer.q5"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "3/5"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              }
+            ],
+            fields: [
+              {
+                question: "정책이나 공공 이슈를 영상으로 소개하는 홍보 방식이 마음에 드십니까?",
+                value: "answer.q6"
+              },
+              {
+                question: "캠페인 영상의 내용과 구성이 흥미로웠습니까?",
+                value: "answer.q7"
+              },
+              {
+                question: "캠페인 영상에서 소개한 정보가 유용했습니까?",
+                value: "answer.q8"
+              },
+              {
+                question: "시청 전과 비교했을 때, 〈국가정상화 프로젝트〉에 대한 관심이 달라졌습니까?",
+                value: "answer.q9"
+              },
+              {
+                question: "영상을 시청한 후 관련 정보를 더 찾아보고 싶어졌습니까?",
+                value: "answer.q10"
+              },
+              {
+                question: "〈대한민국 정상화: 대한민국에 놀라운 '힘'이 깨어났다!〉 영상 에 대해 얼마나 만족하십니까?",
+                value: "answer.q11"
+              },
+              {
+                question: "<정상화를 그리다, 숏폼 시리즈>에 대해 얼마나 만족하십니까?",
+                value: "answer.q12"
+              },
+              {
+                question: "〈우리 아빠는: 못말리는 울 아빠 열정, 그 끝에는…〉에 대해 얼마나 만족하십니까?",
+                value: "answer.q13"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "4/5"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              }
+            ],
+            fields: [
+              {
+                question: "캠페인에서 제공한 정보를 신뢰하십니까?",
+                value: "answer.q14"
+              },
+              {
+                question: "영상의 표현 방식이 핵심 메시지를 전달하는 데 효과적이었다고 생각하십니까?",
+                value: "answer.q15"
+              },
+              {
+                question: "이용하신 기기(PC·모바일 등)로 캠페인 영상을 시청하고 의견을 남기는데 얼마나 만족하십니까?",
+                value: "answer.q16"
+              },
+              {
+                question: "캠페인 영상이 영상에서 소개한 주제를 이해하는 데 도움이 되었습니까?",
+                value: "answer.q17"
+              },
+              {
+                question: "영상의 내용과 메시지 전달 방식을 종합해 볼 때, 이번 캠페인에 얼마나 만족하십니까?",
+                value: "answer.q18"
+              },
+              {
+                question: "영상 시청과 설문에 들인 시간과 노력을 고려할 때, 이번 이벤트 참여 방식에 얼마나 만족하십니까?",
+                value: "answer.q19"
+              },
+              {
+                question: "시청 전과 비교했을 때, 〈국가정상화 프로젝트〉 관심과 공감이 커졌나요?",
+                value: "answer.q20"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          }
+        ],
+        form: "form.nsv_survey_reply",
+        expect: [
+          {
+            selector: ".nsv_survey_reply_progress_bar_text",
+            text: "5/5"
+          },
+          {
+            selector: "#nsv_page_control_submit",
+            text: "제출"
+          }
+        ],
+        fields: [
+          {
+            question: "캠페인 영상에서 소개한 정책이나 메시지 중 기억나는 내용이 있다면 적어주세요.",
+            value: "answer.q21"
+          },
+          {
+            question: "캠페인 영상에서 가장 인상 깊었던 장면이나 문구는 무엇인가요?",
+            value: "answer.q22"
+          },
+          {
+            question: "영상에서 다룬 주제와 관련해 앞으로 어떤 정보를 더 알고 싶으십니까?",
+            value: "answer.q23"
+          },
+          {
+            question: "귀하의 성별은 무엇입니까?",
+            value: "answer.q24"
+          },
+          {
+            question: "귀하의 연령대는 어떻게 되십니까?",
+            value: "answer.q25"
+          },
+          {
+            question: "현재 거주하시는 지역은 어디입니까?",
+            value: "answer.q26"
+          },
+          {
+            question: "이번 캠페인에서 좋았던 점이나 앞으로 개선했으면 하는 점이 있다면 자유롭게 적어주세요.",
+            value: "answer.q27",
+            optional: true
+          },
+          {
+            question: "참여자 이름을 입력해 주세요.",
+            value: "profile.name"
+          },
+          {
+            question: "당첨 안내와 경품을 받으실 휴대전화 번호를 입력해 주세요.",
+            value: "profile.phone"
+          }
+        ],
+        checks: [
+          {
+            selector: "#nsv-survey-question-personal-info-agree-v2-28-0"
+          }
+        ],
+        submit: "#nsv_page_control_submit",
+        done: {
+          selector: "body",
+          text: "답변이 제출되었습니다"
+        }
+      }
+    },
+    note: "31일(목)까지. 캠페인 영상 3편(폼 첫 화면에 링크)을 보고 설문에 답하면, 성의 있게 답한 사람 중 추첨으로 장보기 상품권 1만 원 5명, 문화상품권 5천 원 20명, 편의점 이용권 2천 원 175명에게 줘요. 주관식은 기억나는 내용이 없으면 '없음'으로 적어도 돼요. 당첨자에게만 1월 8일(금) 따로 보내요.",
+    verifiedAt: "2026-12-23"
   },
   {
     id: "suncheon-2026-newsletter-survey",
@@ -5644,12 +7246,94 @@ export const CATALOG: CatalogEvent[] = [
       "phone"
     ],
     tasks: [
-      {
-        text: "전력퀴즈 페이지 아래 '퀴즈 응모'에서 세 문제 풀기",
-        url: "https://kepcoquiz.kr/#quiz"
-      },
-      "다 맞히면 뜨는 응모 창에서 개인정보 동의 후 휴대폰 번호 입력하고 제출"
+      "퀴즈를 다 풀면 뜨는 '전력퀴즈 이벤트 응모' 창에서 개인정보 수집·이용에 동의하고, 휴대폰 번호를 적어 제출"
     ],
+    auto: {
+      questions: [],
+      consents: [
+        {
+          label: "퀴즈 정답을 ② 11년, ① 약 9분, ③ 혁신상 5관왕으로 골라요",
+          detail: "페이지 본문에 '우리나라는 평균 11년에 한 번 정도만 정전을 겪을 만큼', '우리나라의 연간 정전시간은 약 9분', 'CES 2026 혁신상 5관왕'이라고 나와요."
+        }
+      ],
+      recipe: {
+        pages: [
+          {
+            form: "#question-view",
+            expect: [
+              {
+                selector: "body:not(:has(#walla-entry-dialog[open])) #quiz-progress",
+                text: "Quiz 1/3"
+              },
+              {
+                selector: "#quiz-question",
+                text: "우리나라 가정은 평균 몇 년에 한 번 정전을 경험할까요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "#quiz-options",
+                value: "text:② 11년"
+              }
+            ],
+            checks: [],
+            next: "#enter-button"
+          },
+          {
+            form: "#question-view",
+            expect: [
+              {
+                selector: "body:not(:has(#walla-entry-dialog[open])) #quiz-progress",
+                text: "Quiz 2/3"
+              },
+              {
+                selector: "#quiz-question",
+                text: "한국의 연간 정전시간은 몇 분일까요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "#quiz-options",
+                value: "text:① 약 9분"
+              }
+            ],
+            checks: [],
+            next: "#enter-button"
+          },
+          {
+            form: "#question-view",
+            expect: [
+              {
+                selector: "body:not(:has(#walla-entry-dialog[open])) #quiz-progress",
+                text: "Quiz 3/3"
+              },
+              {
+                selector: "#quiz-question",
+                text: "한전이 CES 2026에서 받은 상은 무엇일까요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "#quiz-options",
+                value: "text:③ 혁신상 5관왕"
+              }
+            ],
+            checks: [],
+            next: "#enter-button"
+          }
+        ],
+        form: "#walla-entry-dialog",
+        expect: [
+          {
+            selector: "#walla-entry-dialog[open] #walla-entry-title",
+            text: "전력퀴즈 이벤트 응모"
+          }
+        ],
+        fields: [],
+        checks: [],
+        stopBeforeSubmit: true
+      }
+    },
     answers: [
       {
         label: "Quiz 1 (가정의 평균 정전 주기)",
@@ -5727,13 +7411,175 @@ export const CATALOG: CatalogEvent[] = [
     deadlineTime: "12:00",
     announceDate: "",
     method: "vote",
-    fields: ["phone"],
-    tasks: [
-      "서울시 공무원이 실행한 창의행정 정책 12건 중 1~3개 고르기",
-      "경품 받을 휴대폰 번호를 적고, 경품 발송 업체에 번호 제공 동의",
+    fields: [
+      "phone"
     ],
-    note: "24일 낮 12시까지. 로그인하지 않아도 투표할 수 있어요. 투표한 사람 중 100명을 추첨해 모바일 상품권을 줘요.",
-    verifiedAt: "2026-12-23",
+    tasks: [
+      "채워진 화면에서 '인증번호 받기'를 누르고, 문자로 받은 인증번호를 넣은 뒤 '확인'을 눌러 투표 마치기"
+    ],
+    auto: {
+      questions: [
+        {
+          id: "policy1",
+          label: "가장 우수하다고 생각하는 창의행정 정책",
+          hint: "1개에서 3개까지 고를 수 있어요. 2번째, 3번째는 비워도 되고, 고를 때는 서로 다르게 골라요.",
+          maxLength: 60,
+          options: [
+            "1. 디지털 소외계층을 위한 “120 동행 콜택시”운영",
+            "2. 나만의 육아 도우미 ‘탄생육아 몽땅정보통’운영",
+            "3. 한강·석양 품은 전망대형 졸음쉼터 조성",
+            "4. 전세사기 위험분석 보고서 제공",
+            "5. 북한이탈주민 1인 가구 이웃동행 사업",
+            "6. 시민 건강을 지키는 모바일 앱 ‘찰석’ 개발",
+            "7. AI 기반 개인 맞춤형 집회정보 알림서비스 구축",
+            "8. 전국 최초, 「하수도 원인자부담금 관리시스템」구축",
+            "9. 쓰레기 수거량 측정 스마트 친환경 청소차 개발",
+            "10. 소상공인 금융비용 경감 위한 4종 대책 추진",
+            "11. 시민중심 에너지복지 간소화",
+            "12. 영업운행 중 AI 점검으로 지하철 안전 UP!「AI 전차선 검측시스템」"
+          ]
+        },
+        {
+          id: "policy2",
+          label: "정책 2",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "1. 디지털 소외계층을 위한 “120 동행 콜택시”운영",
+            "2. 나만의 육아 도우미 ‘탄생육아 몽땅정보통’운영",
+            "3. 한강·석양 품은 전망대형 졸음쉼터 조성",
+            "4. 전세사기 위험분석 보고서 제공",
+            "5. 북한이탈주민 1인 가구 이웃동행 사업",
+            "6. 시민 건강을 지키는 모바일 앱 ‘찰석’ 개발",
+            "7. AI 기반 개인 맞춤형 집회정보 알림서비스 구축",
+            "8. 전국 최초, 「하수도 원인자부담금 관리시스템」구축",
+            "9. 쓰레기 수거량 측정 스마트 친환경 청소차 개발",
+            "10. 소상공인 금융비용 경감 위한 4종 대책 추진",
+            "11. 시민중심 에너지복지 간소화",
+            "12. 영업운행 중 AI 점검으로 지하철 안전 UP!「AI 전차선 검측시스템」"
+          ],
+          optional: true
+        },
+        {
+          id: "policy3",
+          label: "정책 3",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "1. 디지털 소외계층을 위한 “120 동행 콜택시”운영",
+            "2. 나만의 육아 도우미 ‘탄생육아 몽땅정보통’운영",
+            "3. 한강·석양 품은 전망대형 졸음쉼터 조성",
+            "4. 전세사기 위험분석 보고서 제공",
+            "5. 북한이탈주민 1인 가구 이웃동행 사업",
+            "6. 시민 건강을 지키는 모바일 앱 ‘찰석’ 개발",
+            "7. AI 기반 개인 맞춤형 집회정보 알림서비스 구축",
+            "8. 전국 최초, 「하수도 원인자부담금 관리시스템」구축",
+            "9. 쓰레기 수거량 측정 스마트 친환경 청소차 개발",
+            "10. 소상공인 금융비용 경감 위한 4종 대책 추진",
+            "11. 시민중심 에너지복지 간소화",
+            "12. 영업운행 중 AI 점검으로 지하철 안전 UP!「AI 전차선 검측시스템」"
+          ],
+          optional: true
+        },
+        {
+          id: "giftPhone",
+          label: "경품(모바일 상품권)을 받을 휴대폰 번호",
+          hint: "폼이 010-0000-0000 모양으로 적어 달라고 해요.",
+          maxLength: 13,
+          prefill: "{phone.1}-{phone.2}-{phone.3}"
+        }
+      ],
+      consents: [
+        {
+          label: "경품 발송을 위한 개인정보 제3자 제공에 동의해요",
+          detail: "받는 곳: (주)윈큐브마케팅. 항목: 휴대폰 번호. 이벤트가 끝나면 바로 파기해요. 동의하지 않으면 추첨에서 빠져요."
+        },
+        {
+          label: "엠보팅 약관에 모두 동의해요",
+          detail: "투표하기를 누르면 나오는 약관 전체 동의: 14세 이상, 엠보팅 이용약관, 개인정보 제3자 제공, 개인정보 수집·이용 및 제공(모두 필수)."
+        }
+      ],
+      recipe: {
+        pages: [
+          {
+            form: "#gvc_layer",
+            expect: [
+              {
+                selector: "#gvc_layer[style*=block] .layer_pop",
+                text: "로그인 없이도 투표에 참여할 수 있지만"
+              }
+            ],
+            fields: [],
+            checks: [],
+            next: "#gvc_no"
+          },
+          {
+            form: "#main-vote-box",
+            expect: [
+              {
+                selector: "body:not(:has(#gvc_layer[style*=block])) #main-vote-box:not([style*=none]) #vote-btn",
+                text: "투표하기"
+              },
+              {
+                selector: "#voteForm",
+                text: "가장 우수하다고 생각하는 창의행정 정책에 투표해주세요!"
+              },
+              {
+                selector: "#voteForm",
+                text: "개인정보 제3자((주)윈큐브마케팅-휴대폰번호) 제공에 동의"
+              }
+            ],
+            fields: [
+              {
+                selector: "#voteForm ul.vote_select_list:has(input[name=answer_1])",
+                value: "answer.policy1"
+              },
+              {
+                selector: "#voteForm ul.vote_select_list:has(input[name=answer_1])",
+                value: "answer.policy2",
+                optional: true
+              },
+              {
+                selector: "#voteForm ul.vote_select_list:has(input[name=answer_1])",
+                value: "answer.policy3",
+                optional: true
+              },
+              {
+                selector: "textarea[name=sbjct_answer_2]",
+                value: "answer.giftPhone"
+              }
+            ],
+            checks: [
+              {
+                selector: "#answer_3_1"
+              }
+            ],
+            next: "#vote-btn"
+          }
+        ],
+        form: "#noauth-box",
+        expect: [
+          {
+            selector: "#noauth-box:not([style*=none])",
+            text: "모두 동의하셔야만 투표가 가능합니다"
+          }
+        ],
+        fields: [
+          {
+            selector: "#phone_num",
+            value: "profile.phone"
+          }
+        ],
+        checks: [
+          {
+            selector: "#cer_agree"
+          }
+        ],
+        stopBeforeSubmit: true
+      }
+    },
+    note: "24일(목) 낮 12시까지. 로그인하지 않아도 투표할 수 있어요. 투표한 사람 중 100명을 추첨해 모바일 상품권을 줘요. 투표하려면 휴대폰 문자 인증을 한 번 거쳐요.",
+    verifiedAt: "2026-12-23"
   },
   {
     id: "mpb-2026-12-policy-mvp-vote",
@@ -5744,10 +7590,191 @@ export const CATALOG: CatalogEvent[] = [
     deadline: "2026-12-24",
     announceDate: "",
     method: "vote",
-    fields: [],
-    tasks: ["'투표 하기'를 누르고 올해 기획예산처 정책 중 3개 고르기", "경품 받을 정보를 적고 참여 완료"],
-    note: "24일(목)까지. 정책을 꼭 3개 골라야 해요.",
-    verifiedAt: "2026-12-23",
+    fields: [
+      "name",
+      "phone"
+    ],
+    tasks: [],
+    auto: {
+      questions: [
+        {
+          id: "policy1",
+          label: "뽑을 정책 1",
+          hint: "올해 기획예산처 정책 중 성과가 크다고 생각하는 것을 꼭 3개, 서로 다르게 골라요.",
+          maxLength: 60,
+          options: [
+            "국민과 함께 이룬 역대 최대 107조원 지출구조조정",
+            "청년예산 언박싱 : 청년성장단계별 지원예산 조정·편성",
+            "손님·사장님이 함께 체감하는 민생지원 3종 세트",
+            "혼인·출산·양육 3종 패키지 신설",
+            "지방에 더 두텁게, 재정이 지방주도성장을 이끈다",
+            "한국형 자발적 탄소시장 조성",
+            "일자리 양극화 극복 프로젝트 : 좋은 일자리는 늘리고 격차는 낮춥니다",
+            "55년 만에 교육재정의 패러다임 대전환 실현(교부금 산정방식을 시대에 맞게 개편)",
+            "흩어진 재정정보를 한곳에서 한눈에, 「모두의 재정」 구축",
+            "미래대응기금 신설",
+            "통합 재정사업 성과평가",
+            "재정 투자제도 전면 개편 및 적극적 운용",
+            "국고보조금 부정수급 근절",
+            "로또복권 미수령 당첨금 자동 지급",
+            "나라미·살리미와 AI로 소통하는 나라살림 이야기",
+            "국민의 소중한 세금, 법을 만드는 단계부터 지킵니다."
+          ]
+        },
+        {
+          id: "policy2",
+          label: "뽑을 정책 2",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "국민과 함께 이룬 역대 최대 107조원 지출구조조정",
+            "청년예산 언박싱 : 청년성장단계별 지원예산 조정·편성",
+            "손님·사장님이 함께 체감하는 민생지원 3종 세트",
+            "혼인·출산·양육 3종 패키지 신설",
+            "지방에 더 두텁게, 재정이 지방주도성장을 이끈다",
+            "한국형 자발적 탄소시장 조성",
+            "일자리 양극화 극복 프로젝트 : 좋은 일자리는 늘리고 격차는 낮춥니다",
+            "55년 만에 교육재정의 패러다임 대전환 실현(교부금 산정방식을 시대에 맞게 개편)",
+            "흩어진 재정정보를 한곳에서 한눈에, 「모두의 재정」 구축",
+            "미래대응기금 신설",
+            "통합 재정사업 성과평가",
+            "재정 투자제도 전면 개편 및 적극적 운용",
+            "국고보조금 부정수급 근절",
+            "로또복권 미수령 당첨금 자동 지급",
+            "나라미·살리미와 AI로 소통하는 나라살림 이야기",
+            "국민의 소중한 세금, 법을 만드는 단계부터 지킵니다."
+          ]
+        },
+        {
+          id: "policy3",
+          label: "뽑을 정책 3",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "국민과 함께 이룬 역대 최대 107조원 지출구조조정",
+            "청년예산 언박싱 : 청년성장단계별 지원예산 조정·편성",
+            "손님·사장님이 함께 체감하는 민생지원 3종 세트",
+            "혼인·출산·양육 3종 패키지 신설",
+            "지방에 더 두텁게, 재정이 지방주도성장을 이끈다",
+            "한국형 자발적 탄소시장 조성",
+            "일자리 양극화 극복 프로젝트 : 좋은 일자리는 늘리고 격차는 낮춥니다",
+            "55년 만에 교육재정의 패러다임 대전환 실현(교부금 산정방식을 시대에 맞게 개편)",
+            "흩어진 재정정보를 한곳에서 한눈에, 「모두의 재정」 구축",
+            "미래대응기금 신설",
+            "통합 재정사업 성과평가",
+            "재정 투자제도 전면 개편 및 적극적 운용",
+            "국고보조금 부정수급 근절",
+            "로또복권 미수령 당첨금 자동 지급",
+            "나라미·살리미와 AI로 소통하는 나라살림 이야기",
+            "국민의 소중한 세금, 법을 만드는 단계부터 지킵니다."
+          ]
+        }
+      ],
+      consents: [
+        {
+          label: "기획예산처의 개인정보 수집·이용에 동의해요",
+          detail: "받는 곳: 기획예산처 혁신정책담당관. 목적: 이벤트 진행과 경품 추첨, 이벤트 문의. 항목: 이름, 휴대폰 번호, 서비스 이용기록. 보관: 2026년 12월 15일부터 2027년 1월 31일까지."
+        }
+      ],
+      recipe: {
+        pages: [
+          {
+            form: ".popup_bottom",
+            expect: [
+              {
+                selector: ".popup1:not(.off) a.stepBtn",
+                text: "투표 하기"
+              }
+            ],
+            fields: [],
+            checks: [],
+            next: ".popup1:not(.off) a.stepBtn"
+          },
+          {
+            form: ".survey",
+            expect: [
+              {
+                selector: "body:has(.main_pop2.off) .survey:not(.off) .surveyBtn",
+                text: "투표 완료"
+              },
+              {
+                selector: ".survey .tit_wrap",
+                text: "정책 3개 선택"
+              }
+            ],
+            fields: [
+              {
+                selector: ".itemList_target",
+                value: "answer.policy1"
+              },
+              {
+                selector: ".itemList_target",
+                value: "answer.policy2"
+              },
+              {
+                selector: ".itemList_target",
+                value: "answer.policy3"
+              }
+            ],
+            checks: [],
+            next: ".surveyBtn a.complete"
+          }
+        ],
+        form: ".main_pop2",
+        expect: [
+          {
+            selector: ".main_pop2:not(.off) .form_box p",
+            text: "경품 받으실 분의 성함과 연락처를 기입해주세요."
+          },
+          {
+            selector: ".main_pop2 .agree_check",
+            text: "경품 추첨을 위한 개인정보 취급방침에 동의합니다."
+          },
+          {
+            selector: ".main_pop2 textarea",
+            text: "수집 받는 곳: 기획예산처 혁신정책담당관"
+          },
+          {
+            selector: ".main_pop2 a.formBtn",
+            text: "참여 완료"
+          }
+        ],
+        fields: [
+          {
+            selector: "#user_name",
+            value: "profile.name"
+          },
+          {
+            selector: "#phoneNo1",
+            value: "phone.1"
+          },
+          {
+            selector: "#phoneNo2",
+            value: "phone.2"
+          },
+          {
+            selector: "#phoneNo3",
+            value: "phone.3"
+          },
+          {
+            selector: ".main_pop2 textarea",
+            value: "text:개인정보 취급 정책 개인정보 수집, 이용시 동의 안내\n수집 받는 곳: 기획예산처 혁신정책담당관 수집,\n이용 목적: 이벤트 진행 및 경품 추첨, 이벤트 관련 문의 수집,\n이용 항목: 이름, 휴대폰 번호,\n서비스 이용기록 수집 이용 기간: 2026년 12월 15일~2027년 1월 31일 기획예산처 정책 MVP 이벤트 관련하여 사용될 예정이며, 수집 이용 기간이 끝나면 파기 될 예정입니다\n\t\t\t\t\t\t\t"
+          }
+        ],
+        checks: [
+          {
+            selector: "#chkUseYn"
+          }
+        ],
+        submit: ".main_pop2 a.formBtn",
+        done: {
+          selector: ".main_pop3:not(.off) .txt1",
+          text: "참여해주셔서 감사합니다"
+        }
+      }
+    },
+    note: "24일(목)까지. 올해 기획예산처 정책 중 3개를 골라 투표하면, 투표한 사람 중 100명을 추첨해 2만 원 상당 기프티콘을 줘요.",
+    verifiedAt: "2026-12-23"
   },
   {
     id: "kspo-2026-12-cycle-boat-brand-survey",
@@ -5758,10 +7785,505 @@ export const CATALOG: CatalogEvent[] = [
     deadline: "2026-12-24",
     announceDate: "2026-12-30",
     method: "survey",
-    fields: ["name", "phone"],
-    tasks: ["네이버 폼 첫 화면에 이름과 휴대전화 번호를 적고 개인정보 동의", "경륜·경정 브랜드 이미지와 사회공헌 활동에 대한 20문항 답하기"],
-    note: "24일(목)까지. 발표는 30일(수) 예정이에요.",
-    verifiedAt: "2026-12-23",
+    fields: [
+      "name",
+      "phone"
+    ],
+    tasks: [],
+    auto: {
+      questions: [
+        {
+          id: "q5",
+          label: "경륜(자전거 경주) 사업에 대해 들어보시거나 어느 정도로 알고 계신가요?",
+          hint: "Q1~Q20은 ① 전혀 모른다·아니다부터 ⑤ 매우 잘 안다·매우 그렇다까지 골라요.",
+          maxLength: 9,
+          options: [
+            "① 전혀 모른다",
+            "② 모른다",
+            "③ 보통이다",
+            "④ 잘 안다",
+            "⑤ 매우 잘 안다"
+          ]
+        },
+        {
+          id: "q6",
+          label: "경정(모터보트 경주) 사업에 대해 들어보시거나 어느 정도로 알고 계신가요?",
+          hint: "",
+          maxLength: 9,
+          options: [
+            "① 전혀 모른다",
+            "② 모른다",
+            "③ 보통이다",
+            "④ 잘 안다",
+            "⑤ 매우 잘 안다"
+          ]
+        },
+        {
+          id: "q7",
+          label: "경륜 및 경정 사업이 국민체육진흥공단에서 운영하는 공공사업이라는 사실을 들어보시거나 어느 정도로 알고 계신가요?",
+          hint: "",
+          maxLength: 9,
+          options: [
+            "① 전혀 모른다",
+            "② 모른다",
+            "③ 보통이다",
+            "④ 잘 안다",
+            "⑤ 매우 잘 안다"
+          ]
+        },
+        {
+          id: "q8",
+          label: "경륜 및 경정사업을 국민이 함께 즐기고 사회에 기여하는 공공 브랜드로 느끼십니까?",
+          hint: "",
+          maxLength: 8,
+          options: [
+            "① 전혀 아니다",
+            "② 아니다",
+            "③ 보통이다",
+            "④ 그렇다",
+            "⑤ 매우 그렇다"
+          ]
+        },
+        {
+          id: "q9",
+          label: "경륜 및 경정사업이 사회적으로 긍정적인 이미지를 갖고 있다고 생각하십니까?",
+          hint: "",
+          maxLength: 8,
+          options: [
+            "① 전혀 아니다",
+            "② 아니다",
+            "③ 보통이다",
+            "④ 그렇다",
+            "⑤ 매우 그렇다"
+          ]
+        },
+        {
+          id: "q10",
+          label: "경륜 및 경정사업이 공정하고 투명하게 운영된다고 느끼십니까?",
+          hint: "",
+          maxLength: 8,
+          options: [
+            "① 전혀 아니다",
+            "② 아니다",
+            "③ 보통이다",
+            "④ 그렇다",
+            "⑤ 매우 그렇다"
+          ]
+        },
+        {
+          id: "q11",
+          label: "경륜 및 경정사업의 공익적 목적(체육진흥, 스포츠복지향상)에 공감하십니까?",
+          hint: "",
+          maxLength: 8,
+          options: [
+            "① 전혀 아니다",
+            "② 아니다",
+            "③ 보통이다",
+            "④ 그렇다",
+            "⑤ 매우 그렇다"
+          ]
+        },
+        {
+          id: "q12",
+          label: "경륜경정이 사회공헌 활동(기부, 지역지원, 체육활성화, 소외계층 돌봄 등)을 수행하고 있다는 사실을 어느 정도로 알고 계신가요?",
+          hint: "",
+          maxLength: 9,
+          options: [
+            "① 전혀 모른다",
+            "② 모른다",
+            "③ 보통이다",
+            "④ 잘 안다",
+            "⑤ 매우 잘 안다"
+          ]
+        },
+        {
+          id: "q13",
+          label: "경륜경정의 사회공헌 브랜드 ‘온리 바이사이클(On-Re BY CYCLE)’을 들어보시거나 어느 정도로 알고 계십니까?",
+          hint: "",
+          maxLength: 9,
+          options: [
+            "① 전혀 모른다",
+            "② 모른다",
+            "③ 보통이다",
+            "④ 잘 안다",
+            "⑤ 매우 잘 안다"
+          ]
+        },
+        {
+          id: "q14_1",
+          label: "경륜경정의 사회공헌 활동을 어디에서 접했나요?",
+          hint: "여러 개 고를 수 있어요. 2번째, 3번째는 비워도 되고, 고를 때는 서로 다르게 골라요.",
+          maxLength: 12,
+          options: [
+            "전혀 접한 적 없음",
+            "온라인 SNS 홍보",
+            "현장행사·체험 프로그램",
+            "주변 사람을 통해",
+            "TV·뉴스 등 언론매체"
+          ]
+        },
+        {
+          id: "q14_2",
+          label: "접한 곳 2",
+          hint: "",
+          maxLength: 12,
+          options: [
+            "전혀 접한 적 없음",
+            "온라인 SNS 홍보",
+            "현장행사·체험 프로그램",
+            "주변 사람을 통해",
+            "TV·뉴스 등 언론매체"
+          ],
+          optional: true
+        },
+        {
+          id: "q14_3",
+          label: "접한 곳 3",
+          hint: "",
+          maxLength: 12,
+          options: [
+            "전혀 접한 적 없음",
+            "온라인 SNS 홍보",
+            "현장행사·체험 프로그램",
+            "주변 사람을 통해",
+            "TV·뉴스 등 언론매체"
+          ],
+          optional: true
+        },
+        {
+          id: "q15",
+          label: "경륜경정이 수익의 일부를 사용하여 다양한 사회공헌 활동을 수행하는 점에 대해 공감하십니까?",
+          hint: "",
+          maxLength: 8,
+          options: [
+            "① 전혀 아니다",
+            "② 아니다",
+            "③ 보통이다",
+            "④ 그렇다",
+            "⑤ 매우 그렇다"
+          ]
+        },
+        {
+          id: "q16",
+          label: "경륜경정의 사회공헌 활동이 진정성 있고 사회에 도움이 된다고 생각하십니까?",
+          hint: "",
+          maxLength: 8,
+          options: [
+            "① 전혀 아니다",
+            "② 아니다",
+            "③ 보통이다",
+            "④ 그렇다",
+            "⑤ 매우 그렇다"
+          ]
+        },
+        {
+          id: "q17",
+          label: "경륜경정의 사회공헌 활동이 경륜경정 사업에 대한 긍정적 이미지 형성에 기여하고 있다고 생각하십니까?",
+          hint: "",
+          maxLength: 8,
+          options: [
+            "① 전혀 아니다",
+            "② 아니다",
+            "③ 보통이다",
+            "④ 그렇다",
+            "⑤ 매우 그렇다"
+          ]
+        },
+        {
+          id: "q18",
+          label: "공단의 경륜·경정 마케팅은 온라인 실명 건전 구매 활성화에 기여한다.",
+          hint: "",
+          maxLength: 8,
+          options: [
+            "① 전혀 아니다",
+            "② 아니다",
+            "③ 보통이다",
+            "④ 그렇다",
+            "⑤ 매우 그렇다"
+          ]
+        },
+        {
+          id: "q19",
+          label: "공단의 경륜·경정 마케팅은 고객 만족도 제고에 기여한다.",
+          hint: "",
+          maxLength: 8,
+          options: [
+            "① 전혀 아니다",
+            "② 아니다",
+            "③ 보통이다",
+            "④ 그렇다",
+            "⑤ 매우 그렇다"
+          ]
+        },
+        {
+          id: "q20",
+          label: "공단의 경륜·경정 마케팅은 고객 관계 유지 및 지속 이용에 기여한다.",
+          hint: "",
+          maxLength: 8,
+          options: [
+            "① 전혀 아니다",
+            "② 아니다",
+            "③ 보통이다",
+            "④ 그렇다",
+            "⑤ 매우 그렇다"
+          ]
+        },
+        {
+          id: "q21",
+          label: "공단의 경륜·경정 마케팅은 고객 추가 구매 유도에 기여한다.",
+          hint: "",
+          maxLength: 8,
+          options: [
+            "① 전혀 아니다",
+            "② 아니다",
+            "③ 보통이다",
+            "④ 그렇다",
+            "⑤ 매우 그렇다"
+          ]
+        },
+        {
+          id: "q22",
+          label: "공단의 경륜·경정 마케팅은 건전한 합법 사업을 독려하고 불법 베팅 사업을 억제하는데 기여한다.",
+          hint: "",
+          maxLength: 8,
+          options: [
+            "① 전혀 아니다",
+            "② 아니다",
+            "③ 보통이다",
+            "④ 그렇다",
+            "⑤ 매우 그렇다"
+          ]
+        },
+        {
+          id: "q23",
+          label: "경륜 경주는 신뢰할 수 있다.",
+          hint: "",
+          maxLength: 8,
+          options: [
+            "① 전혀 아니다",
+            "② 아니다",
+            "③ 보통이다",
+            "④ 그렇다",
+            "⑤ 매우 그렇다"
+          ]
+        },
+        {
+          id: "q24",
+          label: "경정 경주는 신뢰할 수 있다.",
+          hint: "",
+          maxLength: 8,
+          options: [
+            "① 전혀 아니다",
+            "② 아니다",
+            "③ 보통이다",
+            "④ 그렇다",
+            "⑤ 매우 그렇다"
+          ]
+        }
+      ],
+      consents: [
+        {
+          label: "경품 발송을 위한 개인정보 수집·이용에 동의해요",
+          detail: "받는 곳: 국민체육진흥공단 경륜경정총괄본부. 항목: 이름, 휴대전화 번호. 목적: 참여자 확인, 당첨자 추첨과 경품 발송. 보관: 당첨자 발표와 경품 발송 후 파기. 동의하지 않으면 추첨에서 빠져요."
+        }
+      ],
+      recipe: {
+        url: "https://form.naver.com/response/JrXZLp8092S",
+        pages: [
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "1/5"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              }
+            ],
+            fields: [
+              {
+                question: "경품 응모를 위한 성함을 입력해 주세요.",
+                value: "profile.name"
+              },
+              {
+                question: "경품을 수령할 휴대전화 번호를 입력해 주세요.",
+                value: "profile.phone"
+              },
+              {
+                question: "이벤트 경품 발송을 위한 개인정보 수집 및 이용 동의",
+                value: "text:동의합니다."
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "2/5"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              }
+            ],
+            fields: [
+              {
+                question: "Q1. 경륜(자전거 경주) 사업에 대해 들어보시거나 어느 정도로 알고 계신가요?",
+                value: "answer.q5"
+              },
+              {
+                question: "Q2. 경정(모터보트 경주) 사업에 대해 들어보시거나 어느 정도로 알고 계신가요?",
+                value: "answer.q6"
+              },
+              {
+                question: "Q3. 경륜 및 경정 사업이 국민체육진흥공단에서 운영하는 공공사업이라는 사실을 들어보시거나 어느 정도로 알고",
+                value: "answer.q7"
+              },
+              {
+                question: "Q4. 경륜 및 경정사업을 국민이 함께 즐기고 사회에 기여하는 공공 브랜드로 느끼십니까?",
+                value: "answer.q8"
+              },
+              {
+                question: "Q5. 경륜 및 경정사업이 사회적으로 긍정적인 이미지를 갖고 있다고 생각하십니까?",
+                value: "answer.q9"
+              },
+              {
+                question: "Q6. 경륜 및 경정사업이 공정하고 투명하게 운영된다고 느끼십니까?",
+                value: "answer.q10"
+              },
+              {
+                question: "Q7. 경륜 및 경정사업의 공익적 목적(체육진흥, 스포츠복지향상)에 공감하십니까?",
+                value: "answer.q11"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "3/5"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              }
+            ],
+            fields: [
+              {
+                question: "Q8. 경륜경정이 사회공헌 활동(기부, 지역지원, 체육활성화, 소외계층 돌봄 등)을 수행하고 있다는 사실을 ",
+                value: "answer.q12"
+              },
+              {
+                question: "Q9. 경륜경정의 사회공헌 브랜드 ‘온리 바이사이클(On-Re BY CYCLE)’을 들어보시거나 어느 정도로",
+                value: "answer.q13"
+              },
+              {
+                question: "Q10. 경륜경정의 사회공헌 활동에 대해 어디에서 접하셨습니까? (복수 선택 가능)[ ]",
+                value: "answer.q14_1"
+              },
+              {
+                question: "Q10. 경륜경정의 사회공헌 활동에 대해 어디에서 접하셨습니까? (복수 선택 가능)[ ]",
+                value: "answer.q14_2",
+                optional: true
+              },
+              {
+                question: "Q10. 경륜경정의 사회공헌 활동에 대해 어디에서 접하셨습니까? (복수 선택 가능)[ ]",
+                value: "answer.q14_3",
+                optional: true
+              },
+              {
+                question: "Q11. 경륜경정이 수익의 일부를 사용하여 다양한 사회공헌 활동을 수행하는 점에 대해 공감하십니까?",
+                value: "answer.q15"
+              },
+              {
+                question: "Q12. 경륜경정의 사회공헌 활동이 진정성 있고 사회에 도움이 된다고 생각하십니까?",
+                value: "answer.q16"
+              },
+              {
+                question: "Q13. 경륜경정의 사회공헌 활동이 경륜경정 사업에 대한 긍정적 이미지 형성에 기여하고 있다고 생각하십니까?",
+                value: "answer.q17"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "4/5"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              }
+            ],
+            fields: [
+              {
+                question: "Q14. 공단의 경륜·경정 마케팅은 온라인 실명 건전 구매 활성화에 기여한다.",
+                value: "answer.q18"
+              },
+              {
+                question: "Q15. 공단의 경륜·경정 마케팅은 고객 만족도 제고에 기여한다.",
+                value: "answer.q19"
+              },
+              {
+                question: "Q16. 공단의 경륜·경정 마케팅은 고객 관계 유지 및 지속 이용에 기여한다.",
+                value: "answer.q20"
+              },
+              {
+                question: "Q17. 공단의 경륜·경정 마케팅은 고객 추가 구매 유도에 기여한다.",
+                value: "answer.q21"
+              },
+              {
+                question: "Q18. 공단의 경륜·경정 마케팅은 건전한 합법 사업을 독려하고 불법 베팅 사업을 억제하는데 기여한다.",
+                value: "answer.q22"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          }
+        ],
+        form: "form.nsv_survey_reply",
+        expect: [
+          {
+            selector: ".nsv_survey_reply_progress_bar_text",
+            text: "5/5"
+          },
+          {
+            selector: "#nsv_page_control_submit",
+            text: "제출"
+          }
+        ],
+        fields: [
+          {
+            question: "Q19. 경륜 경주는 신뢰할 수 있다.",
+            value: "answer.q23"
+          },
+          {
+            question: "Q20. 경정 경주는 신뢰할 수 있다.",
+            value: "answer.q24"
+          }
+        ],
+        checks: [],
+        submit: "#nsv_page_control_submit",
+        done: {
+          selector: "body",
+          text: "답변이 제출되었습니다"
+        }
+      }
+    },
+    note: "24일(목)까지. 20문항 설문에 답하면 추첨으로 200명에게 네이버페이 포인트 5,000원을 줘요. 발표는 30일(수) 예정이에요.",
+    verifiedAt: "2026-12-23"
   },
   {
     id: "kh-2026-12-intangible-heritage-survey",
@@ -5790,10 +8312,187 @@ export const CATALOG: CatalogEvent[] = [
     deadline: "2026-12-27",
     announceDate: "",
     method: "vote",
-    fields: ["email"],
-    tasks: ["네이버 폼에서 올해 가장 좋았던 지원사업에 투표", "경품 받을 이메일 적기"],
-    note: "27일(일)까지. 따로 발표하지 않고 29일(화)에 당첨자에게 이메일로 경품을 보내요.",
-    verifiedAt: "2026-12-23",
+    fields: [
+      "name",
+      "email"
+    ],
+    tasks: [],
+    auto: {
+      questions: [
+        {
+          id: "q2",
+          label: "올해 가장 인상 깊었던 부산경제진흥원 지원사업",
+          hint: "부산경제진흥원 12월 뉴스레터에서 사업별 성과를 볼 수 있어요.",
+          maxLength: 33,
+          options: [
+            "01. 산단 근로자 문화향유 확대 – 부네치아 낙낙데이",
+            "02. 반려동물 친화 파트너스 데이",
+            "03. 살려야 한다 민생, 소상공인 매출 300억 원의 반격",
+            "04. 청년이 있는 곳으로! 찾아가는 청년사업",
+            "05. 청년이 함께 만드는 부산청년주간",
+            "06. 지역산업과 일자리를 잇는 맞춤형 고용지원",
+            "07. 부산청년 메가(MEGA) 채용박람회",
+            "08. 부산기업, 세계로! 해외바이어 수출 상담",
+            "09. 중앙부처 공모사업 3관왕 달성"
+          ]
+        },
+        {
+          id: "q3_1",
+          label: "그 사업을 고른 이유",
+          hint: "꼭 2개를 서로 다르게 골라요.",
+          maxLength: 32,
+          options: [
+            "부산 시민의 일상과 삶의 질 향상에 도움이 되는 사업이라서",
+            "지역경제 활성화 및 기업·소상공인 성장에 기여해서",
+            "청년 지원 및 일자리 창출에 기여해서",
+            "사업의 구체적인 성과와 실적이 인상 깊어서",
+            "사업의 추진 취지와 사회적 가치에 공감해서",
+            "사업의 참신함과 향후 발전 가능성이 기대되어서",
+            "사업성과가 이해하기 쉽고 인상 깊게 전달되어서"
+          ]
+        },
+        {
+          id: "q3_2",
+          label: "고른 이유 2",
+          hint: "",
+          maxLength: 32,
+          options: [
+            "부산 시민의 일상과 삶의 질 향상에 도움이 되는 사업이라서",
+            "지역경제 활성화 및 기업·소상공인 성장에 기여해서",
+            "청년 지원 및 일자리 창출에 기여해서",
+            "사업의 구체적인 성과와 실적이 인상 깊어서",
+            "사업의 추진 취지와 사회적 가치에 공감해서",
+            "사업의 참신함과 향후 발전 가능성이 기대되어서",
+            "사업성과가 이해하기 쉽고 인상 깊게 전달되어서"
+          ]
+        },
+        {
+          id: "q4",
+          label: "부산경제진흥원에 남길 응원 메시지",
+          hint: "올해 성과에 대한 응원이나 2027년에 바라는 점을 자유롭게 적어요. 이름, 연락처 같은 개인정보는 적지 않아요.",
+          multiline: true,
+          maxLength: 2000
+        }
+      ],
+      consents: [
+        {
+          label: "경품 이벤트 추첨에 참여해요",
+          detail: "'네, 경품 이벤트에 참여하겠습니다'로 답해요. '아니요'를 고르면 개인정보 없이 투표만 하고 끝나요."
+        },
+        {
+          label: "부산경제진흥원의 개인정보 수집·이용과 처리 위탁에 동의해요",
+          detail: "항목: 이름, 이메일 주소. 목적: 중복 참여 확인, 당첨자 선정과 안내, 경품 발송. 보관: 이벤트 참여 후 1달. 처리 위탁: (주)옹골찬사람들(이벤트 집계, 당첨자 선정, 경품 발송)."
+        }
+      ],
+      recipe: {
+        url: "https://form.naver.com/response/ACscBoq8Alf",
+        pages: [
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "1/4"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              }
+            ],
+            fields: [],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "2/4"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              }
+            ],
+            fields: [
+              {
+                question: "2026년 부산경제진흥원의 주요 성과 중 가장 인상 깊었던 지원사업은 무엇인가요?",
+                value: "answer.q2"
+              },
+              {
+                question: "해당 지원사업을 BEST 지원사업으로 선택한 이유는 무엇인가요?",
+                value: "answer.q3_1"
+              },
+              {
+                question: "해당 지원사업을 BEST 지원사업으로 선택한 이유는 무엇인가요?",
+                value: "answer.q3_2"
+              },
+              {
+                question: "부산경제진흥원에 따뜻한 응원의 메시지를 남겨주세요! 💌",
+                value: "answer.q4"
+              },
+              {
+                question: "경품 이벤트 추첨에 참여하시겠습니까?",
+                value: "text:네, 경품 이벤트에 참여하겠습니다."
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "3/4"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              }
+            ],
+            fields: [
+              {
+                question: "개인정보 수집 및 위탁 이용 안내에 동의하시나요?",
+                value: "text:네, 동의합니다. (이벤트 응모)"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          }
+        ],
+        form: "form.nsv_survey_reply",
+        expect: [
+          {
+            selector: ".nsv_survey_reply_progress_bar_text",
+            text: "4/4"
+          },
+          {
+            selector: "#nsv_page_control_submit",
+            text: "제출"
+          }
+        ],
+        fields: [
+          {
+            question: "성함을 입력해 주세요",
+            value: "profile.name"
+          },
+          {
+            question: "이메일 주소를 입력해 주세요",
+            value: "profile.email"
+          }
+        ],
+        checks: [],
+        submit: "#nsv_page_control_submit",
+        done: {
+          selector: "body",
+          text: "답변이 제출되었습니다"
+        }
+      }
+    },
+    note: "27일(일)까지. 올해 가장 좋았던 지원사업에 투표하면 20명을 추첨해 투썸플레이스 케이크와 커피를 줘요. 따로 발표하지 않고 29일(화)에 당첨자에게 이메일로 경품을 보내요.",
+    verifiedAt: "2026-12-23"
   },
   {
     id: "ebs-2026-12-customer-satisfaction-survey",
@@ -5833,10 +8532,74 @@ export const CATALOG: CatalogEvent[] = [
     deadlineTime: "18:00",
     announceDate: "2027-01-06",
     method: "comment",
-    fields: ["name", "phone"],
-    tasks: ["이벤트 페이지에 축하의 한마디 쓰기", "이름과 휴대전화 번호를 적고 개인정보 동의"],
-    note: "31일(목) 오후 6시까지. 1인 1회만 참여할 수 있어요. 이름은 일부 가려져 댓글과 함께 홈페이지에 보여요.",
-    verifiedAt: "2026-12-23",
+    fields: [
+      "name",
+      "phone"
+    ],
+    tasks: [],
+    auto: {
+      questions: [
+        {
+          id: "message",
+          label: "새 홈페이지 오픈 축하의 한마디",
+          hint: "100자까지 적을 수 있어요. 이름 일부를 가린 채 댓글과 함께 홈페이지에 보여요.",
+          multiline: true,
+          maxLength: 100
+        }
+      ],
+      consents: [
+        {
+          label: "국립항공박물관의 개인정보 수집·이용에 동의해요",
+          detail: "목적: 이벤트 운영, 당첨자 선정과 경품 발송. 항목: 이름, 휴대전화 번호. 보관: 2026년 12월 21일부터 2027년 1월 31일까지. 이름은 일부 가려져 댓글과 함께 홈페이지에 공개되고, 휴대전화 번호는 공개되지 않아요."
+        }
+      ],
+      recipe: {
+        form: "#evForm",
+        expect: [
+          {
+            selector: "#evForm",
+            text: "축하의 한마디"
+          },
+          {
+            selector: "#evForm",
+            text: "수집 및 이용 목적 : 이벤트 운영, 당첨자 선정 및 경품 발송"
+          },
+          {
+            selector: "#evForm label",
+            text: "개인정보 수집 및 이용에 동의합니다. (필수)"
+          },
+          {
+            selector: "#evForm a.btn",
+            text: "등록"
+          }
+        ],
+        fields: [
+          {
+            selector: "#evName",
+            value: "profile.name"
+          },
+          {
+            selector: "#evTel",
+            value: "profile.phone"
+          },
+          {
+            selector: "#evMsg",
+            value: "answer.message"
+          }
+        ],
+        checks: [
+          {
+            selector: "#evAgree"
+          }
+        ],
+        submit: {
+          selector: "a.btn",
+          text: "등록"
+        }
+      }
+    },
+    note: "31일(목) 오후 6시까지. 새 홈페이지 오픈 축하 댓글을 남기면 추첨으로 100명에게 투썸플레이스 아메리카노 모바일 쿠폰을 줘요. 발표는 1월 6일(수)이에요. 1인 1회만 참여할 수 있고, 이름은 일부 가려져 댓글과 함께 홈페이지에 보여요.",
+    verifiedAt: "2026-12-23"
   },
   {
     id: "mofa-2026-12-public-data-demand-survey",
@@ -5876,10 +8639,628 @@ export const CATALOG: CatalogEvent[] = [
     deadline: "2026-12-31",
     announceDate: "",
     method: "comment",
-    fields: [],
-    tasks: ["네이버 폼에서 노동·산업·지역·세대·사회 격차를 줄일 방법을 자유롭게 적기"],
-    note: "31일 밤 12시까지. 1인 1회만 참여할 수 있고, 여러 번 내면 추첨에서 빠져요.",
-    verifiedAt: "2026-12-23",
+    fields: [
+      "phone"
+    ],
+    tasks: [],
+    auto: {
+      questions: [
+        {
+          id: "q8",
+          label: "양극화 완화에서 가장 관심 있는 분야",
+          hint: "고른 분야의 정책과제를 이어서 물어요.",
+          maxLength: 55,
+          options: [
+            "대기업·정규직과 중소기업·비정규직 사이의 임금·복지·안전 격차 줄이기",
+            "산업의 성장 성과가 협력사·지역 등으로 이어지고, 중소기업도 경쟁력을 키우도록 돕기",
+            "청년이 정주하고 소상공인이 안심하고 장사하며 모두가 살고 싶은 지역 만들기",
+            "청년·중장년·어르신이 일자리와 생활에서 겪는 어려움을 줄이고 서로의 경험과 능력을 나누도록 돕기",
+            "갑작스러운 위기와 돌봄 부족으로 생활이 어려운 사람을 돕고 일을 통해 스스로 생활할 기회를 넓혀주기"
+          ]
+        },
+        {
+          id: "q9_1",
+          label: "관심 있는 정책과제: 임금·복지·안전 격차",
+          hint: "앞에서 이 분야를 골랐을 때만 1개 이상 골라요(여러 개 가능, 서로 다르게). 다른 분야를 골랐으면 비워 둬요.",
+          maxLength: 31,
+          options: [
+            "원하청 상생 모델 발전을 통한 임금·복지·안전 격차 완화",
+            "일의 가치·숙련을 반영한 임금체계 개선",
+            "플랫폼 노동자·프리랜서 등의 권리 보호"
+          ],
+          optional: true
+        },
+        {
+          id: "q9_2",
+          label: "임금·복지·안전 격차 정책과제 2",
+          hint: "",
+          maxLength: 31,
+          options: [
+            "원하청 상생 모델 발전을 통한 임금·복지·안전 격차 완화",
+            "일의 가치·숙련을 반영한 임금체계 개선",
+            "플랫폼 노동자·프리랜서 등의 권리 보호"
+          ],
+          optional: true
+        },
+        {
+          id: "q9_3",
+          label: "임금·복지·안전 격차 정책과제 3",
+          hint: "",
+          maxLength: 31,
+          options: [
+            "원하청 상생 모델 발전을 통한 임금·복지·안전 격차 완화",
+            "일의 가치·숙련을 반영한 임금체계 개선",
+            "플랫폼 노동자·프리랜서 등의 권리 보호"
+          ],
+          optional: true
+        },
+        {
+          id: "q10_1",
+          label: "관심 있는 정책과제: 산업·기업 격차",
+          hint: "앞에서 이 분야를 골랐을 때만 1개 이상 골라요(여러 개 가능, 서로 다르게). 다른 분야를 골랐으면 비워 둬요.",
+          maxLength: 36,
+          options: [
+            "반도체 성장 성과의 온기를 협력사·지역 등으로 확산",
+            "전통 제조업 공정 개선·숙련 인력 확보와 중소기업 AI 전환 지원",
+            "납품대금 제때·제값 지급 등 대·중소 상생 거래 환경 조성"
+          ],
+          optional: true
+        },
+        {
+          id: "q10_2",
+          label: "산업·기업 격차 정책과제 2",
+          hint: "",
+          maxLength: 36,
+          options: [
+            "반도체 성장 성과의 온기를 협력사·지역 등으로 확산",
+            "전통 제조업 공정 개선·숙련 인력 확보와 중소기업 AI 전환 지원",
+            "납품대금 제때·제값 지급 등 대·중소 상생 거래 환경 조성"
+          ],
+          optional: true
+        },
+        {
+          id: "q10_3",
+          label: "산업·기업 격차 정책과제 3",
+          hint: "",
+          maxLength: 36,
+          options: [
+            "반도체 성장 성과의 온기를 협력사·지역 등으로 확산",
+            "전통 제조업 공정 개선·숙련 인력 확보와 중소기업 AI 전환 지원",
+            "납품대금 제때·제값 지급 등 대·중소 상생 거래 환경 조성"
+          ],
+          optional: true
+        },
+        {
+          id: "q11_1",
+          label: "관심 있는 정책과제: 지역 격차",
+          hint: "앞에서 이 분야를 골랐을 때만 1개 이상 골라요(여러 개 가능, 서로 다르게). 다른 분야를 골랐으면 비워 둬요.",
+          maxLength: 65,
+          options: [
+            "청년이 정주하는 지방 기회 도시 만들기(5극 3특 지역 전략산업 연계 일자리 창출 및 주거·교육·의료·돌봄 등 확충)",
+            "지방정부 주도의 지역 맞춤형 소득·자립 기반 및 기본 생활 서비스 보장",
+            "소상공인 경쟁력 제고, 사회안전망 강화, 지역 소비·상권 활성화"
+          ],
+          optional: true
+        },
+        {
+          id: "q11_2",
+          label: "지역 격차 정책과제 2",
+          hint: "",
+          maxLength: 65,
+          options: [
+            "청년이 정주하는 지방 기회 도시 만들기(5극 3특 지역 전략산업 연계 일자리 창출 및 주거·교육·의료·돌봄 등 확충)",
+            "지방정부 주도의 지역 맞춤형 소득·자립 기반 및 기본 생활 서비스 보장",
+            "소상공인 경쟁력 제고, 사회안전망 강화, 지역 소비·상권 활성화"
+          ],
+          optional: true
+        },
+        {
+          id: "q11_3",
+          label: "지역 격차 정책과제 3",
+          hint: "",
+          maxLength: 65,
+          options: [
+            "청년이 정주하는 지방 기회 도시 만들기(5극 3특 지역 전략산업 연계 일자리 창출 및 주거·교육·의료·돌봄 등 확충)",
+            "지방정부 주도의 지역 맞춤형 소득·자립 기반 및 기본 생활 서비스 보장",
+            "소상공인 경쟁력 제고, 사회안전망 강화, 지역 소비·상권 활성화"
+          ],
+          optional: true
+        },
+        {
+          id: "q12_1",
+          label: "관심 있는 정책과제: 세대 격차",
+          hint: "앞에서 이 분야를 골랐을 때만 1개 이상 골라요(여러 개 가능, 서로 다르게). 다른 분야를 골랐으면 비워 둬요.",
+          maxLength: 36,
+          options: [
+            "청년의 취업·주거비 부담 완화·자산형성 지원으로 자립기반 강화",
+            "중장년의 경험과 청년의 디지털 역량 등을 결합한 세대 동행 일자리",
+            "어르신의 지역 내 돌봄·진료·금융·디지털 등 이용 편의·안전 제고",
+            "국민의 AI 활용 역량과 생활정보·공공서비스 이용 편의 제고"
+          ],
+          optional: true
+        },
+        {
+          id: "q12_2",
+          label: "세대 격차 정책과제 2",
+          hint: "",
+          maxLength: 36,
+          options: [
+            "청년의 취업·주거비 부담 완화·자산형성 지원으로 자립기반 강화",
+            "중장년의 경험과 청년의 디지털 역량 등을 결합한 세대 동행 일자리",
+            "어르신의 지역 내 돌봄·진료·금융·디지털 등 이용 편의·안전 제고",
+            "국민의 AI 활용 역량과 생활정보·공공서비스 이용 편의 제고"
+          ],
+          optional: true
+        },
+        {
+          id: "q12_3",
+          label: "세대 격차 정책과제 3",
+          hint: "",
+          maxLength: 36,
+          options: [
+            "청년의 취업·주거비 부담 완화·자산형성 지원으로 자립기반 강화",
+            "중장년의 경험과 청년의 디지털 역량 등을 결합한 세대 동행 일자리",
+            "어르신의 지역 내 돌봄·진료·금융·디지털 등 이용 편의·안전 제고",
+            "국민의 AI 활용 역량과 생활정보·공공서비스 이용 편의 제고"
+          ],
+          optional: true
+        },
+        {
+          id: "q13_1",
+          label: "관심 있는 정책과제: 위기·돌봄 격차",
+          hint: "앞에서 이 분야를 골랐을 때만 1개 이상 골라요(여러 개 가능, 서로 다르게). 다른 분야를 골랐으면 비워 둬요.",
+          maxLength: 39,
+          options: [
+            "위기가구 빈곤 예방 및 취약계층 생계·노후보장",
+            "근로 유인 제고와 소득·자산 형성을 통한 취약계층 자립 촉진",
+            "돌봄 공백 해소, 돌봄 취약지 인프라 확충 및 질 좋은 돌봄일자리 확대"
+          ],
+          optional: true
+        },
+        {
+          id: "q13_2",
+          label: "위기·돌봄 격차 정책과제 2",
+          hint: "",
+          maxLength: 39,
+          options: [
+            "위기가구 빈곤 예방 및 취약계층 생계·노후보장",
+            "근로 유인 제고와 소득·자산 형성을 통한 취약계층 자립 촉진",
+            "돌봄 공백 해소, 돌봄 취약지 인프라 확충 및 질 좋은 돌봄일자리 확대"
+          ],
+          optional: true
+        },
+        {
+          id: "q13_3",
+          label: "위기·돌봄 격차 정책과제 3",
+          hint: "",
+          maxLength: 39,
+          options: [
+            "위기가구 빈곤 예방 및 취약계층 생계·노후보장",
+            "근로 유인 제고와 소득·자산 형성을 통한 취약계층 자립 촉진",
+            "돌봄 공백 해소, 돌봄 취약지 인프라 확충 및 질 좋은 돌봄일자리 확대"
+          ],
+          optional: true
+        },
+        {
+          id: "q14",
+          label: "앞에서 고른 정책과제에 대한 아이디어나 보완할 점",
+          hint: "자유롭게 적어요. 적을 내용이 없으면 '없음'으로 적어요.",
+          multiline: true,
+          maxLength: 2000
+        },
+        {
+          id: "q44",
+          label: "직접 겪은 격차·불평등·양극화 사례",
+          hint: "없으면 '없음'으로 적어요.",
+          multiline: true,
+          maxLength: 2000
+        },
+        {
+          id: "q45",
+          label: "정책으로 추진하면 좋을 아이디어",
+          hint: "없으면 '없음'으로 적어요.",
+          multiline: true,
+          maxLength: 2000
+        },
+        {
+          id: "q66",
+          label: "만 나이",
+          hint: "",
+          maxLength: 6,
+          options: [
+            "15~18세",
+            "19~24세",
+            "25~29세",
+            "30~34세",
+            "35~39세",
+            "40대",
+            "50대",
+            "60대 이상"
+          ],
+          personal: true
+        },
+        {
+          id: "q30",
+          label: "성별",
+          hint: "",
+          maxLength: 2,
+          options: [
+            "남성",
+            "여성",
+            "기타"
+          ],
+          personal: true
+        },
+        {
+          id: "q3",
+          label: "사는 지역",
+          hint: "",
+          maxLength: 19,
+          options: [
+            "수도권(서울, 인천, 경기)",
+            "중부권(대전, 세종, 충북, 충남)",
+            "동남권(부산, 울산, 경남)",
+            "호남권(광주, 전남)",
+            "대경권(대구, 경북)",
+            "강원특별자치도",
+            "전북특별자치도",
+            "제주특별자치도"
+          ],
+          personal: true
+        },
+        {
+          id: "q6",
+          label: "현재 경제활동 상태",
+          hint: "일하고 있으면 사업체 종사자 수를 이어서 물어요.",
+          maxLength: 67,
+          options: [
+            "상용근로자(고용계약기간이 1년 이상이거나 기간의 정함이 없는 근로자)",
+            "임시·일용근로자(고용계약기간이 1년 미만이거나 일 단위로 고용되는 근로자)",
+            "자영업자·사업주·프리랜서 등(사업체를 운영하거나 독립적으로 일하는 사람, 특수고용·플랫폼 종사자 및 무급가족종사자 포함)",
+            "구직자(현재 일자리를 찾고 있는 사람)",
+            "현재 일자리가 없으며 구직활동도 하지 않는 사람(학생, 전업주부, 은퇴자 등)"
+          ],
+          personal: true
+        },
+        {
+          id: "q23",
+          label: "일하는(운영하는) 사업체의 전체 종사자 수",
+          hint: "상용·임시·일용 근로자나 자영업자·프리랜서일 때만 답해요. 아니면 비워 둬요.",
+          maxLength: 15,
+          options: [
+            "5인 미만",
+            "5인 이상 30인 미만",
+            "30인 이상 100인 미만",
+            "100인 이상 300인 미만",
+            "300인 이상",
+            "잘 모름"
+          ],
+          personal: true,
+          optional: true
+        }
+      ],
+      consents: [
+        {
+          label: "경품 응모를 위한 개인정보 수집·이용에 동의해요",
+          detail: "항목: 경품 발송에 필요한 정보(휴대전화 번호 등). 목적: 경품 추첨과 발송. 보관: 경품 발송이 끝나면 바로 파기. 만 14세 미만은 응모할 수 없어요."
+        }
+      ],
+      recipe: {
+        url: "https://form.naver.com/response/Gd9NxO7tNxg",
+        pages: [
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "1/11"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              }
+            ],
+            fields: [],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "2/11"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              }
+            ],
+            fields: [
+              {
+                question: "우리 사회의 양극화 완화와 관련하여 가장 관심 있으신 분야는 어떻게 되십니까?",
+                value: "answer.q8"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "3/11"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              }
+            ],
+            fields: [
+              {
+                question: "대기업·정규직과 중소기업·비정규직 사이의 임금·복지·안전 격차를 줄이기 위해 관심 있는 정책과제는 어떤 것입",
+                value: "answer.q9_1",
+                optional: true
+              },
+              {
+                question: "대기업·정규직과 중소기업·비정규직 사이의 임금·복지·안전 격차를 줄이기 위해 관심 있는 정책과제는 어떤 것입",
+                value: "answer.q9_2",
+                optional: true
+              },
+              {
+                question: "대기업·정규직과 중소기업·비정규직 사이의 임금·복지·안전 격차를 줄이기 위해 관심 있는 정책과제는 어떤 것입",
+                value: "answer.q9_3",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "4/11"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              }
+            ],
+            fields: [
+              {
+                question: "산업의 성장 성과가 협력사·지역 등으로 이어지고, 중소기업도 경쟁력을 키우도록 돕기 위해 관심 있는 정책과제",
+                value: "answer.q10_1",
+                optional: true
+              },
+              {
+                question: "산업의 성장 성과가 협력사·지역 등으로 이어지고, 중소기업도 경쟁력을 키우도록 돕기 위해 관심 있는 정책과제",
+                value: "answer.q10_2",
+                optional: true
+              },
+              {
+                question: "산업의 성장 성과가 협력사·지역 등으로 이어지고, 중소기업도 경쟁력을 키우도록 돕기 위해 관심 있는 정책과제",
+                value: "answer.q10_3",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "5/11"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              }
+            ],
+            fields: [
+              {
+                question: "청년이 정주하고 소상공인이 안심하고 장사하며 모두가 살고 싶은 지역을 만들기 위해 관심 있는 정책과제는 어떤",
+                value: "answer.q11_1",
+                optional: true
+              },
+              {
+                question: "청년이 정주하고 소상공인이 안심하고 장사하며 모두가 살고 싶은 지역을 만들기 위해 관심 있는 정책과제는 어떤",
+                value: "answer.q11_2",
+                optional: true
+              },
+              {
+                question: "청년이 정주하고 소상공인이 안심하고 장사하며 모두가 살고 싶은 지역을 만들기 위해 관심 있는 정책과제는 어떤",
+                value: "answer.q11_3",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "6/11"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              }
+            ],
+            fields: [
+              {
+                question: "청년·중장년·어르신이 일자리와 생활에서 겪는 어려움을 줄이고 서로의 경험과 능력을 나누도록 돕기 위해 관심 ",
+                value: "answer.q12_1",
+                optional: true
+              },
+              {
+                question: "청년·중장년·어르신이 일자리와 생활에서 겪는 어려움을 줄이고 서로의 경험과 능력을 나누도록 돕기 위해 관심 ",
+                value: "answer.q12_2",
+                optional: true
+              },
+              {
+                question: "청년·중장년·어르신이 일자리와 생활에서 겪는 어려움을 줄이고 서로의 경험과 능력을 나누도록 돕기 위해 관심 ",
+                value: "answer.q12_3",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "7/11"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              }
+            ],
+            fields: [
+              {
+                question: "갑작스러운 위기와 돌봄 부족으로 생활이 어려운 사람을 돕고 일을 통해 스스로 생활할 기회를 넓혀주기 위해 관",
+                value: "answer.q13_1",
+                optional: true
+              },
+              {
+                question: "갑작스러운 위기와 돌봄 부족으로 생활이 어려운 사람을 돕고 일을 통해 스스로 생활할 기회를 넓혀주기 위해 관",
+                value: "answer.q13_2",
+                optional: true
+              },
+              {
+                question: "갑작스러운 위기와 돌봄 부족으로 생활이 어려운 사람을 돕고 일을 통해 스스로 생활할 기회를 넓혀주기 위해 관",
+                value: "answer.q13_3",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "8/11"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              }
+            ],
+            fields: [
+              {
+                question: "앞에서 선택한 정책과제에 대한 아이디어나 보완할 점이 있으시면 작성해주십시오.",
+                value: "answer.q14"
+              },
+              {
+                question: "직접 겪은 격차·불평등·양극화 사례가 있으시면 작성해주십시오.",
+                value: "answer.q44"
+              },
+              {
+                question: "정책으로 추진하면 좋을만한 아이디어가 있으시면 작성해주십시오.",
+                value: "answer.q45"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "9/11"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              }
+            ],
+            fields: [
+              {
+                question: "귀하의 만 나이는 어떻게 되십니까?",
+                value: "answer.q66"
+              },
+              {
+                question: "귀하의 성별은 어떻게 되십니까?",
+                value: "answer.q30"
+              },
+              {
+                question: "귀하의 거주 지역은 어떻게 되십니까?",
+                value: "answer.q3"
+              },
+              {
+                question: "현재 귀하의 경제활동 상태는 무엇입니까?",
+                value: "answer.q6"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "10/11"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              }
+            ],
+            fields: [
+              {
+                question: "귀하가 현재 일하는(운영하는) 사업체의 전체 종사자 수는 어떻게 되십니까?",
+                value: "answer.q23",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          }
+        ],
+        form: "form.nsv_survey_reply",
+        expect: [
+          {
+            selector: ".nsv_survey_reply_progress_bar_text",
+            text: "11/11"
+          },
+          {
+            selector: "#nsv_page_control_submit",
+            text: "제출"
+          }
+        ],
+        fields: [
+          {
+            question: "경품 수령을 원하시는 경우 아래 개인정보 수집·이용에 동의해 주십시오",
+            value: "text:동의함"
+          },
+          {
+            question: "경품 응모를 원하시는 경우 개인 휴대전화 번호를 남겨주시기 바랍니다.",
+            value: "profile.phone"
+          }
+        ],
+        checks: [],
+        submit: "#nsv_page_control_submit",
+        done: {
+          selector: "body",
+          text: "답변이 제출되었습니다"
+        }
+      }
+    },
+    note: "31일(목) 밤 12시까지. 양극화를 줄일 방법에 대한 의견을 내면 추첨으로 200명에게 문화상품권 2만 원을 줘요. 1인 1회만 참여할 수 있고, 여러 번 내면 추첨에서 빠져요.",
+    verifiedAt: "2026-12-23"
   },
   {
     id: "khs-2026-12-natural-heritage-of-year-vote",
