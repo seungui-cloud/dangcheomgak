@@ -43,6 +43,11 @@ const isText = (value: Value, max = 5000) => typeof value === "string" && value.
 const isFilled = (value: Value, max = 5000) => isText(value, max) && (value as string).trim() !== "";
 const isDate = (value: Value) => value === "" || (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value));
 const isOptionalFlag = (value: Value) => value === undefined || typeof value === "boolean";
+/** 주관식 칸에 미리 넣을 글자: {} 안은 내 정보나 휴대폰 번호 앞·가운데·끝이어야 한다. */
+const isPrefill = (value: Value) =>
+  isFilled(value, 300) &&
+  [...(value as string).matchAll(/\{([^}]*)\}/g)].every(([, key]) => /^(profile\.[A-Za-z]+|phone\.[123])$/.test(key)) &&
+  /\{[^}]+\}/.test(value as string);
 
 function isHttps(value: Value) {
   if (typeof value !== "string") return false;
@@ -129,6 +134,7 @@ function checkAuto(auto: Value, problem: (message: string) => void) {
         isOptionalFlag(question.multiline) &&
         isOptionalFlag(question.optional) &&
         isOptionalFlag(question.personal) &&
+        (question.prefill === undefined || (question.options === undefined && isPrefill(question.prefill))) &&
         (question.options === undefined ||
           (Array.isArray(question.options) && question.options.length > 0 && question.options.every((option) => isFilled(option, 300))));
       if (!ok) problem(`auto.questions 형식이 맞지 않아요: ${JSON.stringify(question).slice(0, 80)}`);

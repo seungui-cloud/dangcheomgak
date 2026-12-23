@@ -1467,6 +1467,7 @@ export const CATALOG: CatalogEvent[] = [
           label: "이름과 전화번호",
           hint: "폼은 이름과 전화번호를 한 칸에 받아요. 예: 홍길동 010-1234-5678 (당첨자 확인용)",
           maxLength: 60,
+          prefill: "{profile.name} {phone.1}-{phone.2}-{phone.3}",
         },
       ],
       consents: [{ label: "KTX매거진의 개인정보 수집·이용에 동의해요", detail: "항목: 이름, 연락처. 목적: 이벤트 진행과 당첨자 안내. 보관: 당첨자 발표 후 2주." }],

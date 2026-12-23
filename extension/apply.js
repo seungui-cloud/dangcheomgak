@@ -125,6 +125,37 @@ function pickRandomly(questions) {
   }
 }
 
+/**
+ * 무작위로 고른 뒤 다음에 할 곳으로 옮긴다.
+ * 비어 있는 필수 주관식 칸이 있으면 그 칸으로(입력할 수 있게 커서도 둔다), 없으면 체크 안 한 필수 동의로, 다 됐으면 응모 버튼으로.
+ */
+function moveToNext() {
+  const blank = [...$("questions").querySelectorAll("input[type=text], textarea")].find(
+    (input) => input.required && !input.value.trim(),
+  );
+  const consentLeft = consentBoxes.some((box) => box.required && !box.checked);
+  const target = blank ?? (consentLeft ? $("consents").closest("section") : $("primary"));
+  target.scrollIntoView({ behavior: "smooth", block: "center" });
+  if (blank) blank.focus({ preventScroll: true });
+}
+
+/**
+ * 내 정보를 섞어 적는 주관식 칸(prefill)을 고른 사람과 번호로 채운다. 예: 이름과 전화번호를 한 칸에 받는 폼.
+ * 사용자가 고쳐 쓴 칸은 건드리지 않는다.
+ */
+function fillPrefills(profile) {
+  const phone = document.querySelector("input[name=__phone]:checked")?.value ?? profile.phone ?? "";
+  const values = collectValues({ ...profile, phone }, {});
+  for (const input of $("questions").querySelectorAll("[data-prefill]")) {
+    if (input.value && input.value !== input.dataset.filled) continue;
+    const keys = [...input.dataset.prefill.matchAll(/\{([^}]+)\}/g)].map(([, key]) => key);
+    // 값이 하나라도 없으면 채우지 않고 사용자에게 맡긴다.
+    const text = keys.every((key) => values[key]) ? input.dataset.prefill.replace(/\{([^}]+)\}/g, (_, key) => values[key]) : "";
+    input.value = text.slice(0, input.maxLength > 0 ? input.maxLength : undefined);
+    input.dataset.filled = input.value;
+  }
+}
+
 /** 보기가 있는 질문마다 무작위로 고른 보기. 보기가 똑같은 질문들은 서로 다른 보기를 받는다. */
 function randomAnswers(questions) {
   const groups = new Map();
@@ -156,11 +187,12 @@ function render({ title, host, auto }) {
     onclick: () => {
       pickRandomly(auto.questions);
       say("보기를 무작위로 골랐어요. 확인하고 원하면 바꿔 주세요. 다시 누르면 새로 골라요.");
+      moveToNext();
     },
   });
   $("questions").replaceChildren(
     ...(hasOptions ? [random] : []),
-    ...auto.questions.map(({ id, label, hint, multiline, maxLength, options, optional }) => {
+    ...auto.questions.map(({ id, label, hint, multiline, maxLength, options, optional, prefill }) => {
       const title = optional ? `${label} (선택)` : label;
       if (options) {
         return element(
@@ -179,6 +211,7 @@ function render({ title, host, auto }) {
         );
       }
       const input = element(multiline ? "textarea" : "input", { name: id, required: !optional, maxLength });
+      if (prefill) input.dataset.prefill = prefill;
       if (multiline) input.rows = 4;
       else input.type = "text";
       return element("label", { className: "question" }, title, element("small", { textContent: hint }), input);
@@ -238,10 +271,13 @@ async function start() {
     selected = key;
     renderPeople(event, people, submitted, selected, pick);
     renderProfile(event.fields, personOf());
+    fillPrefills(personOf().profile);
     say(submitted.includes(key) ? "이 사람으로 이미 한 번 제출한 이벤트예요. 1인 1회라면 다시 응모하지 마세요." : "");
   }
   render(event);
   pick(selected);
+  // 번호를 바꾸면 그 번호를 넣은 칸도 바꾼다.
+  $("profile").onchange = () => fillPrefills(personOf().profile);
 
   $("form").onsubmit = async (submitEvent) => {
     submitEvent.preventDefault();
