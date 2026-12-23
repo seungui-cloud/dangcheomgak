@@ -25,7 +25,10 @@ test("빈 칸으로 남은 선택 항목은 지운다", () => {
     answers: [{ label: "", text: "", url: "" }],
     auto: {
       ...newAuto("naver"),
-      questions: [{ id: "q1", label: "성별", hint: "", maxLength: 10, options: ["남", " ", "여"], multiline: false, optional: false }],
+      questions: [
+        { id: "q1", label: "성별", hint: "", maxLength: 10, options: ["남", " ", "여"], multiline: false, optional: false, prefill: "{profile.name}" },
+        { id: "q2", label: "연락처", hint: "", maxLength: 50, options: [], prefill: " " },
+      ],
       consents: [{ label: "동의", detail: "", optional: false }],
     },
   };
@@ -39,6 +42,7 @@ test("빈 칸으로 남은 선택 항목은 지운다", () => {
   assert.equal("answers" in event, false);
   assert.deepEqual(event.tasks, ["팔로우"]);
   assert.deepEqual(event.auto.questions[0], { id: "q1", label: "성별", hint: "", maxLength: 10, options: ["남", "여"] });
+  assert.deepEqual(event.auto.questions[1], { id: "q2", label: "연락처", hint: "", maxLength: 50 });
   assert.deepEqual(event.auto.consents[0], { label: "동의", detail: "" });
   assert.deepEqual(event.auto.recipe.checks, [{ selector: "#agree" }]);
   for (const key of ["url", "confirm", "pages"]) assert.equal(key in event.auto.recipe, false, key);

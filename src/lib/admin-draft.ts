@@ -128,6 +128,8 @@ function cleanAuto(auto: AutoApply): AutoApply {
     const cleaned = dropFalse({ ...question }, ["multiline", "optional", "personal"]);
     if (options.length > 0) cleaned.options = options;
     else delete cleaned.options;
+    // 미리 넣을 글자는 보기가 없는 주관식에만 쓴다.
+    if (options.length > 0 || !cleaned.prefill?.trim()) delete cleaned.prefill;
     return cleaned;
   });
   auto.consents = auto.consents.map((consent) => dropFalse({ ...consent }, ["optional"]));

@@ -53,6 +53,14 @@ export function AutoEditor({ auto, onChange }: { auto: AutoApply; onChange: (aut
                 value={(question.options ?? []).join("\n")}
                 onChange={(text) => update({ ...question, options: text.split("\n") })}
               />
+              {!(question.options ?? []).some((option) => option.trim()) && (
+                <Text
+                  label="미리 넣을 글자 (선택)"
+                  hint="{profile.name}, {phone.1}-{phone.2}-{phone.3}처럼 적으면 고른 사람의 정보로 바꿔 넣어요. 이름과 번호를 한 칸에 받는 폼에 써요."
+                  value={question.prefill ?? ""}
+                  onChange={(prefill) => update({ ...question, prefill })}
+                />
+              )}
               <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
                 <div className="w-28">
                   <Text
