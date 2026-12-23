@@ -174,7 +174,7 @@ class MainActivity : ComponentActivity() {
             Sheet.show(
                 this,
                 icon = "🎁",
-                title = getString(R.string.update_allow_title, release.versionName),
+                title = getString(R.string.update_allow_title),
                 message = getString(R.string.update_now_text),
                 primary = getString(R.string.update_now),
                 onPrimary = { startUpdate(release) },
@@ -186,7 +186,7 @@ class MainActivity : ComponentActivity() {
         Sheet.show(
             this,
             icon = "🎁",
-            title = getString(R.string.update_allow_title, release.versionName),
+            title = getString(R.string.update_allow_title),
             message = getString(R.string.update_allow_text),
             primary = getString(R.string.update_allow_button),
             onPrimary = { startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:$packageName".toUri())) },
