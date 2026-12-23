@@ -26,6 +26,8 @@ const release = {
   url: "/app/dangcheomgak.apk",
   sha256: createHash("sha256").update(bytes).digest("hex"),
   minVersionCode,
+  // 광고 1번에 주는 자동 응모 횟수(perView)와 안내 앞에 붙일 말(promo). version.json에서 바꾸면 앱 업데이트 없이 바뀌고, 배포할 때는 그대로 이어 쓴다.
+  ads: previous.ads ?? { perView: 5, promo: "출시 기념으로" },
 };
 writeFileSync("public/app/version.json", `${JSON.stringify(release, null, 2)}\n`);
 console.log(`앱 ${versionName} (${versionCode})을 public/app에 올렸습니다. ${bytes.length.toLocaleString()}바이트`);

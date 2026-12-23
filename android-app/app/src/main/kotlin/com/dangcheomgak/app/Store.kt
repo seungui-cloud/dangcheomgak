@@ -33,6 +33,11 @@ class Store(context: Context) {
         get() = prefs.getString("testerToken", null)
         set(value) = prefs.edit { if (value == null) remove("testerToken") else putString("testerToken", value) }
 
+    /** 광고를 끝까지 보고 받은 자동 응모 횟수 중 남은 것. 접수된 응모 한 건마다 하나씩 쓴다. */
+    var adCredits: Int
+        get() = prefs.getInt("adCredits", 0)
+        set(value) = prefs.edit { putInt("adCredits", value.coerceAtLeast(0)) }
+
     private fun read(key: String) = prefs.getStringSet(key, null).orEmpty().toSet()
     private fun write(key: String, value: Set<String>) = prefs.edit { putStringSet(key, value) }
 }

@@ -254,9 +254,19 @@ function render({ title, host, auto }) {
     $("hint").textContent =
       "누르면 이벤트 페이지가 열려요. 로그인이 필요하면 먼저 로그인해 주세요. 아는 칸을 채운 뒤 멈추니, 남은 칸을 채우고 직접 제출해 주세요.";
   }
-  // 앱은 응모를 시작하기 전에 광고를 보여 준다. 누르기 전에 알린다.
-  if (Platform.adNotice) $("hint").textContent += ` ${Platform.adNotice}`;
   $("form").hidden = false;
+}
+
+/** 앱은 남은 자동 응모 횟수가 없으면 응모를 시작하기 전에 광고를 보여 준다. 누르기 전에 알린다. 확장은 광고가 없다. */
+async function showAdNotice(count) {
+  if (!Platform.adNoticeFor) return;
+  const text = await Platform.adNoticeFor(count).catch(() => "");
+  let note = $("hint").querySelector(".ad-notice");
+  if (!note) {
+    note = element("span", { className: "ad-notice" });
+    $("hint").append(" ", note);
+  }
+  note.textContent = text;
 }
 
 async function start() {
@@ -285,6 +295,7 @@ async function start() {
   }
   render(event);
   pick(selected);
+  showAdNotice(1);
   // 번호를 바꾸면 그 번호를 넣은 칸도 바꾼다.
   $("profile").onchange = () => fillPrefills(personOf().profile);
 
@@ -307,7 +318,7 @@ async function start() {
     const blank = event.auto.questions.find(({ id, optional }) => !optional && !answers[id]);
     if (blank) return say(`"${blank.label}"에 답해 주세요.`);
     // 권한 요청은 클릭 직후에만 할 수 있어 가장 먼저 한다.
-    // 앱은 여기서 광고를 보여 준다. 그동안 다시 누르지 못하게 막는다.
+    // 앱은 남은 자동 응모 횟수가 없으면 여기서 광고를 보여 준다. 그동안 다시 누르지 못하게 막는다.
     $("primary").disabled = true;
     const allowed = await Platform.allow(event).catch((error) => (say(error.message), null));
     if (!allowed) {
@@ -320,6 +331,7 @@ async function start() {
       const agreed = consentBoxes.map((box) => box.checked);
       if (await Platform.apply(event, collectValues(chosen, answers, agreed), person.key)) {
         submitted = [...submitted, person.key];
+        showAdNotice(1);
         const next = people.find((item) => !submitted.includes(item.key) && missingOf(event, item).length === 0);
         if (next) {
           // 다른 사람으로도 응모할 수 있게 답과 동의를 비우고 다음 사람을 골라 둔다.
@@ -367,7 +379,7 @@ function profileOf(person) {
 /**
  * 앱 전용: 자동 응모할 수 있는 이벤트를 한 번에 응모한다.
  * 이벤트 목록, 보낼 내 정보, 무작위로 고른 답, 필수 동의를 한 화면에 모아 보여 주고, 한 번 동의하면 차례로 응모한다.
- * 선택 동의는 하지 않는다(선택 질문도 비워 둔다). 광고는 처음 한 번만 나온다(Platform.allow).
+ * 선택 동의는 하지 않는다(선택 질문도 비워 둔다). 앱은 이벤트마다 Platform.allow를 불러, 남은 자동 응모 횟수가 없을 때만 광고를 보여 준다.
  */
 async function startBulk() {
   const { events: loaded, profile, person: personId, submitted = [] } = await Platform.loadBulk();
@@ -432,13 +444,13 @@ async function startBulk() {
   $("primary").textContent = `동의하고 ${events.length}건 응모하기`;
   $("hint").textContent =
     "누르면 하나씩 차례로 이벤트 페이지를 열어 입력하고 제출해요. 접수 안내를 알아보지 못하는 이벤트는 접수됐는지 물어봐요.";
-  if (Platform.adNotice) $("hint").textContent += ` ${Platform.adNotice}`;
+  showAdNotice(events.length);
   $("form").hidden = false;
 
   $("form").onsubmit = async (submitEvent) => {
     submitEvent.preventDefault();
     $("primary").disabled = true;
-    // 광고는 묶음을 시작할 때 한 번만 나온다.
+    // 앱은 남은 자동 응모 횟수가 없을 때 광고를 보여 준다. 첫 이벤트에서 광고를 끝까지 보지 않으면 시작하지 않는다.
     const allowed = await Platform.allow(events[0]).catch((error) => (say(error.message), null));
     if (!allowed) {
       $("primary").disabled = false;
@@ -450,6 +462,11 @@ async function startBulk() {
     let accepted = 0;
     const problems = [];
     for (const [index, event] of events.entries()) {
+      // 중간에 횟수를 다 쓰면 다음 이벤트 앞에서 광고가 다시 나온다. 끝까지 보지 않으면 남은 이벤트는 멈춘다.
+      if (index > 0 && !(await Platform.allow(event).catch(() => false))) {
+        problems.push("광고를 끝까지 보지 않아 멈췄어요. 목록에서 다시 '한 번에'를 누르면 남은 이벤트를 이어서 응모해요.");
+        break;
+      }
       say(`(${index + 1}/${events.length}) ${event.title} 응모하고 있어요.`, { top: true });
       // 필수 동의만 한 것으로 넘긴다. 선택 동의에 따라 넣는 칸(consent.)은 건너뛴다.
       const agreed = event.auto.consents.map((consent) => !consent.optional);

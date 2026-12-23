@@ -119,6 +119,7 @@ class ApplyActivity : ComponentActivity() {
         when (message.getString("type")) {
             "load" -> load(message.getString("eventId"), respond)
             "loadBulk" -> loadBulk(respond)
+            "adStatus" -> respond(ad.status(), null)
             "ad" -> ad.show { allowed ->
                 if (allowed) respond(true, null) else respond(null, "광고를 끝까지 보면 응모를 시작해요.")
             }
@@ -441,6 +442,8 @@ class ApplyActivity : ComponentActivity() {
         step = Step.IDLE
         expectedConfirm = null
         views.page.root.visibility = View.GONE
+        // 접수된 응모만 광고로 받은 횟수를 쓴다.
+        if (value == true) ad.spend()
         answer(value, error)
     }
 

@@ -67,8 +67,24 @@ object Updater {
     private fun rememberMinimum(context: Context, json: JSONObject) {
         context.getSharedPreferences("update", Context.MODE_PRIVATE).edit {
             putInt("minVersionCode", json.optInt("minVersionCode", 0))
+            // 광고 1번에 주는 자동 응모 횟수와 그 안내 앞에 붙일 말. 앱 업데이트 없이 사이트에서 바꾼다.
+            json.optJSONObject("ads")?.let { ads ->
+                putInt("adPerView", ads.optInt("perView", DEFAULT_AD_PER_VIEW).coerceIn(1, 20))
+                putString("adPromo", ads.optString("promo"))
+            }
         }
     }
+
+    /** 광고 1번을 끝까지 보면 주는 자동 응모 횟수. 마지막으로 받아 둔 값(처음에는 기본값)을 쓴다. */
+    fun adPerView(context: Context) =
+        context.getSharedPreferences("update", Context.MODE_PRIVATE).getInt("adPerView", DEFAULT_AD_PER_VIEW)
+
+    /** 광고 횟수 안내 앞에 붙일 말(예: 출시 기념으로). 없으면 빈 글자 */
+    fun adPromo(context: Context) =
+        context.getSharedPreferences("update", Context.MODE_PRIVATE).getString("adPromo", DEFAULT_AD_PROMO).orEmpty()
+
+    private const val DEFAULT_AD_PER_VIEW = 5
+    private const val DEFAULT_AD_PROMO = "출시 기념으로"
 
     /** 이 앱이 최소 버전보다 낮아 업데이트해야 응모할 수 있는지. 마지막으로 받아 둔 값으로 판단한다(인터넷이 없어도). */
     fun mustUpdate(context: Context) =
