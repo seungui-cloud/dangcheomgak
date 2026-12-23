@@ -260,13 +260,20 @@ function render({ title, host, auto }) {
 /** 앱은 남은 자동 응모 횟수가 없으면 응모를 시작하기 전에 광고를 보여 준다. 누르기 전에 알린다. 확장은 광고가 없다. */
 async function showAdNotice(count) {
   if (!Platform.adNoticeFor) return;
-  const text = await Platform.adNoticeFor(count).catch(() => "");
-  let note = $("hint").querySelector(".ad-notice");
-  if (!note) {
-    note = element("span", { className: "ad-notice" });
-    $("hint").append(" ", note);
+  const notice = await Platform.adNoticeFor(count).catch(() => null);
+  let card = $("adNotice");
+  if (!card) {
+    card = element("div", { id: "adNotice", className: "ad-notice" });
+    $("primary").before(card);
   }
-  note.textContent = text;
+  card.hidden = !notice;
+  if (!notice) return;
+  // 예전 앱은 한 줄 글자로 준다.
+  const { title, detail } = typeof notice === "string" ? { title: notice, detail: "" } : notice;
+  card.replaceChildren(
+    element("span", { className: "ad-icon", textContent: "📺", ariaHidden: "true" }),
+    element("div", {}, element("strong", { textContent: title }), ...(detail ? [element("small", { textContent: detail })] : [])),
+  );
 }
 
 async function start() {
@@ -406,27 +413,28 @@ async function startBulk() {
   const fields = [...new Set(events.flatMap((event) => event.fields))];
   const status = new Map();
 
-  $("host").textContent = `${person.label}(으)로 응모해요`;
-  $("title").textContent = `자동 응모 ${events.length}건 한 번에`;
+  document.body.classList.add("bulk");
+  $("host").textContent = `${person.label} 정보로 응모해요`;
+  $("title").textContent = `미응모 ${events.length}건 자동 응모`;
   // 한 번에 응모할 때는 기본 번호로 낸다.
   renderProfile(fields, { ...person, profile: { ...person.profile, otherPhones: "" } });
+  // 이벤트마다 제목과 경품 한 줄씩만 보여 준다. 응모하는 동안에는 번호 자리에 결과(✅, ⚠️)가 뜬다.
   const renderList = () =>
     $("questions").replaceChildren(
       element("h2", { textContent: "응모할 이벤트" }),
-      ...events.map((event) => {
-        const picked = Object.values(answersOf.get(event.id));
-        const notes = [
-          event.prize,
-          event.deadline && `마감 ${event.deadline.slice(5).replace("-", "/")}`,
-          picked.length > 0 && `고른 답: ${picked.join(", ")}`,
-        ].filter(Boolean);
-        return element(
-          "div",
-          { className: "bulk-event" },
-          element("strong", { textContent: `${status.get(event.id) ?? ""}${event.title}` }),
-          element("small", { textContent: notes.join(" · ") }),
-        );
-      }),
+      element(
+        "ol",
+        { className: "bulk-list" },
+        ...events.map((event, index) =>
+          element(
+            "li",
+            { className: "bulk-event" },
+            element("span", { className: "bulk-mark", textContent: status.get(event.id)?.trim() ?? String(index + 1) }),
+            element("strong", { textContent: event.title }),
+            element("small", { textContent: event.prize }),
+          ),
+        ),
+      ),
     );
   renderList();
   $("questions").hidden = false;
@@ -434,16 +442,31 @@ async function startBulk() {
   const required = events.flatMap((event) => event.auto.consents.filter((consent) => !consent.optional).map((consent) => ({ event, consent })));
   const skipped = events.reduce((count, event) => count + event.auto.consents.filter((consent) => consent.optional).length, 0);
   const agree = element("input", { type: "checkbox", required: true });
-  $("consents").replaceChildren(
-    ...required.map(({ event, consent }) =>
-      element("div", { className: "bulk-consent" }, element("strong", { textContent: `${event.title}: ${consent.label}` }), element("small", { textContent: consent.detail })),
-    ),
+  // 동의 내용은 이벤트별로 접어 둔다. 펼치면 전문을 볼 수 있다.
+  const details = element(
+    "details",
+    { className: "bulk-consents" },
+    element("summary", { textContent: `동의 내용 보기 (필수 ${required.length}개)` }),
+    ...events
+      .filter((event) => required.some((item) => item.event === event))
+      .map((event) =>
+        element(
+          "div",
+          { className: "bulk-consent" },
+          element("strong", { textContent: event.title }),
+          ...required
+            .filter((item) => item.event === event)
+            .map(({ consent }) => element("p", {}, element("b", { textContent: consent.label }), element("small", { textContent: consent.detail }))),
+        ),
+      ),
     ...(skipped > 0 ? [element("p", { className: "hint", textContent: `선택 동의 ${skipped}개는 하지 않고 응모해요.` })] : []),
-    element("label", { className: "consent all" }, agree, element("span", { textContent: `위 ${events.length}건의 필수 동의에 모두 동의해요` })),
+  );
+  $("consents").replaceChildren(
+    element("label", { className: "consent all" }, agree, element("span", { textContent: `${events.length}건의 필수 동의에 모두 동의해요` })),
+    details,
   );
   $("primary").textContent = `동의하고 ${events.length}건 응모하기`;
-  $("hint").textContent =
-    "누르면 하나씩 차례로 이벤트 페이지를 열어 입력하고 제출해요. 접수 안내를 알아보지 못하는 이벤트는 접수됐는지 물어봐요.";
+  $("hint").hidden = true;
   showAdNotice(events.length);
   $("form").hidden = false;
 

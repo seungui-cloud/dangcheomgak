@@ -25,15 +25,16 @@
     loadBulk: () => call("loadBulk"),
     // 남은 자동 응모 횟수가 없으면 보상형 광고를 보여 준다. 끝까지 보지 않으면 그 이유로 거절한다.
     allow: () => call("ad"),
-    // count건을 응모할 때 광고가 어떻게 나오는지 알리는 말. 광고 없는 빌드와 테스터 휴대폰은 빈 글자
+    // count건을 응모할 때 광고가 어떻게 나오는지 알리는 말 { title, detail }. 광고 없는 빌드와 테스터 휴대폰은 null
     adNoticeFor: async (count) => {
       const { enabled, credits, perView, promo } = await call("adStatus");
-      if (!enabled) return "";
-      const offer = `${promo ? `${promo} ` : ""}광고 1번에 자동 응모 ${perView}건까지 할 수 있어요.`;
-      if (credits >= count) return `광고 없이 자동 응모할 수 있는 횟수가 ${credits}번 남았어요.`;
+      if (!enabled) return null;
+      const offer = `${promo ? `${promo} ` : ""}광고 1번에 ${perView}건까지 자동 응모돼요.`;
+      if (credits >= count) return { title: `광고 없이 응모해요`, detail: `남은 자동 응모 ${credits}번 중 ${count}번을 써요.` };
       const ads = Math.ceil((count - credits) / perView);
-      if (count === 1) return `응모를 시작할 때 짧은 광고가 한 번 나와요. ${offer} 광고 수익은 당첨각 운영에 쓰여요.`;
-      return `${offer} 이번 ${count}건에는 광고가 ${ads}번 나와요${credits > 0 ? `(남은 횟수 ${credits}번 먼저 사용)` : ""}. 광고 수익은 당첨각 운영에 쓰여요.`;
+      const title = count === 1 ? "응모 전에 짧은 광고가 1번 나와요" : `광고 ${ads}번 보고 ${count}건 응모해요`;
+      const used = credits > 0 ? ` 남은 ${credits}번을 먼저 써요.` : "";
+      return { title, detail: `${offer}${used} 광고 수익은 당첨각 운영에 쓰여요.` };
     },
     apply: (event, values, key) => call("apply", { eventId: event.id, values, key }),
     goHome: () => call("home"),

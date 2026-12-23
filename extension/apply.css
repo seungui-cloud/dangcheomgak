@@ -32,7 +32,26 @@ button.random { width: 100%; margin-bottom: 18px; background: #fff; border: 1.5p
 #back { margin-top: 12px; }
 .phones { display: grid; gap: 6px; font-weight: 400; }
 .phones label.option { margin-top: 0; }
-/* 한 번에 응모: 이벤트 목록과 이벤트별 필수 동의 */
-.bulk-event, .bulk-consent { padding: 10px 0; }
-.bulk-event + .bulk-event, .bulk-consent + .bulk-consent { border-top: 1px solid #eef1f8; }
+/* 한 번에 응모: 제목·경품 한 줄씩인 목록, 접어 둔 동의 내용 */
+body.bulk h1 { margin-bottom: 4px; }
+body.bulk section { padding: 16px 0; }
+body.bulk dl { gap: 4px 14px; }
+.bulk-list { display: grid; gap: 8px; padding: 0; list-style: none; }
+.bulk-event { display: grid; grid-template-columns: 28px 1fr; column-gap: 12px; align-items: center; padding: 12px 14px; border-radius: 12px; background: #f4f6fb; }
+.bulk-event > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bulk-mark { grid-row: span 2; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #fff; color: #565d78; font-size: 13px; font-weight: 700; }
+.bulk-event strong { font-size: 15px; }
+.bulk-event small { font-size: 14px; }
+.bulk-consents { margin-top: 4px; }
+.bulk-consents summary { padding: 10px 2px; color: #565d78; font-size: 14px; font-weight: 600; cursor: pointer; }
+.bulk-consent { padding: 12px 0; border-top: 1px solid #eef1f8; }
+.bulk-consent > strong { display: block; margin-bottom: 4px; font-size: 15px; }
+.bulk-consent p { margin-top: 6px; font-size: 14px; }
+.bulk-consent b { font-weight: 600; }
+/* 광고 안내: 응모 버튼 바로 위의 작은 카드 */
+.ad-notice { display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: center; margin: 4px 0 12px; padding: 12px 14px; border-radius: 12px; background: #fff7dc; }
+.ad-notice[hidden] { display: none; }
+.ad-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: #fff; font-size: 18px; }
+.ad-notice strong { display: block; font-size: 15px; color: #1c2140; }
+.ad-notice small { margin-top: 2px; font-size: 13px; color: #6b5a1e; }
 #message { white-space: pre-line; }
