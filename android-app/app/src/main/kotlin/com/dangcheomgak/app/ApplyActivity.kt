@@ -194,7 +194,10 @@ class ApplyActivity : ComponentActivity() {
             }
             finishWith(true, null)
         }
-        page.secondary.setOnClickListener { finishWith(false, null) }
+        // 자동으로 채우는 동안에는 '직접 입력할게요', 그 뒤에는 '아니요/그만할게요'
+        page.secondary.setOnClickListener {
+            if (step == Step.OPENING || step == Step.FILLING) confirmTakeOver() else finishWith(false, null)
+        }
     }
 
     /**
@@ -275,7 +278,9 @@ class ApplyActivity : ComponentActivity() {
         step = Step.OPENING
         views.page.status.setText(if (manual) R.string.manual_opening else R.string.working)
         views.page.primary.visibility = View.GONE
-        views.page.secondary.visibility = View.GONE
+        // 자동 입력 도중에도 언제든 멈추고 직접 이어서 할 수 있다.
+        views.page.secondary.setText(R.string.take_over)
+        views.page.secondary.visibility = View.VISIBLE
         // 정답 창은 '직접 응모하기'로 연 화면(EventActivity)에서만 보인다. 자동 응모는 정답을 알아서 넣는다.
         views.page.answers.visibility = View.GONE
         views.page.root.visibility = View.VISIBLE
@@ -364,6 +369,8 @@ class ApplyActivity : ComponentActivity() {
         // 제출을 시도한 순간부터는 중복 응모를 막기 위해 기록해 둔다.
         store.markSubmitted(personKey)
         step = Step.SUBMITTING
+        // 제출한 뒤에는 직접 입력으로 바꿀 수 없다.
+        views.page.secondary.visibility = View.GONE
         expectedConfirm = recipe().optString("confirm").ifEmpty { null }
         val waitsForDone = recipe().has("done")
         failAfter(
@@ -407,6 +414,55 @@ class ApplyActivity : ComponentActivity() {
         views.page.secondary.setText(R.string.manual_stop)
         views.page.primary.visibility = View.VISIBLE
         views.page.secondary.visibility = View.VISIBLE
+    }
+
+    /**
+     * 직접 입력으로 바꾸기 전에 확인받는다. 광고로 받은 횟수를 쓰는 사람에게는 접수되면 1회가 차감된다고 알린다.
+     * 묻는 동안에도 자동 입력은 계속되므로, 확인을 누를 때 아직 제출 전일 때만 넘긴다.
+     */
+    private fun confirmTakeOver() {
+        val message = if (ad.enabled) R.string.take_over_confirm_ads else R.string.take_over_confirm
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.take_over_title)
+            .setMessage(message)
+            .setPositiveButton(R.string.take_over_yes) { _, _ ->
+                if (step == Step.OPENING || step == Step.FILLING) takeOver()
+                else Toast.makeText(this, R.string.take_over_late, Toast.LENGTH_LONG).show()
+            }
+            .setNegativeButton(R.string.take_over_no, null)
+            .show()
+    }
+
+    /**
+     * 사용자가 자동 입력을 멈추고 직접 하기로 했다. 채운 칸은 그대로 두고 제출하지 않는다.
+     * 사용자가 직접 제출한 뒤 알려 주면 기록한다. 접수 안내 문구를 아는 폼은 안내가 보이면 알아서 기록한다.
+     */
+    private fun takeOver() {
+        timer.removeCallbacksAndMessages(null)
+        poll.removeCallbacksAndMessages(null)
+        step = Step.ASKING
+        views.page.status.setText(R.string.take_over_ask)
+        views.page.primary.setText(R.string.manual_submitted)
+        views.page.secondary.setText(R.string.manual_stop)
+        views.page.primary.visibility = View.VISIBLE
+        views.page.secondary.visibility = View.VISIBLE
+        if (event?.let { recipe().has("done") } == true) watchManualDone()
+    }
+
+    private fun watchManualDone() {
+        poll.postDelayed({
+            if (step != Step.ASKING) return@postDelayed
+            web.runScript("recipe-runner.js", "DangcheomgakRecipe.isDone(${recipe()})") { result ->
+                if (step != Step.ASKING) return@runScript
+                if (result?.optBoolean("done") == true) {
+                    store.markSubmitted(personKey)
+                    store.addApplied(personKey)
+                    finishWith(true, null)
+                } else {
+                    watchManualDone()
+                }
+            }
+        }, 1_500)
     }
 
     private fun askResult() {
