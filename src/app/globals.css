@@ -31,6 +31,17 @@ html[data-app] .web-only {
   display: none !important;
 }
 
+/* 휴대폰에서 글자 칸을 누르면(키보드가 올라오면) 하단 메뉴를 숨기고 저장 줄을 바닥에 붙이지 않는다.
+   키보드가 화면 절반을 차지해, 남은 곳을 메뉴와 저장 줄이 덮으면 입력 칸이 보이지 않는다. */
+@media (max-width: 639px) {
+  html:has(:is(input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"]), textarea):focus) .hide-while-typing {
+    display: none;
+  }
+  html:has(:is(input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"]), textarea):focus) .unstick-while-typing {
+    position: static;
+  }
+}
+
 :focus-visible {
   outline: 3px solid var(--color-stamp);
   outline-offset: 2px;

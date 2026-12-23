@@ -381,7 +381,7 @@ function ProfileEditor({
       )}
 
       {/* 휴대폰에서는 저장 버튼이 하단 메뉴 바로 위에 붙어 있어 긴 폼 중간에서도 누를 수 있다. */}
-      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 border-t border-line bg-card/95 px-5 pt-3 pb-4 backdrop-blur sm:static sm:border-0 sm:px-8 sm:pt-6 sm:pb-0">
+      <div className="unstick-while-typing sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 border-t border-line bg-card/95 px-5 pt-3 pb-4 backdrop-blur sm:static sm:border-0 sm:px-8 sm:pt-6 sm:pb-0">
         <p className="text-sm font-semibold sm:text-base" aria-live="polite">
           이벤트 {open.length}건 중 <span className="text-ok">{ready}건</span>의 응모 정보가 준비돼요.
         </p>

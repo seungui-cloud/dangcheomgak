@@ -40,12 +40,28 @@ const ICONS = {
   ),
 };
 
+/**
+ * 키보드가 올라와 화면이 줄면, 지금 쓰고 있는 칸을 화면 가운데로 옮긴다.
+ * WebView는 화면이 줄어도 칸을 옮겨 주지 않을 때가 있다.
+ */
+function keepTypingFieldInView() {
+  const onResize = () => {
+    const field = document.activeElement;
+    if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
+      requestAnimationFrame(() => field.scrollIntoView({ block: "center" }));
+    }
+  };
+  window.addEventListener("resize", onResize);
+  return () => window.removeEventListener("resize", onResize);
+}
+
 type MenuItem = { href: string; label: string; icon: ReactNode };
 
 export function SiteHeader() {
   const pathname = usePathname();
   const { status } = useAccount();
   useEffect(startSync, []);
+  useEffect(keepTypingFieldInView, []);
 
   const account: MenuItem = { href: "/account", label: status === "member" ? "계정" : "로그인", icon: ICONS.account };
   const events: MenuItem = { href: "/", label: "이벤트", icon: ICONS.events };
@@ -83,7 +99,7 @@ export function SiteHeader() {
 
       <nav
         aria-label="하단 메뉴"
-        className="app-only fixed inset-x-0 bottom-0 z-20 border-t border-line bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
+        className="app-only hide-while-typing fixed inset-x-0 bottom-0 z-20 border-t border-line bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
       >
         <ul className="grid grid-cols-3">
           {menu.map(({ href, label, icon }) => (
