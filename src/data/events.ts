@@ -2553,4 +2553,1476 @@ export const CATALOG: CatalogEvent[] = [
     note: "12월 말까지(퀴즈는 매달 바뀌어요). 정답자 중 추첨해 모바일 커피쿠폰을 보내요(지난달 30명). 당첨자는 다음 달 초 국회예산정책처 공지사항에 발표해요.",
     verifiedAt: "2026-12-23",
   },
+  {
+    id: "kwater-2026-12-mywater-review",
+    title: "MyWater 물정보포털 개편 이용후기 이벤트",
+    host: "한국수자원공사(MyWater 물정보포털)",
+    url: "https://www.water.or.kr/kor/board/index.do?mode=view&bid=BD_00017&menuId=17_189&wid=118445",
+    applyUrl: "https://form.naver.com/response/G5iaDgJJ64V",
+    prize: "치킨·콜라 세트 30명, 투썸 커피 40명 (총 70명 추첨)",
+    deadline: "2026-12-23",
+    announceDate: "",
+    method: "survey",
+    fields: [
+      "phone"
+    ],
+    tasks: [
+      {
+        text: "새 MyWater 둘러보기",
+        url: "https://www.water.or.kr"
+      }
+    ],
+    auto: {
+      questions: [
+        {
+          id: "satisfaction",
+          label: "새 MyWater 만족도",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "매우 만족",
+            "만족",
+            "보통",
+            "불만족",
+            "매우 불만족"
+          ]
+        },
+        {
+          id: "interest1",
+          label: "가장 관심 있는 서비스 1",
+          hint: "서로 다른 서비스 2개를 골라 주세요. 폼은 정확히 2개를 골라야 받아요.",
+          maxLength: 20,
+          options: [
+            "내주변 물정보",
+            "물데이터 조회&다운로드",
+            "물 관련 교육자료",
+            "물 관련 여행 및 가이드",
+            "물 관련 뉴스"
+          ]
+        },
+        {
+          id: "interest2",
+          label: "가장 관심 있는 서비스 2",
+          hint: "",
+          maxLength: 20,
+          options: [
+            "내주변 물정보",
+            "물데이터 조회&다운로드",
+            "물 관련 교육자료",
+            "물 관련 여행 및 가이드",
+            "물 관련 뉴스"
+          ]
+        },
+        {
+          id: "good",
+          label: "MyWater를 쓰면서 좋았던 점",
+          hint: "새 사이트를 둘러보고 느낀 점을 적어 주세요.",
+          multiline: true,
+          maxLength: 2000
+        },
+        {
+          id: "wish",
+          label: "MyWater에 더해졌으면 하는 기능이나 개선할 점",
+          hint: "",
+          multiline: true,
+          maxLength: 2000
+        }
+      ],
+      consents: [
+        {
+          label: "개인정보 제3자 제공에 동의해요",
+          detail: "받는 곳: 주식회사 엠투넷, (주)케이티알파. 목적: 이벤트 진행과 당첨자 안내. 항목: 휴대전화 번호. 보관: 당첨자 발표 후 2주 이내. 동의하지 않으면 참여할 수 없어요."
+        }
+      ],
+      recipe: {
+        url: "https://form.naver.com/response/G5iaDgJJ64V",
+        form: "form.nsv_survey_reply",
+        expect: [
+          {
+            selector: "#nsv_page_control_submit",
+            text: "제출"
+          },
+          {
+            selector: "form.nsv_survey_reply",
+            text: "새롭게 개편된 MyWater에 얼마나 만족하시나요?"
+          },
+          {
+            selector: "form.nsv_survey_reply",
+            text: "이벤트 당첨 안내를 위한 휴대전화 번호"
+          }
+        ],
+        fields: [
+          {
+            question: "새롭게 개편된 MyWater에 얼마나 만족하시나요?",
+            value: "answer.satisfaction"
+          },
+          {
+            question: "가장 관심 있는 서비스는 무엇인가요?",
+            value: "answer.interest1"
+          },
+          {
+            question: "가장 관심 있는 서비스는 무엇인가요?",
+            value: "answer.interest2"
+          },
+          {
+            question: "MyWater를 이용하면서 좋았던 점은 무엇인가요?",
+            value: "answer.good"
+          },
+          {
+            question: "추가되었으면 하는 기능이나 개선사항이 있나요?",
+            value: "answer.wish"
+          },
+          {
+            selector: "input[type=tel].nsv_survey_question_respondent_input",
+            value: "profile.phone"
+          }
+        ],
+        checks: [
+          {
+            selector: "#nsv-survey-question-personal-info-agree-v2-8-0"
+          }
+        ],
+        submit: "#nsv_page_control_submit",
+        done: {
+          selector: "body",
+          text: "답변이 제출되었습니다"
+        }
+      }
+    },
+    note: "23일 오후 6시까지. 추첨으로 치킨·콜라 세트 30명, 투썸 커피 40명에게 줘요. 발표일은 안내가 없고, 당첨되면 적은 휴대전화 번호로 알려 줘요. 좋았던 점과 개선 의견은 직접 적어요.",
+    verifiedAt: "2026-12-23"
+  },
+  {
+    id: "kca-2026-12-innovation-survey",
+    title: "2026년 한국소비자원 혁신과제 국민 체감도 조사",
+    host: "한국소비자원",
+    url: "https://form.naver.com/response/78Jo0sCkMwQ",
+    prize: "디지털 온누리상품권 2만 원, 60명",
+    deadline: "2026-12-23",
+    announceDate: "",
+    method: "survey",
+    fields: [
+      "name",
+      "phone"
+    ],
+    tasks: [],
+    auto: {
+      questions: [
+        {
+          id: "age",
+          label: "연령대",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "20대 이하",
+            "30대",
+            "40대",
+            "50대",
+            "60대 이상"
+          ],
+          personal: true
+        },
+        {
+          id: "used",
+          label: "한국소비자원 서비스(상담·피해구제·분쟁조정, 가격·품질 비교정보, 소비자 교육 등)를 써 본 적이 있나요?",
+          hint: "",
+          maxLength: 5,
+          options: [
+            "있다",
+            "없다"
+          ],
+          personal: true
+        },
+        {
+          id: "reliefHelp",
+          label: "이 변화가 국민에게 도움이 된다: 피해구제 서비스(AI 증빙 검토, 같은 피해 일괄 구제)",
+          hint: "올해 바뀐 서비스 11가지마다 '도움이 되는지'와 '나아졌는지'를 물어요. 써 본 적이 없어도 설명만 보고 느끼는 대로 답하면 돼요. 1(전혀 그렇지 않다)부터 5(매우 그렇다)까지 골라 주세요.",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "reliefBetter",
+          label: "이 변화로 서비스가 나아졌다: 피해구제 서비스(AI 증빙 검토, 같은 피해 일괄 구제)",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "mediation1Help",
+          label: "이 변화가 국민에게 도움이 된다: 분쟁조정 서비스(간단한 사건은 조정위원 1명이 처리, 품목별 가이드라인)",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "mediation1Better",
+          label: "이 변화로 서비스가 나아졌다: 분쟁조정 서비스(간단한 사건은 조정위원 1명이 처리, 품목별 가이드라인)",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "mediation2Help",
+          label: "이 변화가 국민에게 도움이 된다: 분쟁조정 서비스(비슷한 사건은 기존 사례 참고해 간소 심의)",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "mediation2Better",
+          label: "이 변화로 서비스가 나아졌다: 분쟁조정 서비스(비슷한 사건은 기존 사례 참고해 간소 심의)",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "infoHelp",
+          label: "이 변화가 국민에게 도움이 된다: 선택정보 제공(보안·AI 기능 비교, 결혼서비스 가격 공개 등)",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "infoBetter",
+          label: "이 변화로 서비스가 나아졌다: 선택정보 제공(보안·AI 기능 비교, 결혼서비스 가격 공개 등)",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "vulnerableHelp",
+          label: "이 변화가 국민에게 도움이 된다: 취약계층 맞춤형 피해예방 지원(군 장병, 농촌 어르신, 재외국민)",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "vulnerableBetter",
+          label: "이 변화로 서비스가 나아졌다: 취약계층 맞춤형 피해예방 지원(군 장병, 농촌 어르신, 재외국민)",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "exportHelp",
+          label: "이 변화가 국민에게 도움이 된다: 중소기업 해외 진출 지원(컨설팅, 해외 설명회)",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "exportBetter",
+          label: "이 변화로 서비스가 나아졌다: 중소기업 해외 진출 지원(컨설팅, 해외 설명회)",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "recallHelp",
+          label: "이 변화가 국민에게 도움이 된다: 위해물품 재유통 차단(온라인쇼핑몰 점검 확대)",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "recallBetter",
+          label: "이 변화로 서비스가 나아졌다: 위해물품 재유통 차단(온라인쇼핑몰 점검 확대)",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "aimonitorHelp",
+          label: "이 변화가 국민에게 도움이 된다: AI 위해제품 모니터링(중고거래 사이트까지, 사고 정보 자동 분류)",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "aimonitorBetter",
+          label: "이 변화로 서비스가 나아졌다: AI 위해제품 모니터링(중고거래 사이트까지, 사고 정보 자동 분류)",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "scienceHelp",
+          label: "이 변화가 국민에게 도움이 된다: 과학적 검증으로 시장 안전 개선 확산",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "scienceBetter",
+          label: "이 변화로 서비스가 나아졌다: 과학적 검증으로 시장 안전 개선 확산",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "collabHelp",
+          label: "이 변화가 국민에게 도움이 된다: 유관기관 협업으로 시장환경 개선",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "collabBetter",
+          label: "이 변화로 서비스가 나아졌다: 유관기관 협업으로 시장환경 개선",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "aiadHelp",
+          label: "이 변화가 국민에게 도움이 된다: AI 부당 표시·광고 감시(광고감시단 확대, 딥페이크 광고 일괄 차단)",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "aiadBetter",
+          label: "이 변화로 서비스가 나아졌다: AI 부당 표시·광고 감시(광고감시단 확대, 딥페이크 광고 일괄 차단)",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "easy",
+          label: "한국소비자원은: 서비스 이용 절차가 이전보다 쉬워졌다",
+          hint: "서비스 전반과 기관에 대한 생각 10문항이에요. 1(전혀 그렇지 않다)부터 5(매우 그렇다)까지 골라 주세요.",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "timely",
+          label: "한국소비자원은: 필요한 정보와 도움을 제때 준다",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "accurate",
+          label: "한국소비자원은: 제공하는 정보가 정확하다",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "inclusive",
+          label: "한국소비자원은: 고령자·외국인 등 누구나 차별 없이 이용할 수 있다",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "innovative",
+          label: "한국소비자원은: 국민을 위해 변화하고 혁신하는 기관이다",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "expert",
+          label: "한국소비자원은: 소비자 문제에 전문성을 갖춘 기관이다",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "trust",
+          label: "한국소비자원은: 발표하는 조사 결과와 정보를 신뢰한다",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "fair",
+          label: "한국소비자원은: 공정한 시장 환경을 만드는 데 기여한다",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "ahead",
+          label: "한국소비자원은: AI 등 새로운 소비자 문제에 앞서 대응한다",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "first",
+          label: "한국소비자원은: 소비자 피해가 생기면 가장 먼저 떠오른다",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "fix1",
+          label: "가장 먼저 개선해야 할 서비스 1",
+          hint: "서로 다른 것 2개를 골라 주세요. 폼은 정확히 2개를 골라야 받아요.",
+          maxLength: 20,
+          options: [
+            "대국민 민원",
+            "가격품질 비교정보 제공",
+            "제품안전조사·시장감시",
+            "취약계층 지원",
+            "소비자정책 연구",
+            "소비자교육"
+          ]
+        },
+        {
+          id: "fix2",
+          label: "가장 먼저 개선해야 할 서비스 2",
+          hint: "",
+          maxLength: 20,
+          options: [
+            "대국민 민원",
+            "가격품질 비교정보 제공",
+            "제품안전조사·시장감시",
+            "취약계층 지원",
+            "소비자정책 연구",
+            "소비자교육"
+          ]
+        },
+        {
+          id: "dir1",
+          label: "가장 중점을 둬야 할 혁신 방향 1",
+          hint: "서로 다른 것 3개를 골라 주세요. 폼은 정확히 3개를 골라야 받아요.",
+          maxLength: 60,
+          options: [
+            "고유 사업 혁신: 고유 사업의 수행 방식을 바꾸어 시장과 제도를 개선",
+            "국민 참여ㆍ소통 혁신: 국민 의견을 듣고 서비스와 정책에 반영하는 참여 통로 확대",
+            "조직(경영) 혁신: 책임경영·투명경영 등 혁신을 지속시키는 조직 기반 마련",
+            "규제 혁신: 불필요한 규제를 개선하고 기업의 자율적인 소비자 보호를 유도",
+            "대국민서비스 혁신: 국민이 직접 이용하는 소비자원 서비스의 편의성과 품질 개선",
+            "ESG경영 혁신: 환경 보호, 사회적 약자 포용, 지역 상생 등 사회적 가치 실현"
+          ]
+        },
+        {
+          id: "dir2",
+          label: "가장 중점을 둬야 할 혁신 방향 2",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "고유 사업 혁신: 고유 사업의 수행 방식을 바꾸어 시장과 제도를 개선",
+            "국민 참여ㆍ소통 혁신: 국민 의견을 듣고 서비스와 정책에 반영하는 참여 통로 확대",
+            "조직(경영) 혁신: 책임경영·투명경영 등 혁신을 지속시키는 조직 기반 마련",
+            "규제 혁신: 불필요한 규제를 개선하고 기업의 자율적인 소비자 보호를 유도",
+            "대국민서비스 혁신: 국민이 직접 이용하는 소비자원 서비스의 편의성과 품질 개선",
+            "ESG경영 혁신: 환경 보호, 사회적 약자 포용, 지역 상생 등 사회적 가치 실현"
+          ]
+        },
+        {
+          id: "dir3",
+          label: "가장 중점을 둬야 할 혁신 방향 3",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "고유 사업 혁신: 고유 사업의 수행 방식을 바꾸어 시장과 제도를 개선",
+            "국민 참여ㆍ소통 혁신: 국민 의견을 듣고 서비스와 정책에 반영하는 참여 통로 확대",
+            "조직(경영) 혁신: 책임경영·투명경영 등 혁신을 지속시키는 조직 기반 마련",
+            "규제 혁신: 불필요한 규제를 개선하고 기업의 자율적인 소비자 보호를 유도",
+            "대국민서비스 혁신: 국민이 직접 이용하는 소비자원 서비스의 편의성과 품질 개선",
+            "ESG경영 혁신: 환경 보호, 사회적 약자 포용, 지역 상생 등 사회적 가치 실현"
+          ]
+        },
+        {
+          id: "ai",
+          label: "AI로 제공했으면 하는 서비스",
+          hint: "비워도 돼요. 예: 계약서나 약관을 올리면 불리한 조항을 찾아 주는 서비스",
+          multiline: true,
+          maxLength: 1000,
+          optional: true
+        },
+        {
+          id: "idea",
+          label: "새롭게 바꾸거나 시도했으면 하는 점",
+          hint: "비워도 돼요.",
+          multiline: true,
+          maxLength: 1000,
+          optional: true
+        }
+      ],
+      consents: [
+        {
+          label: "한국소비자원의 개인정보 수집·이용과 제3자 제공에 동의해요",
+          detail: "항목: 이름, 휴대전화 번호. 목적: 경품 당첨자 추첨과 발송. 보관: 경품 발송 후 바로 파기. 받는 곳: 한국조폐공사(경품 발송, 당첨자 발표 후 발송 때까지). 동의하지 않으면 이벤트에 참여할 수 없어요."
+        }
+      ],
+      recipe: {
+        url: "https://form.naver.com/response/78Jo0sCkMwQ",
+        pages: [
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "1/7"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "2026년 KCA 혁신과제 국민 체감도 조사표"
+              }
+            ],
+            fields: [],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "2/7"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "귀하의 연령대는 어떻게 되십니까?"
+              }
+            ],
+            fields: [
+              {
+                question: "귀하의 연령대는 어떻게 되십니까?",
+                value: "answer.age"
+              },
+              {
+                question: "서비스*를 이용해 본 경험이 있으십니까?",
+                value: "answer.used"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "3/7"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "서비스 변화 및 사업추진에 대한 체감"
+              }
+            ],
+            fields: [
+              {
+                question: "도움이 된다고 생각하십니까?서비스 혁신_ [피해구제 서비스]",
+                value: "answer.reliefHelp"
+              },
+              {
+                question: "나아졌다고 느끼십니까?서비스 혁신_ [피해구제 서비스]",
+                value: "answer.reliefBetter"
+              },
+              {
+                question: "도움이 된다고 생각하십니까?서비스 혁신_ [분쟁조정 서비스]ㆍ조정위원",
+                value: "answer.mediation1Help"
+              },
+              {
+                question: "나아졌다고 느끼십니까?서비스 혁신_ [분쟁조정 서비스]ㆍ조정위원",
+                value: "answer.mediation1Better"
+              },
+              {
+                question: "도움이 된다고 생각하십니까?서비스 혁신_ [분쟁조정 서비스]ㆍ모든 사건을",
+                value: "answer.mediation2Help"
+              },
+              {
+                question: "나아졌다고 느끼십니까?서비스 혁신_ [분쟁조정 서비스]ㆍ모든 사건을",
+                value: "answer.mediation2Better"
+              },
+              {
+                question: "도움이 된다고 생각하십니까?서비스 혁신_ [소비자 체감형 선택정보 제공]",
+                value: "answer.infoHelp"
+              },
+              {
+                question: "나아졌다고 느끼십니까?서비스 혁신_ [소비자 체감형 선택정보 제공]",
+                value: "answer.infoBetter"
+              },
+              {
+                question: "도움이 된다고 생각하십니까?서비스 혁신_ [취약계층 맞춤형 피해예방 지원]",
+                value: "answer.vulnerableHelp"
+              },
+              {
+                question: "나아졌다고 느끼십니까?서비스 혁신_ [취약계층 맞춤형 피해예방 지원]",
+                value: "answer.vulnerableBetter"
+              },
+              {
+                question: "도움이 된다고 생각하십니까?서비스 혁신_ [민간기업 동반 해외 진출]",
+                value: "answer.exportHelp"
+              },
+              {
+                question: "나아졌다고 느끼십니까?서비스 혁신_ [민간기업 동반 해외 진출]",
+                value: "answer.exportBetter"
+              },
+              {
+                question: "도움이 된다고 생각하십니까?고유사업 혁신_ [위해물품 재유통 차단]",
+                value: "answer.recallHelp"
+              },
+              {
+                question: "나아졌다고 느끼십니까?고유사업 혁신_ [위해물품 재유통 차단]",
+                value: "answer.recallBetter"
+              },
+              {
+                question: "도움이 된다고 생각하십니까?고유사업 혁신_ [AI 기반 위해제품 모니터링 강화]",
+                value: "answer.aimonitorHelp"
+              },
+              {
+                question: "나아졌다고 느끼십니까?고유사업 혁신_ [AI 기반 위해제품 모니터링 강화]",
+                value: "answer.aimonitorBetter"
+              },
+              {
+                question: "도움이 된다고 생각하십니까?고유사업 혁신_ [과학적 검증 기반 시장 안전 개선 확산]",
+                value: "answer.scienceHelp"
+              },
+              {
+                question: "나아졌다고 느끼십니까?고유사업 혁신_ [과학적 검증 기반 시장 안전 개선 확산]",
+                value: "answer.scienceBetter"
+              },
+              {
+                question: "도움이 된다고 생각하십니까?고유사업 혁신_ [협업 기반 시장환경 개선]",
+                value: "answer.collabHelp"
+              },
+              {
+                question: "나아졌다고 느끼십니까?고유사업 혁신_ [협업 기반 시장환경 개선]",
+                value: "answer.collabBetter"
+              },
+              {
+                question: "도움이 된다고 생각하십니까?고유사업 혁신_ [AI 부당 표시ㆍ광고 감시 강화]",
+                value: "answer.aiadHelp"
+              },
+              {
+                question: "나아졌다고 느끼십니까?고유사업 혁신_ [AI 부당 표시ㆍ광고 감시 강화]",
+                value: "answer.aiadBetter"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "4/7"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "(편리성) 한국소비자원 서비스를 이용하는 절차가"
+              }
+            ],
+            fields: [
+              {
+                question: "(편리성) 한국소비자원 서비스를 이용하는 절차가",
+                value: "answer.easy"
+              },
+              {
+                question: "(적시성) 한국소비자원은 소비자에게 필요한 정보와",
+                value: "answer.timely"
+              },
+              {
+                question: "(정확성) 한국소비자원이 제공하는 정보는 정확하다.",
+                value: "answer.accurate"
+              },
+              {
+                question: "(포용성) 고령자ㆍ외국인 등 누구나 차별 없이",
+                value: "answer.inclusive"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "5/7"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "국민을 위해 변화하고 혁신하는 기관이다."
+              }
+            ],
+            fields: [
+              {
+                question: "국민을 위해 변화하고 혁신하는 기관이다.",
+                value: "answer.innovative"
+              },
+              {
+                question: "소비자 문제에 대한 전문성을 갖춘 기관이다.",
+                value: "answer.expert"
+              },
+              {
+                question: "발표하는 조사 결과와 정보를 신뢰한다.",
+                value: "answer.trust"
+              },
+              {
+                question: "공정한 시장 환경을 만드는 데 기여한다.",
+                value: "answer.fair"
+              },
+              {
+                question: "AI 등 새로운 소비자 문제에 앞서 대응한다.",
+                value: "answer.ahead"
+              },
+              {
+                question: "소비자 피해가 생기면 가장 먼저 한국소비자원이 떠오른다.",
+                value: "answer.first"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "6/7"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "가장 먼저 개선해야할 서비스는 무엇입니까?"
+              }
+            ],
+            fields: [
+              {
+                question: "가장 먼저 개선해야할 서비스는 무엇입니까?",
+                value: "answer.fix1"
+              },
+              {
+                question: "가장 먼저 개선해야할 서비스는 무엇입니까?",
+                value: "answer.fix2"
+              },
+              {
+                question: "가장 중점을 두어야 할 혁신 방향은 무엇입니까?",
+                value: "answer.dir1"
+              },
+              {
+                question: "가장 중점을 두어야 할 혁신 방향은 무엇입니까?",
+                value: "answer.dir2"
+              },
+              {
+                question: "가장 중점을 두어야 할 혁신 방향은 무엇입니까?",
+                value: "answer.dir3"
+              },
+              {
+                question: "AI를 활용해 제공했으면 하는 서비스를",
+                value: "answer.ai",
+                optional: true
+              },
+              {
+                question: "새롭게 바꾸거나 시도했으면 하는 점이",
+                value: "answer.idea",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          }
+        ],
+        form: "form.nsv_survey_reply",
+        expect: [
+          {
+            selector: ".nsv_survey_reply_progress_bar_text",
+            text: "7/7"
+          },
+          {
+            selector: "form.nsv_survey_reply",
+            text: "개인정보 수집·이용 동의"
+          },
+          {
+            selector: "#nsv_page_control_submit",
+            text: "제출"
+          }
+        ],
+        fields: [
+          {
+            question: "개인정보 수집·이용 동의",
+            value: "text:동의합니다."
+          },
+          {
+            question: "이름(실명을 기재하지 않으시면",
+            value: "profile.name"
+          },
+          {
+            question: "휴대폰 번호(010-0000-0000)",
+            value: "profile.phone"
+          }
+        ],
+        checks: [],
+        submit: "#nsv_page_control_submit",
+        done: {
+          selector: "body",
+          text: "답변이 제출되었습니다"
+        }
+      }
+    },
+    note: "23일 밤 12시까지. 성실히 답한 사람 중 60명을 추첨해 디지털 온누리상품권 2만 원권을 줘요. 추첨은 설문이 끝난 뒤 하고, 당첨자에게 따로 연락해요. 1~5점 질문이 32개라 10분쯤 걸려요. 이름은 실명, 휴대폰 번호는 정확히 적어야 받을 수 있어요.",
+    verifiedAt: "2026-12-23"
+  },
+  {
+    id: "kca-2026-12-policy-survey",
+    title: "2026년 한국소비자원 국정과제 국민체감도 설문조사",
+    host: "한국소비자원",
+    url: "https://form.naver.com/response/IT7o18tHJUg",
+    prize: "디지털 온누리상품권 2만 원, 50명",
+    deadline: "2026-12-23",
+    announceDate: "",
+    method: "survey",
+    fields: [
+      "name",
+      "phone"
+    ],
+    tasks: [],
+    auto: {
+      questions: [
+        {
+          id: "aware",
+          label: "한국소비자원이 국정과제를 수행한다는 걸 알고 있었나요?",
+          hint: "",
+          maxLength: 20,
+          options: [
+            "전혀 몰랐음",
+            "들어본 적 있음",
+            "대략 알고 있음",
+            "잘 알고 있음",
+            "매우 잘 알고 있음"
+          ]
+        },
+        {
+          id: "known1",
+          label: "한국소비자원 국정과제로 알고 있는 것 1",
+          hint: "폼은 여러 개 고를 수 있어요. 여기서는 3개까지, 서로 다른 것으로 골라 주세요. 2번째부터는 비워도 돼요.",
+          maxLength: 40,
+          options: [
+            "AI 악용 딥페이크 광고 감시·개선",
+            "해외 리콜제품의 국내 플랫폼 유통 차단",
+            "다크패턴 규제 및 피해예방 정보 확산",
+            "지역화폐를 통한 소비 활성화 지원",
+            "다중이용시설 인명피해 위험성 조사·개선",
+            "가성비 제품 구매·선택 가이드 제공",
+            "지자체의 맞춤형 소비자정책 개발 지원",
+            "미세먼지 발생 제품의 규제·계도",
+            "그린워싱 광고의 감시 및 시정조치",
+            "분쟁조정 불성립 소비자 소송지원",
+            "정부 AI워싱 규제 가이드라인 마련 지원",
+            "유사·동일 소비자피해 일괄구제 활성화",
+            "식품·의약품의 인체 위해성 과학적 검증",
+            "스·드·메 등 결혼서비스 가격조사·공개",
+            "배달앱 수수료 상한제 도입",
+            "신종 교통수단 안전성 검증·시정조치",
+            "청년들에게 일 경험 기회 제공",
+            "중고거래 이용자 간 분쟁해결 및 사기예방",
+            "24시간 응대 AI챗봇 상담 활성화",
+            "어르신 전용 종합 민원센터 구축"
+          ]
+        },
+        {
+          id: "known2",
+          label: "한국소비자원 국정과제로 알고 있는 것 2",
+          hint: "",
+          maxLength: 40,
+          options: [
+            "AI 악용 딥페이크 광고 감시·개선",
+            "해외 리콜제품의 국내 플랫폼 유통 차단",
+            "다크패턴 규제 및 피해예방 정보 확산",
+            "지역화폐를 통한 소비 활성화 지원",
+            "다중이용시설 인명피해 위험성 조사·개선",
+            "가성비 제품 구매·선택 가이드 제공",
+            "지자체의 맞춤형 소비자정책 개발 지원",
+            "미세먼지 발생 제품의 규제·계도",
+            "그린워싱 광고의 감시 및 시정조치",
+            "분쟁조정 불성립 소비자 소송지원",
+            "정부 AI워싱 규제 가이드라인 마련 지원",
+            "유사·동일 소비자피해 일괄구제 활성화",
+            "식품·의약품의 인체 위해성 과학적 검증",
+            "스·드·메 등 결혼서비스 가격조사·공개",
+            "배달앱 수수료 상한제 도입",
+            "신종 교통수단 안전성 검증·시정조치",
+            "청년들에게 일 경험 기회 제공",
+            "중고거래 이용자 간 분쟁해결 및 사기예방",
+            "24시간 응대 AI챗봇 상담 활성화",
+            "어르신 전용 종합 민원센터 구축"
+          ],
+          optional: true
+        },
+        {
+          id: "known3",
+          label: "한국소비자원 국정과제로 알고 있는 것 3",
+          hint: "",
+          maxLength: 40,
+          options: [
+            "AI 악용 딥페이크 광고 감시·개선",
+            "해외 리콜제품의 국내 플랫폼 유통 차단",
+            "다크패턴 규제 및 피해예방 정보 확산",
+            "지역화폐를 통한 소비 활성화 지원",
+            "다중이용시설 인명피해 위험성 조사·개선",
+            "가성비 제품 구매·선택 가이드 제공",
+            "지자체의 맞춤형 소비자정책 개발 지원",
+            "미세먼지 발생 제품의 규제·계도",
+            "그린워싱 광고의 감시 및 시정조치",
+            "분쟁조정 불성립 소비자 소송지원",
+            "정부 AI워싱 규제 가이드라인 마련 지원",
+            "유사·동일 소비자피해 일괄구제 활성화",
+            "식품·의약품의 인체 위해성 과학적 검증",
+            "스·드·메 등 결혼서비스 가격조사·공개",
+            "배달앱 수수료 상한제 도입",
+            "신종 교통수단 안전성 검증·시정조치",
+            "청년들에게 일 경험 기회 제공",
+            "중고거래 이용자 간 분쟁해결 및 사기예방",
+            "24시간 응대 AI챗봇 상담 활성화",
+            "어르신 전용 종합 민원센터 구축"
+          ],
+          optional: true
+        },
+        {
+          id: "source",
+          label: "국정과제 정보를 주로 접한 곳",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "TV",
+            "유튜브",
+            "기관 홈페이지",
+            "신문",
+            "기관 SNS",
+            "가족·지인"
+          ]
+        },
+        {
+          id: "informed",
+          label: "얼마나 그렇다고 느끼나요: 국정과제 정보가 국민에게 충분히 전달되고 있다",
+          hint: "1(전혀 그렇지 않다)부터 5(매우 그렇다)까지 골라 주세요. 이런 질문이 12개예요.",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "deepfake",
+          label: "얼마나 그렇다고 느끼나요: SNS의 AI 딥페이크 부당광고(유명인 사칭)가 줄었다",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "darkpattern",
+          label: "얼마나 그렇다고 느끼나요: 온라인 쇼핑몰의 다크패턴(취소·해지 방해 등)이 줄었다",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "usedtrade",
+          label: "얼마나 그렇다고 느끼나요: 중고거래 분쟁 해결이 이전보다 쉬워졌다",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "relief",
+          label: "얼마나 그렇다고 느끼나요: AI 도입으로 피해구제 서비스 이용이 쉬워졌다",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "wedding",
+          label: "얼마나 그렇다고 느끼나요: 결혼시장(예식장, 스·드·메) 가격이 투명해졌다",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "safety",
+          label: "얼마나 그렇다고 느끼나요: 교통수단·다중이용시설 안전사고가 줄었다",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "food",
+          label: "얼마나 그렇다고 느끼나요: 안전한 먹거리·의약품을 고르기가 쉬워졌다",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "value",
+          label: "얼마나 그렇다고 느끼나요: 가성비 제품 비교정보를 얻기가 쉬워졌다",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "greenwash",
+          label: "얼마나 그렇다고 느끼나요: 그린워싱 표시·광고가 줄었다",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "lawsuit",
+          label: "얼마나 그렇다고 느끼나요: 소송지원(티몬·위메프, SKT 개인정보 유출 등)으로 권익이 잘 보장된다",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "helpful",
+          label: "얼마나 그렇다고 느끼나요: 국정과제 이행정책이 국민에게 실제로 도움이 된다",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "useful",
+          label: "가장 유용하다고 생각하는 한국소비자원 정책",
+          hint: "비워도 돼요.",
+          multiline: true,
+          maxLength: 2000,
+          optional: true
+        },
+        {
+          id: "improve",
+          label: "가장 시급하게 개선해야 할 점",
+          hint: "비워도 돼요.",
+          multiline: true,
+          maxLength: 2000,
+          optional: true
+        }
+      ],
+      consents: [
+        {
+          label: "한국소비자원의 개인정보 수집·이용과 제3자 제공에 동의해요",
+          detail: "항목: 이름, 휴대전화 번호. 목적: 경품 당첨자 추첨과 발송. 보관: 경품 발송 후 바로 파기. 받는 곳: 한국조폐공사(경품 발송, 당첨자 발표 후 발송 때까지). 동의하지 않으면 이벤트에 참여할 수 없어요."
+        }
+      ],
+      recipe: {
+        pages: [
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "1/2"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "한국소비자원이 정부 국정과제를 수행하고 있다는 사실을 알고 계셨습니까?"
+              }
+            ],
+            fields: [
+              {
+                question: "국정과제를 수행하고 있다는 사실을 알고 계셨습니까?",
+                value: "answer.aware"
+              },
+              {
+                question: "국정과제로 알고 있는 것을 모두 선택해 주세요.",
+                value: "answer.known1"
+              },
+              {
+                question: "국정과제로 알고 있는 것을 모두 선택해 주세요.",
+                value: "answer.known2",
+                optional: true
+              },
+              {
+                question: "국정과제로 알고 있는 것을 모두 선택해 주세요.",
+                value: "answer.known3",
+                optional: true
+              },
+              {
+                question: "주로 어디에서 접하셨습니까?",
+                value: "answer.source"
+              },
+              {
+                question: "정부 국정과제에 대한 정보가 국민에게 충분히 전달되고",
+                value: "answer.informed"
+              },
+              {
+                question: "딥페이크 부당광고(예, 손흥민 등 유명인 사칭)가 줄어들었다고",
+                value: "answer.deepfake"
+              },
+              {
+                question: "다크패턴(취소·해지 방해 또는 특정옵션 사전선택 등)이 줄어들었다고",
+                value: "answer.darkpattern"
+              },
+              {
+                question: "중고거래 플랫폼에서 이용자 간 분쟁을 해결하는 과정이",
+                value: "answer.usedtrade"
+              },
+              {
+                question: "피해구제 서비스를 이용하는 것이 이전보다 쉬워졌다고",
+                value: "answer.relief"
+              },
+              {
+                question: "결혼시장의 가격이 이전보다 투명해졌다고",
+                value: "answer.wedding"
+              },
+              {
+                question: "생활 속 소비자 안전사고가 줄어들었다고",
+                value: "answer.safety"
+              },
+              {
+                question: "안전한 먹거리 및 의약품을 선택·소비하는 것이",
+                value: "answer.food"
+              },
+              {
+                question: "가성비 있는 제품에 대한 객관적 비교정보를",
+                value: "answer.value"
+              },
+              {
+                question: "친환경 표방(그린워싱) 표시·광고가 이전보다",
+                value: "answer.greenwash"
+              },
+              {
+                question: "소송지원(티몬·위메프 및 SKT개인정보 유출 등) 노력으로",
+                value: "answer.lawsuit"
+              },
+              {
+                question: "국정과제 이행정책들이 실질적으로 국민들에게 도움이",
+                value: "answer.helpful"
+              },
+              {
+                question: "가장 유용하다고 생각하는 정책이 있다면",
+                value: "answer.useful",
+                optional: true
+              },
+              {
+                question: "가장 시급하게 개선되어야 할 사항은",
+                value: "answer.improve",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          }
+        ],
+        url: "https://form.naver.com/response/IT7o18tHJUg",
+        form: "form.nsv_survey_reply",
+        expect: [
+          {
+            selector: ".nsv_survey_reply_progress_bar_text",
+            text: "2/2"
+          },
+          {
+            selector: "#nsv_page_control_submit",
+            text: "제출"
+          },
+          {
+            selector: "form.nsv_survey_reply",
+            text: "개인정보 수집·이용 동의"
+          }
+        ],
+        fields: [
+          {
+            question: "개인정보 수집·이용 동의",
+            value: "text:동의합니다."
+          },
+          {
+            question: "이름(실명을 기재하지 않으시면",
+            value: "profile.name"
+          },
+          {
+            question: "휴대폰 번호(010-0000-0000)",
+            value: "profile.phone"
+          }
+        ],
+        checks: [],
+        submit: "#nsv_page_control_submit",
+        done: {
+          selector: "body",
+          text: "답변이 제출되었습니다"
+        }
+      }
+    },
+    note: "23일 밤 12시까지. 성실히 답한 사람 중 50명을 추첨해 디지털 온누리상품권 2만 원권을 줘요. 추첨은 설문이 끝난 뒤 하고, 당첨자에게 따로 연락해요. 이름은 실명, 휴대폰 번호는 정확히 적어야 받을 수 있어요.",
+    verifiedAt: "2026-12-23"
+  },
+  {
+    id: "kywa-2026-12-global-youth-survey",
+    title: "청소년 글로벌 역량강화 사업 인지도 및 수요조사",
+    host: "한국청소년활동진흥원",
+    url: "https://form.naver.com/response/FolmPOA1eyh",
+    prize: "편의점 모바일 기프티콘 5,000원권, 100명",
+    deadline: "2026-12-23",
+    announceDate: "",
+    method: "survey",
+    fields: [
+      "phone"
+    ],
+    tasks: [
+      "네이버 폼 설문 응답 (3~5분, 거주 지역은 목록에서 골라요)",
+      "마지막 화면에서 이벤트 개인정보 수집·이용에 '동의합니다'를 고르고 휴대전화 번호 적기"
+    ],
+    note: "23일 밤 12시까지. 설문 참여자 중 100명을 추첨해 편의점 기프티콘 5,000원권을 줘요. 경품을 받으려면 마지막 화면에서 이벤트 참여에 동의하고 휴대전화 번호를 꼭 적어야 해요. 발표일은 안내가 없어요.",
+    verifiedAt: "2026-12-23"
+  },
 ];
