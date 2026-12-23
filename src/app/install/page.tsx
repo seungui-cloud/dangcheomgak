@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { APK_URL } from "@/lib/app";
 
 export const metadata: Metadata = { title: "당첨각 앱" };
@@ -77,6 +78,12 @@ export default function InstallPage() {
           <li>사연 쓰기, 팔로우, 인증샷처럼 직접 해야 하는 일은 알려 드리고 직접 하게 해요.</li>
         </ul>
       </section>
+
+      <p className="mt-4 text-center">
+        <Link href="/guide" className="link font-semibold">
+          사용 가이드 보기
+        </Link>
+      </p>
     </>
   );
 }

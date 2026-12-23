@@ -3,12 +3,14 @@
 //   npm run events:publish -- --yes   실제로 올린다
 // 관리자 토큰은 환경 변수 ADMIN_TOKEN이나 .env.local의 ADMIN_TOKEN=에서 읽고, 화면에 출력하지 않는다.
 // 다른 주소에 올릴 때(테스트): --site http://localhost:3211
+// 관리 화면(/admin)에서 고친 이벤트는 덮어쓰지 않고 '건너뜀'으로 알려 준다. 그래도 덮어쓰려면 --overwrite-admin
 import { readFileSync } from "node:fs";
 import { CATALOG } from "../src/data/events.ts";
 import { checkCatalog } from "../src/lib/event-check.ts";
 
 const args = process.argv.slice(2);
 const apply = args.includes("--yes");
+const overwriteAdmin = args.includes("--overwrite-admin");
 const siteIndex = args.indexOf("--site");
 const site = new URL(siteIndex >= 0 ? args[siteIndex + 1] : "https://dangcheomgak.vercel.app");
 if (site.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(site.hostname)) {
@@ -43,7 +45,7 @@ async function send(dryRun) {
   const response = await fetch(new URL("/api/admin/events", site), {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
-    body: JSON.stringify({ events: CATALOG, dryRun }),
+    body: JSON.stringify({ events: CATALOG, dryRun, overwriteAdmin }),
   });
   const result = await response.json().catch(() => ({ error: `응답 ${response.status}` }));
   if (!response.ok) {
@@ -58,12 +60,15 @@ const preview = await send(true);
 console.log(`${site.origin} 기준`);
 for (const { id, title } of preview.added) console.log(`  추가  ${title} (${id})`);
 for (const { id, title, keys } of preview.updated) console.log(`  변경  ${title} (${id}): ${keys.join(", ")}`);
+for (const { id, title } of preview.skipped ?? []) console.log(`  건너뜀  ${title} (${id}): 관리 화면에서 고친 이벤트`);
 console.log(`추가 ${preview.added.length}건, 변경 ${preview.updated.length}건, 그대로 ${preview.unchanged}건`);
+if (preview.skipped?.length)
+  console.log(`관리 화면에서 고친 ${preview.skipped.length}건은 덮어쓰지 않았습니다. 코드 내용으로 덮어쓰려면 --overwrite-admin을 붙이세요.`);
 
 if (preview.added.length + preview.updated.length === 0) {
   console.log("올릴 것이 없습니다.");
 } else if (!apply) {
-  console.log("아직 올리지 않았습니다. 올리려면: npm run events:publish -- --yes");
+  console.log(`아직 올리지 않았습니다. 올리려면: npm run events:publish -- --yes${overwriteAdmin ? " --overwrite-admin" : ""}`);
 } else {
   const result = await send(false);
   console.log(result.applied ? "올렸습니다. 사이트와 앱에 바로 반영됩니다." : "바뀐 것이 없어 올리지 않았습니다.");

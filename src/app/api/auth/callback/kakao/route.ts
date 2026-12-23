@@ -3,8 +3,8 @@ import { query } from "@/server/db";
 import { clearPurpose, identify, readPurpose, unlink } from "@/server/kakao";
 import { endSession, getUserId, logIn } from "@/server/session";
 
-async function login(request: NextRequest, kakaoId: string) {
-  const response = NextResponse.redirect(new URL("/account#login", request.nextUrl));
+async function login(request: NextRequest, kakaoId: string, back = "/account#login") {
+  const response = NextResponse.redirect(new URL(back, request.nextUrl));
   await logIn(request, response, kakaoId);
   return response;
 }
@@ -32,10 +32,9 @@ export async function GET(request: NextRequest) {
   } else {
     try {
       const { kakaoId, accessToken } = await identify(request, code);
-      response =
-        purpose === "login"
-          ? await login(request, kakaoId)
-          : await deleteAccount(request, kakaoId, accessToken);
+      if (purpose === "login") response = await login(request, kakaoId);
+      else if (purpose === "admin") response = await login(request, kakaoId, "/admin");
+      else response = await deleteAccount(request, kakaoId, accessToken);
     } catch (error) {
       console.error("카카오 로그인 처리 실패", error);
       response = NextResponse.redirect(new URL("/account#failed", request.nextUrl));

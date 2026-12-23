@@ -64,6 +64,14 @@ export const useAutoApplyState = (required: number[]): "ready" | "install" | "up
   return atLeast(version, required) ? "ready" : "update";
 };
 
+/**
+ * 이보다 낮은 앱은 화면 전체를 덮고 업데이트하게 한다(AppUpdateGate).
+ * public/app/version.json의 minVersionCode를 올리면 이것도 같은 버전으로 올린다.
+ */
+export const MIN_APP_VERSION = [0, 8, 0];
+
+export const versionBelow = (version: string, min: number[]) => !atLeast(version, min);
+
 /** 앱이 버전을 바로 확인하고 업데이트를 안내하는 것은 0.6.1부터다. */
 export const canAskAppUpdate = (version: string) => atLeast(version, [0, 6, 1]);
 

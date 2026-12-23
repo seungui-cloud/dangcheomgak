@@ -9,7 +9,8 @@ const API = process.env.KAKAO_API_ORIGIN ?? "https://kapi.kakao.com";
 const COOKIE = "dc_oauth";
 const COOKIE_PATH = "/api/auth/callback/kakao";
 
-export type Purpose = "login" | "delete";
+/** admin은 로그인과 같고, 끝나면 관리 화면(/admin)으로 돌아간다. */
+export type Purpose = "login" | "delete" | "admin";
 
 const redirectUri = (request: NextRequest) => `${request.nextUrl.origin}${COOKIE_PATH}`;
 
@@ -39,7 +40,7 @@ export function redirectToKakao(request: NextRequest, purpose: Purpose) {
 export function readPurpose(request: NextRequest): Purpose | null {
   const [purpose, state] = request.cookies.get(COOKIE)?.value.split(".") ?? [];
   if (!state || state !== request.nextUrl.searchParams.get("state")) return null;
-  return purpose === "login" || purpose === "delete" ? purpose : null;
+  return purpose === "login" || purpose === "delete" || purpose === "admin" ? purpose : null;
 }
 
 export function clearPurpose(response: NextResponse) {

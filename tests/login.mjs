@@ -9,6 +9,7 @@ import { chromium } from "playwright-core";
 
 const SITE = "http://localhost:3211";
 const KAKAO = "http://127.0.0.1:3212";
+const APP_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 DangcheomgakApp/test";
 const DATABASE_URL = "postgres://postgres:postgres@127.0.0.1:3213/postgres?sslmode=disable";
 
 const db = await PGlite.create();
@@ -47,7 +48,7 @@ const kakaoServer = createServer(async (request, response) => {
 
 const env = {
   ...process.env, DATABASE_URL, KAKAO_CLIENT_ID: "test-id", KAKAO_CLIENT_SECRET: "test-secret",
-  CONTACT_EMAIL: "contact@example.com", ADMIN_TOKEN: "test-admin-token-0123456789abcdef0123456789", KAKAO_APP_ID: "777", KAKAO_AUTH_ORIGIN: KAKAO, KAKAO_API_ORIGIN: KAKAO,
+  CONTACT_EMAIL: "contact@example.com", ADMIN_TOKEN: "test-admin-token-0123456789abcdef0123456789", KAKAO_APP_ID: "777", ADMIN_KAKAO_IDS: "4004, 5005", KAKAO_AUTH_ORIGIN: KAKAO, KAKAO_API_ORIGIN: KAKAO,
 };
 let site;
 let browser;
@@ -65,8 +66,9 @@ try {
   // 서초구 새해 소원(12/20 마감) 같은 실제 이벤트를 쓰므로, 마감이 지나 목록에서 숨지 않도록 마감 전 날짜에서 시작한다.
   // 시간은 흐르고 모든 기기가 같은 시계를 쓴다: 동기화가 기록 시각으로 최신을 고르므로.
   const clockStart = Date.now();
-  const open = async () => {
-    const context = await browser.newContext();
+  // 사이트의 기능은 앱 안에서만 보인다. 앱처럼 User-Agent에 DangcheomgakApp을 덧붙인다. 관리 화면은 PC 브라우저(web)로 연다.
+  const open = async ({ web = false } = {}) => {
+    const context = await browser.newContext(web ? {} : { userAgent: APP_UA });
     await context.clock.setSystemTime(Date.parse("2026-12-15T12:00:00+09:00") + (Date.now() - clockStart));
     const page = await context.newPage();
     page.on("pageerror", (error) => assert.fail(String(error)));
@@ -207,6 +209,86 @@ try {
   assert.match(printed, /아직 올리지 않았습니다/);
   assert.equal(await count("events"), 2);
   console.log("배포 없이 이벤트 올리기 확인");
+
+  // 관리 화면: 관리자 카카오 계정만 쓰고, 미리 보기로 바뀌는 칸을 확인한 뒤 올린다. 고친 이벤트는 스크립트가 덮어쓰지 않는다.
+  const guest = await open({ web: true });
+  kakao.userId = 3003;
+  await guest.goto(`${SITE}/admin`);
+  await guest.getByRole("link", { name: "카카오 로그인" }).click();
+  await guest.getByText("이 계정은 관리자가 아니에요").waitFor();
+  await guest.getByText("3003", { exact: true }).waitFor();
+  const guestCookie = (await guest.context().cookies()).find(({ name }) => name === "dc_session").value;
+  assert.equal((await fetch(`${SITE}/api/admin/events`, { headers: { cookie: `dc_session=${guestCookie}` } })).status, 401);
+  assert.equal(
+    (await fetch(`${SITE}/api/admin/events`, {
+      method: "POST", headers: { cookie: `dc_session=${guestCookie}`, origin: SITE, "content-type": "application/json" },
+      body: JSON.stringify({ events: [fresh] }),
+    })).status,
+    401,
+  );
+
+  const admin = await open({ web: true });
+  kakao.userId = 4004;
+  await admin.goto(`${SITE}/admin`);
+  await admin.getByRole("link", { name: "카카오 로그인" }).click();
+  await admin.getByRole("button", { name: "+ 새 이벤트" }).waitFor();
+  const adminCookie = (await admin.context().cookies()).find(({ name }) => name === "dc_session").value;
+  // 다른 사이트에서 보낸 변경 요청은 관리자 쿠키가 있어도 거절한다.
+  assert.equal(
+    (await fetch(`${SITE}/api/admin/events`, {
+      method: "POST", headers: { cookie: `dc_session=${adminCookie}`, origin: "https://evil.example", "content-type": "application/json" },
+      body: JSON.stringify({ events: [fresh] }),
+    })).status,
+    401,
+  );
+  await admin.getByRole("searchbox", { name: "이벤트 찾기" }).fill(CATALOG[0].id);
+  await admin.getByRole("button", { name: new RegExp(CATALOG[0].title) }).click();
+  await admin.getByRole("button", { name: "미리 보기" }).click();
+  await admin.getByText("올라가 있는 내용과 같아서 바꿀 게 없어요.").waitFor();
+  await admin.getByLabel("경품", { exact: true }).fill("관리 화면에서 고친 경품");
+  await admin.getByLabel("id", { exact: true }).isDisabled().then((disabled) => assert.ok(disabled, "있는 이벤트의 id는 못 바꿈"));
+  await admin.getByRole("button", { name: "미리 보기" }).click();
+  await admin.getByText("바뀌는 칸: prize").waitFor();
+  assert.equal(await count("events where edited_in_admin"), 0);
+  await admin.getByRole("button", { name: "올리기" }).click();
+  await admin.getByText(`저장했어요: '${CATALOG[0].title}'. 사이트와 앱에 바로 반영돼요.`).waitFor();
+  assert.deepEqual(
+    (await db.query("select data->>'prize' prize from events where id = $1 and edited_in_admin", [CATALOG[0].id])).rows,
+    [{ prize: "관리 화면에서 고친 경품" }],
+  );
+  await pc.goto(SITE);
+  await pc.getByText("관리 화면에서 고친 경품").waitFor();
+  if (process.env.SHOTS) await admin.screenshot({ path: `${process.env.SHOTS}/admin-list.png`, fullPage: true });
+
+  // 복제해서 새 이벤트: 자동 응모 설명서를 네이버 폼 뼈대로 붙이고, 고칠 곳이 남으면 올리지 못한다.
+  await admin.getByRole("button", { name: "복제해서 새로 만들기" }).first().click();
+  await admin.getByLabel("id", { exact: true }).fill("admin-made-event");
+  await admin.getByLabel("제목", { exact: true }).fill("관리 화면에서 만든 이벤트");
+  await admin.getByLabel("마감일").fill("2099-12-31");
+  if (await admin.getByRole("button", { name: "자동 응모 설명서 없애기" }).count()) await admin.getByRole("button", { name: "자동 응모 설명서 없애기" }).click();
+  await admin.getByRole("button", { name: "네이버 폼으로 시작" }).click();
+  await admin.getByRole("button", { name: "+ 칸 더하기" }).first().click();
+  await admin.getByText("저장하기 전에 고칠 곳").waitFor();
+  assert.ok(await admin.getByRole("button", { name: "미리 보기" }).isDisabled());
+  await admin.getByLabel("질문 제목 (일부만 적어도 돼요)").fill("성함");
+  await admin.getByRole("button", { name: "미리 보기" }).click();
+  await admin.getByText("새 이벤트로 올라가요.").waitFor();
+  if (process.env.SHOTS) await admin.screenshot({ path: `${process.env.SHOTS}/admin-editor.png`, fullPage: true });
+  await admin.getByRole("button", { name: "올리기" }).click();
+  await admin.getByText("저장했어요: '관리 화면에서 만든 이벤트'").waitFor();
+  const made = (await db.query("select data from events where id = 'admin-made-event' and edited_in_admin")).rows[0]?.data;
+  assert.deepEqual(made?.auto.recipe.fields, [{ question: "성함", value: "profile.name" }]);
+  assert.ok((await listed()).includes("admin-made-event"));
+
+  const rerun = spawn("node", ["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", "scripts/publish-events.mjs", "--site", SITE], { env, stdio: ["ignore", "pipe", "inherit"] });
+  let reprinted = "";
+  rerun.stdout.on("data", (chunk) => (reprinted += chunk));
+  assert.equal(await new Promise((close) => rerun.on("close", close)), 0, "업로드 스크립트 실패");
+  assert.match(reprinted, new RegExp(`건너뜀 {2}.+\\(${CATALOG[0].id}\\): 관리 화면에서 고친 이벤트`));
+  assert.doesNotMatch(reprinted, new RegExp(`변경 {2}.+\\(${CATALOG[0].id}\\)`));
+  const forced = await (await publish([CATALOG[0]], { dryRun: true })).json();
+  assert.deepEqual([forced.updated.length, forced.skipped.length], [0, 1]);
+  console.log("관리 화면 확인");
   await pc.goto(`${SITE}/account`);
 
   kakao.deny = true;

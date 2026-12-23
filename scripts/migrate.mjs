@@ -35,6 +35,8 @@ try {
       data jsonb not null,
       updated_at timestamptz not null default now()
     );
+    -- 관리 화면(/admin)에서 고친 이벤트. events:publish 스크립트가 덮어쓰지 않는다.
+    alter table events add column if not exists edited_in_admin boolean not null default false;
   `);
   console.log("테이블을 준비했습니다.");
 } finally {
