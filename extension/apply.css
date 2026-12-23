@@ -18,6 +18,9 @@ input[type="text"], textarea { display: block; width: 100%; margin-top: 6px; pad
 /* 여러 줄 답 칸은 크기를 고정한다. 끌어서 늘리지 않고, 넘치면 칸 안에서 스크롤한다. */
 textarea { height: 120px; resize: none; overflow-y: auto; }
 input[type="text"]:focus, textarea:focus { border-color: #1c2140; background: #fff; outline: none; }
+/* 무작위로 고른 뒤에도 비어 있는 필수 주관식 칸: 사용자가 직접 적어야 한다. */
+label.question.todo input, label.question.todo textarea { border-color: #e8590c; background: #fff4e6; }
+label.question.todo > small::before { content: "직접 적어 주세요"; display: block; color: #c2410c; font-weight: 700; }
 label.consent { display: grid; grid-template-columns: 22px 1fr; gap: 10px; padding: 8px 0; cursor: pointer; }
 label.consent input { width: 20px; height: 20px; margin-top: 2px; accent-color: #1c2140; }
 label.consent.all { margin-bottom: 6px; padding: 12px 14px; border-radius: 10px; background: #eef1f8; font-weight: 700; }

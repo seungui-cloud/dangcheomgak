@@ -127,12 +127,17 @@ function pickRandomly(questions) {
 
 /**
  * 무작위로 고른 뒤 다음에 할 곳으로 옮긴다.
- * 비어 있는 필수 주관식 칸이 있으면 그 칸으로(입력할 수 있게 커서도 둔다), 없으면 체크 안 한 필수 동의로, 다 됐으면 응모 버튼으로.
+ * 비어 있는 필수 주관식 칸이 있으면 모두 '직접 적어 주세요'로 표시하고 첫 칸으로(입력할 수 있게 커서도 둔다),
+ * 없으면 체크 안 한 필수 동의로, 다 됐으면 응모 버튼으로. 표시는 그 칸에 글자를 쓰면 사라진다.
  */
 function moveToNext() {
-  const blank = [...$("questions").querySelectorAll("input[type=text], textarea")].find(
+  const blanks = [...$("questions").querySelectorAll("input[type=text], textarea")].filter(
     (input) => input.required && !input.value.trim(),
   );
+  for (const label of $("questions").querySelectorAll("label.question")) {
+    label.classList.toggle("todo", blanks.some((input) => label.contains(input)));
+  }
+  const blank = blanks[0];
   const consentLeft = consentBoxes.some((box) => box.required && !box.checked);
   const target = blank ?? (consentLeft ? $("consents").closest("section") : $("primary"));
   target.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -217,6 +222,10 @@ function render({ title, host, auto }) {
       return element("label", { className: "question" }, title, element("small", { textContent: hint }), input);
     }),
   );
+  // '직접 적어 주세요' 표시는 그 칸에 글자를 쓰면 지운다.
+  $("questions").oninput = ({ target }) => {
+    if (target.value?.trim()) target.closest("label.question")?.classList.remove("todo");
+  };
   // 질문이 없는 이벤트는 빈 칸을 보이지 않는다.
   $("questions").hidden = auto.questions.length === 0;
   // 필수 동의만 체크하면 응모할 수 있다. 선택 동의는 체크했을 때만 폼에 넣는다(consent.<번호> 값).
