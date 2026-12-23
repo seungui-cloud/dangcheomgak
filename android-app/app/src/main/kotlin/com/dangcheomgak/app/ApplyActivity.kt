@@ -54,6 +54,12 @@ class ApplyActivity : ComponentActivity() {
     /** '직접 입력할게요' 확인 창을 보는 동안은 제출하지 않는다. 그동안 제출할 차례가 되면 표시해 둔다. */
     private var holding = false
     private var submitWaiting = false
+    /**
+     * 사용자가 이벤트 페이지에서 직접 제출해야 하는 상태(채우고 멈추기, 직접 입력으로 바꿈).
+     * 이때 '사이트에서 제출을 마쳤어요'를 누르면, 제출한 흔적(페이지 이동, 제출 버튼 누름)이 없을 때 한 번 더 확인한다.
+     */
+    private var userSubmits = false
+    private var pageChangedSinceAsk = false
     /** 제출할 때 대신 '확인'을 누를 확인 창 문구. 한 번 쓰면 비운다. */
     private var expectedConfirm: String? = null
     private var answer: (value: Any?, error: String?) -> Unit = { _, _ -> }
@@ -189,14 +195,7 @@ class ApplyActivity : ComponentActivity() {
         page.browser.setOnClickListener { web.url?.let { openOutside(it.toUri()) } }
         page.primary.setText(R.string.accepted)
         page.secondary.setText(R.string.not_accepted)
-        page.primary.setOnClickListener {
-            // 누구로 응모했는지 사이트가 알 수 있게 사람까지 담은 키를 남긴다.
-            if (event != null) {
-                store.markSubmitted(personKey)
-                store.addApplied(personKey)
-            }
-            finishWith(true, null)
-        }
+        page.primary.setOnClickListener { if (userSubmits) confirmUserSubmitted() else recordAccepted() }
         // 자동으로 채우는 동안에는 '직접 입력할게요', 그 뒤에는 '아니요/그만할게요'
         page.secondary.setOnClickListener {
             if (step == Step.OPENING || step == Step.FILLING) confirmTakeOver() else finishWith(false, null)
@@ -280,8 +279,14 @@ class ApplyActivity : ComponentActivity() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) =
                 request.url.scheme !in listOf("http", "https")
 
+            override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
+                // 직접 제출하는 동안 페이지가 바뀌면 제출한 것으로 본다(대부분의 폼은 제출하면 다음 페이지로 간다).
+                if (step == Step.ASKING && userSubmits) pageChangedSinceAsk = true
+            }
+
             override fun onPageFinished(view: WebView, url: String) {
                 page.host.text = url.toUri().host
+                if (step == Step.ASKING && userSubmits) watchUserSubmit()
                 if (url.toUri().origin != event?.let(::formUrl)?.toUri()?.origin) return
                 when (step) {
                     Step.OPENING -> fill()
@@ -441,6 +446,7 @@ class ApplyActivity : ComponentActivity() {
     private fun askManual() {
         timer.removeCallbacksAndMessages(null)
         step = Step.ASKING
+        startUserSubmit()
         views.page.status.setText(R.string.manual_ask)
         views.page.primary.setText(R.string.manual_submitted)
         views.page.secondary.setText(R.string.manual_stop)
@@ -489,6 +495,7 @@ class ApplyActivity : ComponentActivity() {
         timer.removeCallbacksAndMessages(null)
         poll.removeCallbacksAndMessages(null)
         step = Step.ASKING
+        startUserSubmit()
         views.page.status.setText(R.string.take_over_ask)
         views.page.primary.setText(R.string.manual_submitted)
         views.page.secondary.setText(R.string.manual_stop)
@@ -513,9 +520,49 @@ class ApplyActivity : ComponentActivity() {
         }, 1_500)
     }
 
+    /** 접수된 것으로 기록한다. 누구로 응모했는지 사이트가 알 수 있게 사람까지 담은 키를 남긴다. */
+    private fun recordAccepted() {
+        if (event != null) {
+            store.markSubmitted(personKey)
+            store.addApplied(personKey)
+        }
+        finishWith(true, null)
+    }
+
+    private fun startUserSubmit() {
+        userSubmits = true
+        pageChangedSinceAsk = false
+        watchUserSubmit()
+    }
+
+    /** 이벤트 페이지에서 제출 버튼을 누르거나 폼을 보내면 표시해 둔다. 페이지가 바뀌면 다시 붙인다. */
+    private fun watchUserSubmit() = web.evaluateJavascript(WATCH_SUBMIT, null)
+
+    /** '사이트에서 제출을 마쳤어요': 제출한 흔적이 없으면 정말 제출했는지 한 번 더 묻는다. */
+    private fun confirmUserSubmitted() {
+        if (pageChangedSinceAsk) return recordAccepted()
+        web.evaluateJavascript("window.__dangcheomgakSubmitted === true") { submitted ->
+            if (step != Step.ASKING) return@evaluateJavascript
+            if (submitted == "true") return@evaluateJavascript recordAccepted()
+            Sheet.show(
+                this,
+                icon = "🤔",
+                title = getString(R.string.not_submitted_title),
+                message = getString(R.string.not_submitted_text),
+                note = getString(R.string.not_submitted_note),
+                noteIcon = "👆",
+                primary = getString(R.string.not_submitted_back),
+                onPrimary = {},
+                secondary = getString(R.string.not_submitted_record),
+                onSecondary = { if (step == Step.ASKING) recordAccepted() },
+            )
+        }
+    }
+
     private fun askResult() {
         timer.removeCallbacksAndMessages(null)
         step = Step.ASKING
+        userSubmits = false
         views.page.status.setText(R.string.ask_result)
         views.page.primary.setText(R.string.accepted)
         views.page.secondary.setText(R.string.not_accepted)
@@ -541,6 +588,7 @@ class ApplyActivity : ComponentActivity() {
     }
 
     private fun finishWith(value: Boolean?, error: String?) {
+        userSubmits = false
         holding = false
         submitWaiting = false
         timer.removeCallbacksAndMessages(null)
@@ -566,6 +614,19 @@ class ApplyActivity : ComponentActivity() {
         /** 이벤트 페이지가 열린 뒤 제출하기까지 기다리는 가장 짧은 시간 */
         private const val MIN_SUBMIT_MILLIS = 5_000L
         /** 제출을 거절했다는 안내 문구(recipe-runner.js의 REJECTED와 같다) */
+        /** 사용자가 이벤트 페이지의 제출 버튼을 눌렀는지 표시해 두는 스크립트. 글자로 제출 버튼인지 알아본다. */
+        private const val WATCH_SUBMIT = """(() => {
+  if (document.__dangcheomgakWatch) return;
+  document.__dangcheomgakWatch = true;
+  const mark = () => { window.__dangcheomgakSubmitted = true; };
+  document.addEventListener("submit", mark, true);
+  document.addEventListener("click", (event) => {
+    const el = event.target.closest && event.target.closest("button, input[type=submit], input[type=button], input[type=image], a, [role=button]");
+    if (!el) return;
+    const text = (el.innerText || el.value || el.alt || el.getAttribute("aria-label") || "").replace(/\s+/g, "");
+    if (/제출|응모|참여|등록|완료|보내기|신청|확인/.test(text)) mark();
+  }, true);
+})();"""
         private val REJECT_WORDS = listOf("제출에 실패하였습니다", "설문 상태가 변경되어")
         /** 제출 뒤 안내 창에서 접수됐다고 보는 문구 */
         private val DONE_WORDS = listOf(
