@@ -37,7 +37,11 @@ body.bulk h1 { margin-bottom: 4px; }
 body.bulk section { padding: 16px 0; }
 body.bulk dl { gap: 4px 14px; }
 .bulk-list { display: grid; gap: 8px; padding: 0; list-style: none; }
-.bulk-event { display: grid; grid-template-columns: 28px 1fr; column-gap: 12px; align-items: center; padding: 12px 14px; border-radius: 12px; background: #f4f6fb; }
+.bulk-item { border-radius: 12px; background: #f4f6fb; }
+.bulk-item.has-inputs { border: 1.5px solid #ffd8a8; background: #fffaf2; }
+.bulk-item.out { opacity: .55; }
+.bulk-item.out .bulk-inputs > :not(.bulk-skip) { display: none; }
+.bulk-event { display: grid; grid-template-columns: 28px 1fr; column-gap: 12px; align-items: center; padding: 12px 14px; }
 .bulk-event > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bulk-mark { grid-row: span 2; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #fff; color: #565d78; font-size: 13px; font-weight: 700; }
 .bulk-event strong { font-size: 15px; }
@@ -58,3 +62,14 @@ body.bulk dl { gap: 4px 14px; }
 /* 자동 응모 실패: 안내 아래 '이 문제 알리기' */
 button.report { width: 100%; min-height: 48px; margin-top: 10px; border: 1.5px solid #c5cbdb; background: #fff; color: #1c2140; font-size: 15px; }
 button.report.sent { border-color: transparent; background: #dff3e4; color: #145c2c; }
+/* 한 번에 응모: 직접 답할 칸이 있는 이벤트 */
+.bulk-note { margin: -4px 0 10px; text-align: left; }
+.bulk-inputs { padding: 0 14px 14px; }
+.bulk-inputs-title { margin-bottom: 8px; color: #c2410c; font-size: 14px; font-weight: 700; }
+.bulk-inputs .question { font-size: 15px; }
+.bulk-inputs label.option { background: #fff; }
+.bulk-inputs input[type="text"], .bulk-inputs textarea { background: #fff; border-color: #e3e7f0; }
+.bulk-inputs .question.todo input[type="text"], .bulk-inputs .question.todo textarea { border-color: #e8590c; background: #fff4e6; }
+fieldset.question.todo > small::before { content: "골라 주세요"; display: block; color: #c2410c; font-weight: 700; }
+button.bulk-skip { width: 100%; min-height: 44px; margin-top: 12px; border: 1.5px solid #c5cbdb; background: #fff; color: #565d78; font-size: 14px; }
+body.running .bulk-inputs, body.running .bulk-note { display: none; }

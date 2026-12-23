@@ -13,15 +13,25 @@ export const isPersonal = (question: Pick<Question, "label" | "personal">) =>
   question.personal === true || PERSONAL_WORDS.test(question.label);
 
 /**
- * 한 번에 응모(묶음)에 넣을 수 있는 이벤트인지. 사람이 따로 적거나 고를 것이 없어야 한다.
- * - 채우고 멈추기(stopBeforeSubmit)는 사용자가 직접 제출하므로 뺀다.
- * - 필수 질문은 보기가 있고 그 사람에 대한 질문이 아니어야 한다. 그런 보기는 무작위로 고른다.
- * - 선택 질문은 비워 둔다.
- * 앱의 확인 화면(extension/apply.js의 canBulk)도 같은 기준으로 다시 확인한다. 바꾸면 둘 다 바꾼다.
+ * 한 번에 응모할 때 사람이 직접 답해야 하는 필수 질문인지: 보기가 없는 주관식이나 성별·연령대처럼 그 사람에 대한 질문.
+ * 내 정보로 채우는 칸(prefill)은 앱이 채우므로 뺀다(앱은 정보가 비어 있으면 그 칸도 묻는다).
+ * extension/apply.js의 needsInput과 같은 기준이다. 바꾸면 둘 다 바꾼다.
  */
-export function canApplyInBulk(auto: AutoApply | undefined): boolean {
+export const needsInput = (question: Question) =>
+  question.optional !== true && (isPersonal(question) || (question.options?.length ?? 0) === 0) && !question.prefill;
+
+/**
+ * 한 번에 응모(묶음)에 넣을 수 있는 이벤트인지. 채우고 멈추기(stopBeforeSubmit)는 사용자가 직접 제출하므로 뺀다.
+ * - withInputs(앱 BULK_INPUT_VERSION부터): 직접 답할 질문(needsInput)이 있어도 넣는다. 확인 화면이 이벤트마다 그 칸을 받는다.
+ * - 그 전 앱: 필수 질문은 보기가 있고 그 사람에 대한 질문이 아니어야 한다(예전 확인 화면의 canBulk와 같은 기준).
+ */
+export function canApplyInBulk(auto: AutoApply | undefined, withInputs = false): boolean {
   if (!auto || auto.recipe.stopBeforeSubmit) return false;
+  if (withInputs) return true;
   return auto.questions.every(
     (question) => question.optional === true || ((question.options?.length ?? 0) > 0 && !isPersonal(question)),
   );
 }
+
+/** 한 번에 응모할 때 직접 답할 칸이 있는 이벤트인지 */
+export const hasBulkInputs = (auto: AutoApply | undefined) => Boolean(auto?.questions.some(needsInput));

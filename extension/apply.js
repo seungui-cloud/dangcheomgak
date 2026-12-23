@@ -176,12 +176,16 @@ function fillPrefills(profile) {
   const values = collectValues({ ...profile, phone }, {});
   for (const input of $("questions").querySelectorAll("[data-prefill]")) {
     if (input.value && input.value !== input.dataset.filled) continue;
-    const keys = [...input.dataset.prefill.matchAll(/\{([^}]+)\}/g)].map(([, key]) => key);
-    // 값이 하나라도 없으면 채우지 않고 사용자에게 맡긴다.
-    const text = keys.every((key) => values[key]) ? input.dataset.prefill.replace(/\{([^}]+)\}/g, (_, key) => values[key]) : "";
+    const text = prefillText(input.dataset.prefill, values);
     input.value = text.slice(0, input.maxLength > 0 ? input.maxLength : undefined);
     input.dataset.filled = input.value;
   }
+}
+
+/** 내 정보를 섞어 적는 칸의 글자. 값이 하나라도 없으면 ""(사용자에게 맡긴다). */
+function prefillText(template, values) {
+  const keys = [...template.matchAll(/\{([^}]+)\}/g)].map(([, key]) => key);
+  return keys.every((key) => values[key]) ? template.replace(/\{([^}]+)\}/g, (_, key) => values[key]) : "";
 }
 
 /** 보기가 있는 질문마다 무작위로 고른 보기. 보기가 똑같은 질문들은 서로 다른 보기를 받는다. */
@@ -390,14 +394,20 @@ async function start() {
 
 /**
  * 한 번에 응모(묶음)에 넣을 수 있는 이벤트인지. src/lib/bulk.ts의 canApplyInBulk와 같은 기준이다. 바꾸면 둘 다 바꾼다.
- * 채우고 멈추기는 빼고, 필수 질문은 보기가 있고 그 사람에 대한 질문(성별·연령대 등)이 아니어야 한다.
+ * 채우고 멈추기만 뺀다. 사람이 답해야 하는 질문(needsInput)은 확인 화면에서 이벤트마다 직접 받는다.
  */
 const PERSONAL_WORDS = /성별|연령|나이|출생|생년|거주|사는 지역|직업|학년|구독/;
 const isPersonal = (question) => question.personal === true || PERSONAL_WORDS.test(question.label);
-const canBulk = (auto) =>
-  Boolean(auto) &&
-  !auto.recipe.stopBeforeSubmit &&
-  auto.questions.every((question) => question.optional === true || (question.options?.length > 0 && !isPersonal(question)));
+const canBulk = (auto) => Boolean(auto) && !auto.recipe.stopBeforeSubmit;
+
+/**
+ * 한 번에 응모할 때 사람이 직접 답해야 하는 필수 질문인지: 주관식(내 정보로 다 채울 수 있는 칸은 빼고)이나
+ * 성별·연령대처럼 그 사람에 대한 질문. 나머지 보기 질문은 무작위로 고르고, 선택 질문은 비워 둔다.
+ */
+const needsInput = (question, values) =>
+  !question.optional &&
+  (isPersonal(question) || !(question.options?.length > 0)) &&
+  !(question.prefill && prefillText(question.prefill, values));
 
 /** 응모에 쓸 그 사람의 정보. 함께 응모할 사람의 구분용 항목은 뺀다. */
 function profileOf(person) {
@@ -431,79 +441,169 @@ async function startBulk() {
   );
   if (events.length === 0) throw new Error("한 번에 응모할 수 있는 이벤트가 없어요. 이미 응모했거나 마감됐을 수 있어요.");
 
-  // 필수 질문 중 보기가 있는 것만 무작위로 고른다. 선택 질문은 비워 둔다.
-  const answersOf = new Map(
-    events.map((event) => [event.id, randomAnswers(event.auto.questions.filter((question) => !question.optional))]),
+  // 한 번에 응모할 때는 기본 번호로 낸다.
+  const base = collectValues(profileOf(person), {});
+  // 이벤트마다 사람이 답할 질문과, 미리 정해 두는 답(무작위로 고른 보기, 내 정보로 채운 칸). 선택 질문은 비워 둔다.
+  const plans = new Map(
+    events.map((event) => {
+      const required = event.auto.questions.filter((question) => !question.optional);
+      const inputs = required.filter((question) => needsInput(question, base));
+      const preset = {
+        ...randomAnswers(required.filter((question) => !inputs.includes(question))),
+        ...Object.fromEntries(
+          required
+            .filter((question) => question.prefill && !inputs.includes(question))
+            .map(({ id, prefill, maxLength }) => [id, prefillText(prefill, base).slice(0, maxLength || undefined)]),
+        ),
+      };
+      return [event.id, { inputs, preset }];
+    }),
   );
   const fields = [...new Set(events.flatMap((event) => event.fields))];
   const status = new Map();
+  // 직접 답할 칸이 있는 이벤트는 '이번엔 빼기'로 뺄 수 있다.
+  const excluded = new Set();
+  const included = () => events.filter((event) => !excluded.has(event.id));
 
   document.body.classList.add("bulk");
   $("host").textContent = `${person.label} 정보로 응모해요`;
-  $("title").textContent = `미응모 ${events.length}건 자동 응모`;
-  // 한 번에 응모할 때는 기본 번호로 낸다.
   renderProfile(fields, { ...person, profile: { ...person.profile, otherPhones: "" } });
-  // 이벤트마다 제목과 경품 한 줄씩만 보여 준다. 응모하는 동안에는 번호 자리에 결과(✅, ⚠️)가 뜬다.
-  const renderList = () =>
-    $("questions").replaceChildren(
-      element("h2", { textContent: "응모할 이벤트" }),
-      element(
-        "ol",
-        { className: "bulk-list" },
-        ...events.map((event, index) =>
+
+  // 이벤트마다 제목과 경품 한 줄. 직접 답할 칸이 있으면 그 아래에 칸을 펼쳐 둔다. 응모하는 동안 번호 자리에 결과(✅, ⚠️)가 뜬다.
+  const marks = new Map();
+  const items = events.map((event, index) => {
+    const { inputs } = plans.get(event.id);
+    const mark = element("span", { className: "bulk-mark", textContent: String(index + 1) });
+    marks.set(event.id, mark);
+    const row = element(
+      "div",
+      { className: "bulk-event" },
+      mark,
+      element("strong", { textContent: event.title }),
+      element("small", { textContent: event.prize }),
+    );
+    if (inputs.length === 0) return element("li", { className: "bulk-item" }, row);
+    const skip = element("button", { type: "button", className: "bulk-skip", textContent: "이번엔 빼기" });
+    const box = element(
+      "div",
+      { className: "bulk-inputs" },
+      element("p", { className: "bulk-inputs-title", textContent: `✍️ 직접 답해 주세요 (${inputs.length}개)` }),
+      ...inputs.map((question) => questionInput(event, question)),
+      skip,
+    );
+    const item = element("li", { className: "bulk-item has-inputs" }, row, box);
+    skip.onclick = () => {
+      const out = !excluded.has(event.id);
+      if (out) excluded.add(event.id);
+      else excluded.delete(event.id);
+      item.classList.toggle("out", out);
+      skip.textContent = out ? "다시 넣기" : "이번엔 빼기";
+      refresh();
+    };
+    return item;
+  });
+  const inputCount = events.filter((event) => plans.get(event.id).inputs.length > 0).length;
+  $("questions").replaceChildren(
+    element("h2", { textContent: "응모할 이벤트" }),
+    ...(inputCount > 0
+      ? [element("p", { className: "hint bulk-note", textContent: `✍️ 표시한 ${inputCount}건은 직접 답할 칸이 있어요. 답을 적거나 '이번엔 빼기'를 눌러 주세요.` })]
+      : []),
+    element("ol", { className: "bulk-list" }, ...items),
+  );
+  $("questions").hidden = false;
+  // 답을 적으면 '직접 적어 주세요' 표시를 지운다.
+  $("questions").oninput = ({ target }) => {
+    if (target.value?.trim()) target.closest(".question")?.classList.remove("todo");
+  };
+  $("questions").onchange = ({ target }) => {
+    if (target.type === "radio") target.closest(".question")?.classList.remove("todo");
+  };
+
+  const agree = element("input", { type: "checkbox", required: true });
+  /** 뺀 이벤트를 반영해 제목, 동의, 버튼, 광고 안내를 다시 그린다. */
+  function refresh() {
+    const list = included();
+    $("title").textContent = `미응모 ${list.length}건 자동 응모`;
+    const required = list.flatMap((event) => event.auto.consents.filter((consent) => !consent.optional).map((consent) => ({ event, consent })));
+    const skipped = list.reduce((count, event) => count + event.auto.consents.filter((consent) => consent.optional).length, 0);
+    // 동의 내용은 이벤트별로 접어 둔다. 펼치면 전문을 볼 수 있다.
+    const details = element(
+      "details",
+      { className: "bulk-consents" },
+      element("summary", { textContent: `동의 내용 보기 (필수 ${required.length}개)` }),
+      ...list
+        .filter((event) => required.some((item) => item.event === event))
+        .map((event) =>
           element(
-            "li",
-            { className: "bulk-event" },
-            element("span", { className: "bulk-mark", textContent: status.get(event.id)?.trim() ?? String(index + 1) }),
+            "div",
+            { className: "bulk-consent" },
             element("strong", { textContent: event.title }),
-            element("small", { textContent: event.prize }),
+            ...required
+              .filter((item) => item.event === event)
+              .map(({ consent }) => element("p", {}, element("b", { textContent: consent.label }), element("small", { textContent: consent.detail }))),
           ),
         ),
-      ),
+      ...(skipped > 0 ? [element("p", { className: "hint", textContent: `선택 동의 ${skipped}개는 하지 않고 응모해요.` })] : []),
     );
-  renderList();
-  $("questions").hidden = false;
-
-  const required = events.flatMap((event) => event.auto.consents.filter((consent) => !consent.optional).map((consent) => ({ event, consent })));
-  const skipped = events.reduce((count, event) => count + event.auto.consents.filter((consent) => consent.optional).length, 0);
-  const agree = element("input", { type: "checkbox", required: true });
-  // 동의 내용은 이벤트별로 접어 둔다. 펼치면 전문을 볼 수 있다.
-  const details = element(
-    "details",
-    { className: "bulk-consents" },
-    element("summary", { textContent: `동의 내용 보기 (필수 ${required.length}개)` }),
-    ...events
-      .filter((event) => required.some((item) => item.event === event))
-      .map((event) =>
-        element(
-          "div",
-          { className: "bulk-consent" },
-          element("strong", { textContent: event.title }),
-          ...required
-            .filter((item) => item.event === event)
-            .map(({ consent }) => element("p", {}, element("b", { textContent: consent.label }), element("small", { textContent: consent.detail }))),
-        ),
-      ),
-    ...(skipped > 0 ? [element("p", { className: "hint", textContent: `선택 동의 ${skipped}개는 하지 않고 응모해요.` })] : []),
-  );
-  $("consents").replaceChildren(
-    element("label", { className: "consent all" }, agree, element("span", { textContent: `${events.length}건의 필수 동의에 모두 동의해요` })),
-    details,
-  );
-  $("primary").textContent = `동의하고 ${events.length}건 응모하기`;
+    $("consents").replaceChildren(
+      element("label", { className: "consent all" }, agree, element("span", { textContent: `${list.length}건의 필수 동의에 모두 동의해요` })),
+      details,
+    );
+    $("primary").textContent = `동의하고 ${list.length}건 응모하기`;
+    $("primary").disabled = list.length === 0;
+    showAdNotice(list.length);
+  }
+  refresh();
   $("hint").hidden = true;
-  showAdNotice(events.length);
   $("form").hidden = false;
 
+  /** 직접 답한 값. 빈 필수 칸이 있으면 그 칸들을 표시하고 첫 칸으로 옮긴 뒤 null */
+  function readInputs() {
+    const answers = new Map();
+    const blanks = [];
+    for (const event of included()) {
+      const values = {};
+      for (const question of plans.get(event.id).inputs) {
+        const name = inputName(event, question);
+        const value = question.options?.length > 0
+          ? document.querySelector(`input[name="${CSS.escape(name)}"]:checked`)?.value ?? ""
+          : document.querySelector(`[name="${CSS.escape(name)}"]`).value.trim();
+        if (!value) blanks.push(name);
+        values[question.id] = value;
+      }
+      answers.set(event.id, values);
+    }
+    for (const node of $("questions").querySelectorAll(".bulk-inputs .question")) {
+      node.classList.toggle("todo", blanks.includes(node.dataset.name));
+    }
+    if (blanks.length === 0) return answers;
+    const first = $("questions").querySelector(".bulk-inputs .question.todo");
+    first.scrollIntoView({ behavior: "smooth", block: "center" });
+    first.querySelector("input[type=text], textarea")?.focus({ preventScroll: true });
+    say(`직접 답할 칸 ${blanks.length}개가 비어 있어요. 답을 적거나 그 이벤트를 '이번엔 빼기'로 빼 주세요.`);
+    return null;
+  }
+
+  // 빈 칸과 동의는 브라우저 기본 말풍선 대신 화면 안내로 알린다(readInputs, 아래 동의 확인).
+  $("form").noValidate = true;
   $("form").onsubmit = async (submitEvent) => {
     submitEvent.preventDefault();
+    const answers = readInputs();
+    if (!answers) return;
+    if (!agree.checked) {
+      $("consents").scrollIntoView({ behavior: "smooth", block: "center" });
+      return say("필수 동의에 체크해 주세요.");
+    }
+    say("");
+    const list = included();
     $("primary").disabled = true;
     // 앱은 남은 자동 응모 횟수가 없을 때 광고를 보여 준다. 첫 이벤트에서 광고를 끝까지 보지 않으면 시작하지 않는다.
-    const allowed = await Platform.allow(events[0]).catch((error) => (say(error.message), null));
+    const allowed = await Platform.allow(list[0]).catch((error) => (say(error.message), null));
     if (!allowed) {
       $("primary").disabled = false;
       return;
     }
+    document.body.classList.add("running");
     $("consents").closest("section").hidden = true;
     $("primary").hidden = true;
     $("hint").hidden = true;
@@ -511,34 +611,34 @@ async function startBulk() {
     $("adNotice")?.remove();
     let accepted = 0;
     const problems = [];
-    for (const [index, event] of events.entries()) {
+    for (const [index, event] of list.entries()) {
       // 중간에 횟수를 다 쓰면 다음 이벤트 앞에서 광고가 다시 나온다. 끝까지 보지 않으면 남은 이벤트는 멈춘다.
       if (index > 0 && !(await Platform.allow(event).catch(() => false))) {
         problems.push("광고를 끝까지 보지 않아 멈췄어요. 목록에서 다시 '한 번에'를 누르면 남은 이벤트를 이어서 응모해요.");
         break;
       }
-      say(`(${index + 1}/${events.length}) ${event.title} 응모하고 있어요.`, { top: true });
+      say(`(${index + 1}/${list.length}) ${event.title} 응모하고 있어요.`, { top: true });
       // 필수 동의만 한 것으로 넘긴다. 선택 동의에 따라 넣는 칸(consent.)은 건너뛴다.
       const agreed = event.auto.consents.map((consent) => !consent.optional);
       try {
-        const values = collectValues(profileOf(person), answersOf.get(event.id), agreed);
+        const values = collectValues(profileOf(person), { ...plans.get(event.id).preset, ...answers.get(event.id) }, agreed);
         const ok = await Platform.apply(event, values, keyOf(event));
-        status.set(event.id, ok ? "✅ " : "⚠️ ");
+        status.set(event.id, ok ? "✅" : "⚠️");
         if (ok) accepted += 1;
         else problems.push(`${event.title}: 접수를 확인하지 못해 기록하지 않았어요.`);
       } catch (error) {
         console.error("[당첨각]", error);
-        status.set(event.id, "⚠️ ");
+        status.set(event.id, "⚠️");
         problems.push(`${event.title}: ${error.message}`);
         // 사용자가 이벤트 페이지를 닫아 멈췄으면 남은 이벤트도 응모하지 않는다.
         if (error.stopped) {
-          renderList();
+          marks.get(event.id).textContent = "⚠️";
           break;
         }
       }
-      renderList();
+      marks.get(event.id).textContent = status.get(event.id);
     }
-    const left = events.length - status.size;
+    const left = list.length - status.size;
     say(
       [
         `${accepted > 0 ? "✅ " : ""}${accepted}건 응모했고 응모 완료 탭에 기록했어요.`,
@@ -549,9 +649,43 @@ async function startBulk() {
         .join("\n"),
       { done: accepted > 0 && problems.length === 0, top: true },
     );
-    const failed = events.filter((event) => status.get(event.id) === "⚠️ ");
+    const failed = list.filter((event) => status.get(event.id) === "⚠️");
     if (failed.length > 0) offerReport({ eventIds: failed.map((event) => event.id), messages: problems });
   };
+}
+
+/** 한 번에 응모 화면의 입력 칸 이름. 이벤트마다 질문 id가 겹칠 수 있어 이벤트 id를 붙인다. */
+const inputName = (event, question) => `${event.id}|${question.id}`;
+
+/** 한 번에 응모 화면에서 사람이 답할 질문 하나: 보기가 있으면 고르기, 없으면 적는 칸 */
+function questionInput(event, { label, hint, multiline, maxLength, options, ...question }) {
+  const name = inputName(event, question);
+  let node;
+  if (options?.length > 0) {
+    node = element(
+      "fieldset",
+      { className: "question" },
+      element("legend", { textContent: label }),
+      element("small", { textContent: hint ?? "" }),
+      ...options.map((option) =>
+        element(
+          "label",
+          { className: "option" },
+          element("input", { type: "radio", name, value: option }),
+          element("span", { textContent: option }),
+        ),
+      ),
+    );
+  } else {
+    const input = element(multiline ? "textarea" : "input", { name });
+    if (maxLength) input.maxLength = maxLength;
+    if (multiline) input.rows = 4;
+    else input.type = "text";
+    node = element("label", { className: "question" }, label, element("small", { textContent: hint ?? "" }), input);
+  }
+  // 빈 칸 표시(readInputs)에 쓴다.
+  node.dataset.name = name;
+  return node;
 }
 
 $("back").onclick = () => Platform.goHome();

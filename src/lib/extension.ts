@@ -86,6 +86,11 @@ export const openAutoApply = (id: string, personId: string, version: string) => 
 /** 앱이 자동 응모할 수 있는 이벤트를 한 번에 응모하는 것은 CONSENT_AND_BULK_VERSION부터다. 확장 프로그램은 하지 않는다. */
 export const canBulkApply = (version: string, isApp: boolean) => isApp && atLeast(version, CONSENT_AND_BULK_VERSION);
 
+/** 한 번에 응모 확인 화면이 직접 답할 칸(주관식, 성별·연령대 등)을 이벤트마다 받는 것은 이 버전부터다. */
+export const BULK_INPUT_VERSION = [0, 8, 5];
+
+export const canBulkWithInputs = (version: string) => atLeast(version, BULK_INPUT_VERSION);
+
 /** 이 버전의 실행기가 이 설명서를 처리할 수 있는지 */
 export const runnerSupports = (version: string, auto: AutoApply | undefined) => atLeast(version, requiredRunner(auto));
 

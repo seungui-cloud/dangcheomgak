@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { PRIZE_KINDS, prizeKinds } from "@/lib/categories";
-import { canApplyInBulk } from "@/lib/bulk";
+import { canApplyInBulk, hasBulkInputs } from "@/lib/bulk";
 import { daysUntil } from "@/lib/dates";
-import { canBulkApply, openBulkApply, runnerSupports, useIsApp, useVersion } from "@/lib/extension";
+import { canBulkApply, canBulkWithInputs, openBulkApply, runnerSupports, useIsApp, useVersion } from "@/lib/extension";
 import { usePeople, type Person } from "@/lib/people";
 import { checkReadiness } from "@/lib/readiness";
 import { choosePerson, recordKey, useProfile, useRecords } from "@/lib/store";
@@ -203,7 +203,7 @@ export function EventBoard({ catalog }: { catalog: CatalogEvent[] }) {
 /**
  * 자동 응모할 수 있는 이벤트를 한 번에 응모한다(앱 전용). 고른 사람 기준으로, 다음을 모두 갖춘 이벤트만 넣는다.
  * - 아직 응모하지 않았고 마감 전
- * - 사람이 적거나 고를 것이 없음(canApplyInBulk: 필수 서술 질문, 성별·연령대 같은 필수 개인 질문, 채우고 멈추기는 뺀다)
+ * - 채우고 멈추기가 아님. 직접 답할 칸이 있는 이벤트는 BULK_INPUT_VERSION 앱부터 넣는다(확인 화면에서 그 칸을 받는다).
  * - 저장한 정보로 응모할 수 있음(필요한 정보가 다 있고 대상 조건도 맞음)
  * - 이 앱 버전의 실행기로 처리할 수 있음
  * 앱의 확인 화면이 목록과 동의를 한 번에 보여 주고, 이미 제출한 것은 한 번 더 뺀다.
@@ -212,21 +212,28 @@ function BulkApply({ events, person }: { events: EventItem[]; person: Person }) 
   const isApp = useIsApp();
   const version = useVersion();
   if (!canBulkApply(version, isApp) || !person.profile) return null;
-  const ids = events
-    .filter(
-      (event) =>
-        event.status === "todo" &&
-        (daysUntil(event.deadline) ?? 0) >= 0 &&
-        canApplyInBulk(event.auto) &&
-        runnerSupports(version, event.auto) &&
-        checkReadiness(event, person.profile).level === "ready",
-    )
-    .map((event) => event.id);
-  if (ids.length === 0) return null;
+  const withInputs = canBulkWithInputs(version);
+  const picked = events.filter(
+    (event) =>
+      event.status === "todo" &&
+      (daysUntil(event.deadline) ?? 0) >= 0 &&
+      canApplyInBulk(event.auto, withInputs) &&
+      runnerSupports(version, event.auto) &&
+      checkReadiness(event, person.profile).level === "ready",
+  );
+  if (picked.length === 0) return null;
+  const typing = picked.filter((event) => hasBulkInputs(event.auto)).length;
   return (
-    <button type="button" className="btn btn-primary mb-2 h-12 w-full text-base" onClick={() => openBulkApply(ids, person.id)}>
-      미응모 {ids.length}건 자동 응모하기
-    </button>
+    <div className="mb-2">
+      <button
+        type="button"
+        className="btn btn-primary h-12 w-full text-base"
+        onClick={() => openBulkApply(picked.map((event) => event.id), person.id)}
+      >
+        미응모 {picked.length}건 자동 응모하기
+      </button>
+      {typing > 0 && <p className="mt-1.5 text-center text-sm text-sub">✍️ {typing}건은 응모 전에 직접 답할 칸이 있어요</p>}
+    </div>
   );
 }
 
