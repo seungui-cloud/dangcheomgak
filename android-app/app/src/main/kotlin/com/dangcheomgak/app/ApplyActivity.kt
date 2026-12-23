@@ -1,6 +1,7 @@
 package com.dangcheomgak.app
 
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -140,6 +141,8 @@ class ApplyActivity : ComponentActivity() {
                 apply(message.getJSONObject("values"), message.optString("key"), respond)
             }
             "home" -> finish()
+            // 자동 응모가 실패했을 때 사용자가 '문제 알리기'를 누르면 실패 기록을 사이트로 보낸다. 내 정보는 담지 않는다.
+            "report" -> sendReport(message.optJSONObject("report") ?: JSONObject(), respond)
         }
     }
 
@@ -166,6 +169,30 @@ class ApplyActivity : ComponentActivity() {
      * 한 번에 응모할 이벤트들을 불러온다. 사이트가 넘긴 id 중 지금 목록에 있고 앱에서 열 수 있는 것만 쓴다.
      * 이미 제출한 기록(사람별)도 함께 넘겨, 확인 화면이 한 번 더 뺀다.
      */
+    private fun sendReport(report: JSONObject, respond: (Any?, String?) -> Unit) {
+        // 어디서 멈췄는지 앱이 아는 것을 덧붙인다: 단계와 열려 있던 페이지의 주소(쿼리 없이).
+        val page = runCatching { web.url?.toUri()?.let { "${it.scheme}://${it.host}${it.path}" } }.getOrNull()
+        val log = (report.optJSONObject("log") ?: JSONObject()).put("step", step.name).put("page", page)
+        report.put("kind", "apply-failure").put("log", log)
+        thread {
+            val ok = runCatching {
+                val connection = java.net.URL("${BuildConfig.SITE_URL}/api/reports").openConnection() as java.net.HttpURLConnection
+                connection.requestMethod = "POST"
+                connection.connectTimeout = 10_000
+                connection.readTimeout = 10_000
+                connection.doOutput = true
+                connection.setRequestProperty("content-type", "application/json")
+                connection.setRequestProperty(
+                    "user-agent",
+                    "Mozilla/5.0 (Linux; Android ${Build.VERSION.RELEASE}; ${Build.MODEL}) DangcheomgakApp/${BuildConfig.VERSION_NAME}",
+                )
+                connection.outputStream.use { it.write(report.toString().toByteArray()) }
+                connection.responseCode.also { connection.disconnect() } in 200..299
+            }.getOrDefault(false)
+            runOnUiThread { if (ok) respond(true, null) else respond(null, "보내지 못했어요. 인터넷 연결을 확인해 주세요.") }
+        }
+    }
+
     private fun loadBulk(respond: (Any?, String?) -> Unit) = thread {
         val ids = intent.getStringArrayListExtra(BULK_IDS).orEmpty().toSet()
         val result = runCatching { fetchEvents().filter { it.getString("id") in ids } }

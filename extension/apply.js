@@ -25,6 +25,29 @@ function say(text, { done = false, top = false } = {}) {
   if (top) window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+/**
+ * 자동 응모가 실패하면 안내 아래에 '이 문제 알리기'를 띄운다. 누르면 실패 기록(이벤트, 안내 문구)을 보낸다.
+ * 앱이 단계와 열려 있던 페이지 주소를 덧붙인다. 내 정보는 담지 않는다. 확장 프로그램은 보낼 곳이 없어 띄우지 않는다.
+ */
+function offerReport({ eventIds, messages }) {
+  $("report")?.remove();
+  if (!Platform.report) return;
+  const button = element("button", { id: "report", type: "button", className: "report", textContent: "🚩 이 문제 알리기" });
+  button.onclick = async () => {
+    button.disabled = true;
+    button.textContent = "보내고 있어요…";
+    try {
+      await Platform.report({ eventId: eventIds[0], log: { eventIds, messages } });
+      button.textContent = "✅ 알려 주셔서 고마워요. 확인해서 고칠게요.";
+      button.classList.add("sent");
+    } catch (error) {
+      button.disabled = false;
+      button.textContent = `🚩 다시 보내기 (${error.message})`;
+    }
+  };
+  $("message").after(button);
+}
+
 function today() {
   const now = new Date();
   return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
@@ -334,6 +357,7 @@ async function start() {
       return;
     }
     say("응모하고 있어요. 열린 이벤트 페이지를 확인해 주세요.");
+    $("report")?.remove();
     try {
       const agreed = consentBoxes.map((box) => box.checked);
       if (await Platform.apply(event, collectValues(chosen, answers, agreed), person.key)) {
@@ -358,6 +382,7 @@ async function start() {
     } catch (error) {
       console.error("[당첨각]", error);
       say(error.message, { top: true });
+      offerReport({ eventIds: [event.id], messages: [error.message] });
     }
     $("primary").disabled = false;
   };
@@ -482,6 +507,8 @@ async function startBulk() {
     $("consents").closest("section").hidden = true;
     $("primary").hidden = true;
     $("hint").hidden = true;
+    // 광고 안내는 시작 전에만 필요하다.
+    $("adNotice")?.remove();
     let accepted = 0;
     const problems = [];
     for (const [index, event] of events.entries()) {
@@ -522,6 +549,8 @@ async function startBulk() {
         .join("\n"),
       { done: accepted > 0 && problems.length === 0, top: true },
     );
+    const failed = events.filter((event) => status.get(event.id) === "⚠️ ");
+    if (failed.length > 0) offerReport({ eventIds: failed.map((event) => event.id), messages: problems });
   };
 }
 

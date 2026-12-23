@@ -79,7 +79,7 @@ class MainActivity : ComponentActivity() {
         onBackPressedDispatcher.addCallback(this) {
             if (web.canGoBack()) web.goBack() else finish()
         }
-        web.loadUrl(BuildConfig.SITE_URL)
+        web.loadUrl(sharePage(intent) ?: BuildConfig.SITE_URL)
 
         NewEventsWorker.schedule(this)
         if (Build.VERSION.SDK_INT >= 33 && !store.askedNotification) {
@@ -92,6 +92,16 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         // 업데이트 알림처럼 이미 열린 화면으로 들어온 요청을 onResume에서 읽는다.
         setIntent(intent)
+        sharePage(intent)?.let(views.web::loadUrl)
+    }
+
+    /** '공유 > 당첨각'으로 받은 글에서 주소를 찾아, 주소가 채워진 이벤트 제보 화면을 연다. */
+    private fun sharePage(intent: Intent): String? {
+        if (intent.action != Intent.ACTION_SEND) return null
+        val text = intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
+        intent.action = null
+        val url = Regex("""https?://\S+""").find(text)?.value ?: return null
+        return "${BuildConfig.SITE_URL}/?share=${android.net.Uri.encode(url)}"
     }
 
     override fun onResume() {

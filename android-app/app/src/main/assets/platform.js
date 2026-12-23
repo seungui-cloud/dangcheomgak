@@ -38,5 +38,7 @@
     },
     apply: (event, values, key) => call("apply", { eventId: event.id, values, key }),
     goHome: () => call("home"),
+    // 자동 응모 실패를 알린다. 앱이 단계와 열려 있던 페이지 주소를 덧붙여 사이트로 보낸다.
+    report: (report) => call("report", { report }),
   };
 })();

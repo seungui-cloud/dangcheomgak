@@ -55,3 +55,6 @@ body.bulk dl { gap: 4px 14px; }
 .ad-notice strong { display: block; font-size: 15px; color: #1c2140; }
 .ad-notice small { margin-top: 2px; font-size: 13px; color: #6b5a1e; }
 #message { white-space: pre-line; }
+/* 자동 응모 실패: 안내 아래 '이 문제 알리기' */
+button.report { width: 100%; min-height: 48px; margin-top: 10px; border: 1.5px solid #c5cbdb; background: #fff; color: #1c2140; font-size: 15px; }
+button.report.sent { border-color: transparent; background: #dff3e4; color: #145c2c; }
