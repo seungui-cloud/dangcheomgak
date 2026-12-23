@@ -4986,4 +4986,721 @@ export const CATALOG: CatalogEvent[] = [
     note: "12월 23일(수)까지. 응답자 중 50명을 추첨해 아메리카노 기프티콘을 보내요. 당첨자는 12월 28일(월) 오후 5시 센터 홈페이지에 발표하고 문자로도 알려 줘요. 질문이 많은 설문(약 30문항)이에요.",
     verifiedAt: "2026-12-23"
   },
+  {
+    id: "hangeul-webzine-160-word-quiz",
+    title: "국립한글박물관 소식지 '한박웃음' 12월호 소식지 읽고 정답 맞히기",
+    host: "국립한글박물관",
+    url: "https://www.hangeul.go.kr/webzine/202612/sub3_1.html",
+    applyUrl: "https://docs.google.com/forms/d/e/1FAIpQLSeofwjAnOHAH0snZfxhuxIJ7PSq3GvrReXtZ0bR1y-GbjZw8g/viewform",
+    prize: "네이버페이 포인트 5천 원권 20명",
+    deadline: "2026-12-31",
+    announceDate: "",
+    method: "quiz",
+    fields: [
+      "name",
+      "phone"
+    ],
+    tasks: [
+      {
+        text: "웹진 12월호 '소식지 읽고, 정답 맞히기'에서 30초 안에 글자판으로 세 문제 풀기",
+        url: "https://www.hangeul.go.kr/webzine/202612/sub3_1.html"
+      }
+    ],
+    auto: {
+      questions: [],
+      consents: [
+        {
+          label: "국립한글박물관 웹진 제작 대행사 (주)인포아트의 개인정보 이용 및 제공에 동의해요",
+          detail: "폼의 동의 질문에 '개인정보 제공에 동의함'으로 답해요. 항목: 이름, 휴대폰 번호. 당첨자를 뽑고 경품을 보내는 데만 쓰고, 이벤트와 경품 지급 기간(2027년 1월 5일~8일)이 지나면 파기해요. 동의하지 않으면 경품을 받을 수 없어요."
+        }
+      ],
+      recipe: {
+        url: "https://docs.google.com/forms/d/e/1FAIpQLSeofwjAnOHAH0snZfxhuxIJ7PSq3GvrReXtZ0bR1y-GbjZw8g/viewform",
+        form: "#mG61Hd",
+        expect: [
+          {
+            selector: "#mG61Hd",
+            text: "소식지 읽고, 정답 맞히기"
+          },
+          {
+            selector: "#mG61Hd",
+            text: "이름(성함)을 적어주세요"
+          },
+          {
+            selector: "#mG61Hd",
+            text: "연락처(휴대폰 번호)를 적어주세요"
+          },
+          {
+            selector: "#mG61Hd",
+            text: "개인정보 제공에 동의해주세요."
+          }
+        ],
+        fields: [
+          {
+            selector: "[data-params*=\"[255592847,\"]",
+            value: "profile.name"
+          },
+          {
+            selector: "[data-params*=\"[2090096896,\"]",
+            value: "profile.phone"
+          },
+          {
+            selector: "[data-params*=\"[864875940,\"]",
+            value: "text:개인정보 제공에 동의함"
+          }
+        ],
+        checks: [],
+        submit: {
+          selector: "[role=button]",
+          text: "제출"
+        },
+        done: {
+          selector: "body",
+          text: "응답이 기록되었습니다"
+        }
+      }
+    },
+    answers: [
+      {
+        label: "문제 1 (첫·가운데·끝소리를 나눠 입력하는 타자기)",
+        text: "세벌식"
+      },
+      {
+        label: "문제 2 (우리나라 최초의 안과 개인병원)",
+        text: "공안과"
+      },
+      {
+        label: "문제 3 (세벌식 워드프로세서로 한글을 쓰게 한 곳)",
+        text: "컴퓨터"
+      }
+    ],
+    note: "12월 31일(목)까지. 추첨으로 20명에게 네이버페이 포인트 5천 원권을 드리고, 당첨자에게는 개별로 연락해요. 웹진에서 공병우 박사 문제 세 개를 30초 안에 풀면 나오는 응모 폼이에요. 실패해도 다시 도전할 수 있어요.",
+    verifiedAt: "2026-12-23"
+  },
+  {
+    id: "tongsang-2026-12-quiz",
+    title: "산업통상부 웹진 <월간 통상> 12월 퀴즈",
+    host: "산업통상부",
+    url: "https://tongsangnews.kr/common/post/event.html",
+    applyUrl: "https://docs.google.com/forms/d/e/1FAIpQLScOnW3xys3HdnMbbLmEPsfjemUeR-AeHGpK2WkqHhEvIYTkGw/viewform",
+    prize: "커피 기프티콘 10명",
+    deadline: "2026-12-31",
+    announceDate: "",
+    method: "quiz",
+    fields: [
+      "name",
+      "phone"
+    ],
+    tasks: [],
+    auto: {
+      questions: [],
+      consents: [
+        {
+          label: "낱말 퍼즐을 '가로: 탄소국경조정제도 세로: 탄소누출'로 적어 응모해요",
+          detail: "12월호 CBAM 인터뷰 기사의 용어설명에 '탄소국경조정제도(CBAM): 탄소 배출이 많은 일부 수입품의 탄소 비용을 유럽 생산자가 내는 수준에 가깝게 맞추는 EU 제도', '탄소 누출: 기후 규제 강화로 생산과 배출이 다른 지역으로 옮겨가는…'이라고 나와요."
+        },
+        {
+          label: "4지선다는 ➍ 캐나다의 미국산 철강·알루미늄 수입 확대 정책으로 골라 응모해요",
+          detail: "12월호 '스무트·홀리법 제338조' 기사에 '캐나다의 미국산 주류 판매 제한, 유제품 관세 할당(TRQ) 운영, 미국산 자동차 추가 관세를 문제 삼아 제338조 관세를 발표했다'고 나와요. 철강·알루미늄은 배경이 아니에요."
+        },
+        {
+          label: "산업통상부의 개인정보 수집·이용에 동의해요",
+          detail: "목적: 월간통상 이벤트 당첨 시 상품 발송. 항목: 성명, 핸드폰 번호. 보유: 목적 달성 후 지체 없이 파기. 동의하지 않으면 응모할 수 없어요."
+        },
+        {
+          label: "개인정보 처리 위탁에 동의해요",
+          detail: "받는 곳: (주)조선비즈. 목적: 이벤트 당첨자 선정과 당첨 물품 발송. 동의하지 않으면 응모할 수 없어요."
+        }
+      ],
+      recipe: {
+        url: "https://docs.google.com/forms/d/e/1FAIpQLScOnW3xys3HdnMbbLmEPsfjemUeR-AeHGpK2WkqHhEvIYTkGw/viewform",
+        form: "#mG61Hd",
+        expect: [
+          {
+            selector: "#mG61Hd",
+            text: "통(通)하는 낱말 퍼즐"
+          },
+          {
+            selector: "#mG61Hd",
+            text: "제338조 관세의 배경이 아닌 것은?"
+          },
+          {
+            selector: "#mG61Hd",
+            text: "➍ 캐나다의 미국산 철강·알루미늄 수입 확대 정책"
+          },
+          {
+            selector: "#mG61Hd",
+            text: "개인정보 처리 위탁 동의 여부를 체크해주세요"
+          },
+          {
+            selector: "#mG61Hd",
+            text: "(주)조선비즈"
+          }
+        ],
+        fields: [
+          {
+            selector: "[data-params*=\"[121280261,\"]",
+            value: "text:가로: 탄소국경조정제도 세로: 탄소누출"
+          },
+          {
+            selector: "[data-params*=\"[402108997,\"]",
+            value: "text:➍ 캐나다의 미국산 철강·알루미늄 수입 확대 정책"
+          },
+          {
+            selector: "[data-params*=\"[1136062073,\"]",
+            value: "profile.name"
+          },
+          {
+            selector: "[data-params*=\"[1888572040,\"]",
+            value: "profile.phone"
+          },
+          {
+            selector: "[data-params*=\"[955257234,\"]",
+            value: "text:동의합니다."
+          },
+          {
+            selector: "[data-params*=\"[32182112,\"]",
+            value: "text:동의합니다."
+          }
+        ],
+        checks: [],
+        submit: {
+          selector: "[role=button]",
+          text: "제출"
+        },
+        done: {
+          selector: "body",
+          text: "응답이 기록되었습니다"
+        }
+      }
+    },
+    answers: [
+      {
+        label: "낱말 퍼즐",
+        text: "가로: 탄소국경조정제도 세로: 탄소누출"
+      },
+      {
+        label: "4지선다",
+        text: "➍ 캐나다의 미국산 철강·알루미늄 수입 확대 정책",
+        choice: true
+      }
+    ],
+    note: "12월 31일(목)까지. 응모자 중 추첨으로 10명에게 커피 기프티콘을 휴대폰으로 보내요. 발표일은 따로 안내되지 않았어요.",
+    verifiedAt: "2026-12-23"
+  },
+  {
+    id: "seoulspc-2026-12-senior-video-quiz",
+    title: "서울시자살예방센터 노년 자살예방 영상 「내 일상의 따뜻한 연결」 시청 퀴즈",
+    host: "서울시자살예방센터",
+    url: "https://seoulspc.or.kr/%ec%b0%b8%ec%97%ac-%ec%9d%b4%eb%b2%a4%ed%8a%b8-%eb%85%b8%eb%85%84-%ec%9e%90%ec%82%b4%ec%98%88%eb%b0%a9-%ec%98%81%ec%83%81-%e3%80%8c%eb%82%b4-%ec%9d%bc%ec%83%81%ec%9d%98-%eb%94%b0%eb%9c%bb%ed%95%9c/",
+    applyUrl: "https://docs.google.com/forms/d/e/1FAIpQLSdxDsIQkrq0hI_2BnB-rZpNF4I8_rn1asyg1hw38zdCYm6gxA/viewform",
+    prize: "다이소 5천 원 기프티콘 300명",
+    deadline: "2026-12-28",
+    announceDate: "2026-12-29",
+    method: "quiz",
+    fields: [
+      "name",
+      "phone"
+    ],
+    target: {
+      regions: [
+        "서울"
+      ]
+    },
+    tasks: [
+      {
+        text: "유튜브 채널 「생명사랑 마음이음TV」 구독",
+        url: "https://www.youtube.com/channel/UCT9dqu2qt8Ew2fOVpz3s5ow"
+      },
+      {
+        text: "영상 「내 일상의 따뜻한 연결」 시청하고 좋아요",
+        url: "https://youtu.be/kOOMtUgpb5A"
+      }
+    ],
+    auto: {
+      questions: [
+        {
+          id: "subscribe",
+          label: "「생명사랑 마음이음TV」 구독 시기",
+          hint: "원래 구독하고 있었는지, 이번에 새로 구독했는지 골라 주세요.",
+          maxLength: 30,
+          options: [
+            "① 기존에 구독하고 있었습니다.",
+            "② 이번 캠페인을 통해 새롭게 구독했습니다."
+          ],
+          personal: true
+        }
+      ],
+      consents: [
+        {
+          label: "영상을 끝까지 본 뒤 '① 네, 영상을 시청했습니다.'로 응모해요",
+          detail: "폼의 첫 질문이 영상을 봤는지 묻고, 영상을 보고 좋아요를 누르는 것이 참여 방법이에요."
+        },
+        {
+          label: "퀴즈 정답을 ①(일상의 변화를 살피고, 서로 안부를 묻고, 필요한 도움을 주고받는다)로 골라 응모해요",
+          detail: "영상 설명에 '주변인의 관심과 따뜻한 대화, 생활지원사 및 지역사회 지원기관과의 연계를 통해 필요한 도움을 받고… 작은 변화에도 관심을 기울여 주세요'라고 나와요. 나머지 보기는 혼자 해결하거나 알리지 말라는 내용이에요."
+        },
+        {
+          label: "서울시자살예방센터의 개인정보 수집·이용에 동의해요",
+          detail: "항목: 성명, 휴대폰 번호. 목적: 이벤트 참여 확인과 모바일 기프티콘 발송. 보유: 이벤트 종료와 경품 발송이 끝나면 파기."
+        }
+      ],
+      recipe: {
+        url: "https://docs.google.com/forms/d/e/1FAIpQLSdxDsIQkrq0hI_2BnB-rZpNF4I8_rn1asyg1hw38zdCYm6gxA/viewform",
+        form: "#mG61Hd",
+        expect: [
+          {
+            selector: "#mG61Hd",
+            text: "내 일상의 따뜻한 연결"
+          },
+          {
+            selector: "#mG61Hd",
+            text: "영상을 시청하셨나요?"
+          },
+          {
+            selector: "#mG61Hd",
+            text: "영상에서 강조하는 노년 자살예방을 위한 실천 방법은 무엇일까요?"
+          },
+          {
+            selector: "#mG61Hd",
+            text: "개인정보 수집·이용 동의"
+          }
+        ],
+        fields: [
+          {
+            selector: "[data-params*=\"[2005986452,\"]",
+            value: "text:① 네, 영상을 시청했습니다."
+          },
+          {
+            selector: "[data-params*=\"[906997551,\"]",
+            value: "text:① 일상의 변화를 살피고, 서로 안부를 묻고, 필요한 도움을 주고받는다."
+          },
+          {
+            selector: "[data-params*=\"[592735476,\"]",
+            value: "answer.subscribe"
+          },
+          {
+            selector: "[data-params*=\"[904526236,\"]",
+            value: "text:개인정보 수집·이용에 동의합니다."
+          },
+          {
+            selector: "[data-params*=\"[1751074405,\"]",
+            value: "profile.name"
+          },
+          {
+            selector: "[data-params*=\"[1265972202,\"]",
+            value: "profile.phone"
+          }
+        ],
+        checks: [],
+        submit: {
+          selector: "[role=button]",
+          text: "제출"
+        },
+        done: {
+          selector: "body",
+          text: "응답이 기록되었습니다"
+        }
+      }
+    },
+    answers: [
+      {
+        label: "퀴즈 정답",
+        text: "① 일상의 변화를 살피고, 서로 안부를 묻고, 필요한 도움을 주고받는다.",
+        choice: true
+      }
+    ],
+    note: "12월 28일(월)까지. 서울시민과 노년 유관기관 종사자 대상이에요. 정답자 중 300명을 추첨해 다이소 5천 원 기프티콘을 주고, 12월 29일(화) 당첨자에게 문자로 알려요. 채널 구독과 영상 시청·좋아요를 먼저 해 주세요.",
+    verifiedAt: "2026-12-23"
+  },
+  {
+    id: "mpm-2026-national-recommendation-slogan",
+    title: "인사혁신처 '우리가 쓰는 국민추천제 첫 문장' 홍보 문구 공모",
+    host: "인사혁신처",
+    url: "https://www.mpm.go.kr/mpm/comm/noti/newsNoitice/?boardId=bbs_0000000000000020&mode=view&cntId=1931",
+    applyUrl: "https://form.naver.com/response/8KdmBcTRjYg",
+    prize: "추첨 165명 커피 쿠폰(1만 원 상당), 최우수 2명 10만 원, 우수 3명 5만 원 상당 선물",
+    deadline: "2026-12-31",
+    announceDate: "",
+    method: "comment",
+    fields: [
+      "name",
+      "phone"
+    ],
+    tasks: [],
+    auto: {
+      questions: [
+        {
+          id: "slogan",
+          label: "국민추천제 대표 홍보 문구 (20자 내외)",
+          hint: "제도의 핵심 의미를 담은 한 문장. 예: 당신 곁의 전문가, 대한민국의 인재로 / 좋은 인재와 공직이 만나는 광장, 국민추천제",
+          maxLength: 60
+        },
+        {
+          id: "sub",
+          label: "부가 문구 (50자 내외)",
+          hint: "대표 문구를 보완하는 문장. 예: 국민의 참여로 다양한 분야의 우수 인재를 발굴하고, 더 나은 대한민국을 함께 만들어 갑니다.",
+          maxLength: 120
+        },
+        {
+          id: "reason",
+          label: "문구를 쓴 이유",
+          hint: "문구에 담은 뜻이나 쓴 이유를 자유롭게 적어 주세요. 내부 심사에 참고해요. (최대 300자)",
+          multiline: true,
+          maxLength: 300
+        }
+      ],
+      consents: [
+        {
+          label: "직접 지은 문구로 응모해요",
+          detail: "응모 문구는 직접 쓴 창작물이어야 하고 다른 사람의 권리를 침해하면 안 돼요. 같거나 비슷한 문구가 여럿이면 제안 사유를 보고 골라요."
+        },
+        {
+          label: "인사혁신처의 개인정보 수집·이용에 동의해요",
+          detail: "항목: 이름, 연락처. 목적: 이벤트 진행과 당첨자 안내. 보유: 최우수작 선정 발표 후 1개월. 동의하지 않으면 참여할 수 없어요."
+        }
+      ],
+      recipe: {
+        url: "https://form.naver.com/response/8KdmBcTRjYg",
+        pages: [
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "국민추천제를 가장 잘 알릴 수 있는 한 문장을 제안해주세요"
+              }
+            ],
+            fields: [],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "국민추천제를 표현할 '대표 홍보문구'"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "홍보 문구 작성 사유"
+              }
+            ],
+            fields: [
+              {
+                question: "'대표 홍보문구'",
+                value: "answer.slogan"
+              },
+              {
+                question: "'부가 문구'",
+                value: "answer.sub"
+              },
+              {
+                question: "홍보 문구 작성 사유",
+                value: "answer.reason"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          }
+        ],
+        form: "form.nsv_survey_reply",
+        expect: [
+          {
+            selector: "#nsv_page_control_submit",
+            text: "제출"
+          },
+          {
+            selector: "form.nsv_survey_reply",
+            text: "개인정보 수집 및 이용 동의"
+          },
+          {
+            selector: "form.nsv_survey_reply",
+            text: "최우수작 선정 발표 후 1개월 간 보관"
+          }
+        ],
+        fields: [
+          {
+            question: "이름을 입력해주세요",
+            value: "profile.name"
+          },
+          {
+            question: "연락처를 입력해주세요",
+            value: "profile.phone"
+          },
+          {
+            question: "개인정보 수집 및 이용 동의",
+            value: "text:개인정보 수집 및 이용에 동의합니다."
+          }
+        ],
+        checks: [],
+        submit: "#nsv_page_control_submit",
+        done: {
+          selector: "body",
+          text: "2027년 1월 중 국민추천제 홈페이지를 통해 안내될 예정입니다"
+        }
+      }
+    },
+    note: "12월 31일(목) 밤 11시 30분까지. 참여자 중 추첨으로 165명에게 1만 원 상당 커피 쿠폰을 주고, 심사로 최우수작 2점(10만 원)·우수작 3점(5만 원 상당 선물)을 뽑아요. 결과는 2027년 1월 중 국민추천제 누리집에 공지해요.",
+    verifiedAt: "2026-12-23"
+  },
+  {
+    id: "biowebzine-18-emoji-quiz",
+    title: "국립생물자원관 통합 웹진 <생물지기> 2026 겨울호 이모지 퀴즈",
+    host: "국립생물자원관",
+    url: "https://ehistory.cafe24.com/wp/bio202612/",
+    prize: "컬쳐랜드 전국편의점 금액권 2만 원권 15명",
+    deadline: "2027-02-26",
+    announceDate: "",
+    method: "quiz",
+    fields: [
+      "name",
+      "phone"
+    ],
+    tasks: [],
+    auto: {
+      questions: [],
+      consents: [
+        {
+          label: "정답을 '전나무'로 적어 응모해요",
+          detail: "문제는 '오대산 월정사 숲길에서 만날 수 있는 사계절 푸른 나무'이고 이모지는 🔌(전기)+🌳(나무)예요. 겨울호 '겨울에도 푸른 숲, 오대산 전나무숲'에 '겨울이면 많은 나무가 잎을 떨어뜨리지만 전나무는 푸른 잎을 유지한다'고 나와요."
+        },
+        {
+          label: "개인정보 수집·이용과 처리 위탁에 동의해요",
+          detail: "이벤트 진행과 경품 배송을 위해 이름, 휴대폰 번호를 받아요. 이벤트 운영 외에는 쓰지 않고 이벤트가 끝나면 바로 파기해요. 처리 위탁: 국립생물자원관 → 큐라인."
+        }
+      ],
+      recipe: {
+        form: "#forminator-module-271",
+        expect: [
+          {
+            selector: "body",
+            text: "이모지 퀴즈 응모란"
+          },
+          {
+            selector: "#forminator-module-271 #name-1",
+            text: "작성자(필수)"
+          },
+          {
+            selector: "#forminator-module-271 #name-2",
+            text: "연락처(필수)"
+          },
+          {
+            selector: "#forminator-module-271 #name-3",
+            text: "이모지 퀴즈 정답(필수)"
+          },
+          {
+            selector: "#forminator-module-271 #checkbox-2",
+            text: "위탁자 국립생물자원관, 수탁자(큐라인)"
+          }
+        ],
+        fields: [
+          {
+            selector: "input[name=name-1]",
+            value: "profile.name"
+          },
+          {
+            selector: "input[name=name-2]",
+            value: "profile.phone"
+          },
+          {
+            selector: "input[name=name-3]",
+            value: "text:전나무"
+          }
+        ],
+        checks: [
+          {
+            selector: "input[name='checkbox-2[]'][value=one]"
+          }
+        ],
+        submit: "button.forminator-button-submit"
+      }
+    },
+    answers: [
+      {
+        label: "이모지 퀴즈 정답",
+        text: "전나무"
+      }
+    ],
+    note: "2027년 2월 26일(금)까지. 정답자 중 15명에게 컬쳐랜드 전국편의점 금액권 2만 원권을 주고, 경품은 3월 15일(월)에 보내요.",
+    verifiedAt: "2026-12-23"
+  },
+  {
+    id: "mof-coast-2026-12-quiz",
+    title: "해양수산부 연안포털 연안상식 퀴즈",
+    host: "해양수산부 (연안포털)",
+    url: "https://coast.mof.go.kr/coastScene/event/quiz.do",
+    prize: "기프티콘(5천 원 상당) 100명",
+    deadline: "2026-12-28",
+    announceDate: "",
+    method: "quiz",
+    fields: [
+      "name",
+      "phone"
+    ],
+    tasks: [
+      "채운 내용을 확인하고 '참여' 버튼 누르기 (확인 창에서 '확인')"
+    ],
+    auto: {
+      questions: [],
+      consents: [
+        {
+          label: "정답을 4번(해수욕장 시설 이용료)으로 적어 응모해요",
+          detail: "힌트 페이지인 연안포털 '해수욕장 안전·이용정보'에는 기온·수온·파고 등 해양기상, 해파리·방사능 정보, 주변 관광지가 나오지만 시설 이용료는 없어요."
+        },
+        {
+          label: "해양수산부 해양공간정책과의 개인정보 수집·이용에 동의해요",
+          detail: "목적: 이벤트 진행, 당첨자 공지와 상품 배송. 항목: 이름, 전화번호. 보유: 이벤트 기간과 상품 배송 완료 후 폐기."
+        }
+      ],
+      recipe: {
+        form: "#tab-3",
+        expect: [
+          {
+            selector: "body",
+            text: "연안상식 퀴즈 이벤트"
+          },
+          {
+            selector: "#contact-form",
+            text: "정답"
+          },
+          {
+            selector: "#contact-form textarea",
+            text: "해양수산부 해양공간정책과는 이벤트의 당첨자 공지 및 상품배송을 위하여"
+          },
+          {
+            selector: "#tab-3 .boxleft",
+            text: "동의"
+          }
+        ],
+        fields: [
+          {
+            selector: "#answer",
+            value: "text:4"
+          },
+          {
+            selector: "input[name=user_name]",
+            value: "profile.name"
+          },
+          {
+            selector: "#user_tel2",
+            value: "phone.2"
+          },
+          {
+            selector: "#user_tel3",
+            value: "phone.3"
+          }
+        ],
+        checks: [
+          {
+            selector: "input[name=agree][value=Y]"
+          }
+        ],
+        stopBeforeSubmit: true
+      }
+    },
+    answers: [
+      {
+        label: "퀴즈 정답",
+        text: "4"
+      }
+    ],
+    note: "12월 28일(월)까지. 정답자 중 추첨으로 100명에게 5천 원 상당 기프티콘을 보내요. 발표일은 따로 안내되지 않았어요. 휴대폰 번호당 한 번만 참여할 수 있어요.",
+    verifiedAt: "2026-12-23"
+  },
+  {
+    id: "kepco-2026-12-power-quiz",
+    title: "한국전력 '전력을 다해 맞혀라! 전력퀴즈' 2차",
+    host: "한국전력공사",
+    url: "https://kepcoquiz.kr/",
+    prize: "투썸플레이스 아메리카노 기프티콘 100명",
+    deadline: "2026-12-31",
+    announceDate: "2027-01-07",
+    method: "quiz",
+    fields: [
+      "phone"
+    ],
+    tasks: [
+      {
+        text: "전력퀴즈 페이지 아래 '퀴즈 응모'에서 세 문제 풀기",
+        url: "https://kepcoquiz.kr/#quiz"
+      },
+      "다 맞히면 뜨는 응모 창에서 개인정보 동의 후 휴대폰 번호 입력하고 제출"
+    ],
+    answers: [
+      {
+        label: "Quiz 1 (가정의 평균 정전 주기)",
+        text: "11년",
+        choice: true
+      },
+      {
+        label: "Quiz 2 (한국의 연간 정전시간)",
+        text: "약 9분",
+        choice: true
+      },
+      {
+        label: "Quiz 3 (한전이 CES 2026에서 받은 상)",
+        text: "혁신상 5관왕",
+        choice: true
+      }
+    ],
+    note: "12월 31일(목)까지. 세 문제를 모두 맞힌 사람 중 100명에게 투썸플레이스 아메리카노 기프티콘을 줘요. 당첨자는 2027년 1월 7일(목) 문자로 알리고 기프티콘을 보내요. 휴대폰 번호당 한 번만 참여할 수 있어요.",
+    verifiedAt: "2026-12-23"
+  },
+  {
+    id: "airkorea-2026-satisfaction-survey",
+    title: "2026 에어코리아 고객만족도 조사",
+    host: "한국환경공단 (에어코리아)",
+    url: "https://www.airkorea.or.kr/web/eventPopup",
+    prize: "GS 모바일 상품권 5천 원 200명",
+    deadline: "2027-01-08",
+    announceDate: "",
+    method: "survey",
+    fields: [
+      "name",
+      "phone"
+    ],
+    tasks: [
+      {
+        text: "에어코리아 설문 페이지에서 만족도·이용 경험·기본 정보 문항에 직접 답하기",
+        url: "https://www.airkorea.or.kr/web/eventPopup"
+      },
+      "마지막 화면에서 개인정보 수집·이용에 '동의함'을 고르고 이름·휴대폰 번호를 적어 제출"
+    ],
+    note: "2027년 1월 8일(금)까지. 개인정보 수집에 동의한 참여자 중 200명을 추첨해 GS 모바일 상품권 5천 원을 줘요. 발표일은 따로 안내되지 않았어요. 에어코리아를 처음 알게 된 사람도 참여할 수 있고, 중복 참여는 안 돼요.",
+    verifiedAt: "2026-12-23"
+  },
+  {
+    id: "donghak-2026-nokdukkot-survey",
+    title: "동학농민혁명기념재단 2026년 소식지 『녹두꽃』 만족도 조사",
+    host: "동학농민혁명기념재단",
+    url: "https://www.cdpr.go.kr/main/?menu=118&mode=view&no=1537",
+    applyUrl: "https://form.naver.com/response/E0yiMdrUazm",
+    prize: "맘스터치 싸이버거 세트 15명",
+    deadline: "2026-12-25",
+    announceDate: "",
+    method: "survey",
+    fields: [
+      "name",
+      "phone"
+    ],
+    tasks: [
+      "네이버 로그인",
+      {
+        text: "네이버 폼에서 소식지 『녹두꽃』 만족도 조사에 답하고, 경품 추첨용 이름과 전화번호 입력",
+        url: "https://form.naver.com/response/E0yiMdrUazm"
+      }
+    ],
+    note: "12월 25일(금)까지. 추첨으로 15명에게 맘스터치 싸이버거 세트를 주고, 당첨자에게 개별로 연락해요. 1인 1회만 참여할 수 있어요. 응모 폼은 네이버 로그인이 필요해요.",
+    verifiedAt: "2026-12-23"
+  },
 ];
