@@ -49,7 +49,7 @@ class NewEventsWorker(context: Context, params: WorkerParameters) : Worker(conte
             val release = Updater.latest(context) ?: return
             if (Updater.canInstall(context)) {
                 Updater.install(context, release)
-            } else {
+            } else if (!Updater.isSnoozed(context, release)) {
                 Updater.notify(context, context.getString(R.string.update_tap), Updater.openIntent(context))
             }
         } catch (error: Exception) {

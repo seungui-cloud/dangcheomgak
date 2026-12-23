@@ -93,6 +93,21 @@ object Updater {
     /** 업데이트 화면에서 사용자가 누르는 업데이트. Play에서 받은 앱은 Play의 앱 화면을 연다. */
     fun playStoreUri(context: Context) = "https://play.google.com/store/apps/details?id=${context.packageName}"
 
+    /** '나중에'를 누른 버전은 하루 동안 다시 묻지 않는다(앱을 열 때의 카드와 알림 모두). 필수 업데이트는 따로 막는다. */
+    fun snooze(context: Context, release: Release) {
+        context.getSharedPreferences("update", Context.MODE_PRIVATE).edit {
+            putInt("snoozedVersion", release.versionCode)
+            putLong("snoozedUntil", System.currentTimeMillis() + SNOOZE_MILLIS)
+        }
+    }
+
+    fun isSnoozed(context: Context, release: Release): Boolean {
+        val prefs = context.getSharedPreferences("update", Context.MODE_PRIVATE)
+        return prefs.getInt("snoozedVersion", 0) == release.versionCode && System.currentTimeMillis() < prefs.getLong("snoozedUntil", 0)
+    }
+
+    private const val SNOOZE_MILLIS = 24 * 60 * 60 * 1000L
+
     fun dueForCheck(context: Context, every: Long = CHECK_EVERY): Boolean {
         val prefs = context.getSharedPreferences("update", Context.MODE_PRIVATE)
         val now = System.currentTimeMillis()

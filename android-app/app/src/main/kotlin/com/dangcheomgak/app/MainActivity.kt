@@ -169,6 +169,9 @@ class MainActivity : ComponentActivity() {
 
     private fun offerUpdate(release: Updater.Release, fromNotice: Boolean) {
         if (isFinishing) return
+        // '나중에'를 누른 버전은 하루 동안 다시 묻지 않는다. 알림을 눌러 들어오거나 직접 업데이트를 누르면 묻는다.
+        if (!fromNotice && Updater.isSnoozed(this, release)) return
+        val later = { Updater.snooze(this, release) }
         if (Updater.canInstall(this)) {
             if (fromNotice) return startUpdate(release)
             Sheet.show(
@@ -179,6 +182,8 @@ class MainActivity : ComponentActivity() {
                 primary = getString(R.string.update_now),
                 onPrimary = { startUpdate(release) },
                 secondary = getString(R.string.later),
+                onSecondary = later,
+                onDismiss = later,
             )
             return
         }
@@ -191,7 +196,11 @@ class MainActivity : ComponentActivity() {
             primary = getString(R.string.update_allow_button),
             onPrimary = { startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:$packageName".toUri())) },
             secondary = getString(R.string.later),
-            onSecondary = { waitingRelease = null },
+            onSecondary = {
+                waitingRelease = null
+                later()
+            },
+            onDismiss = later,
         )
     }
 
