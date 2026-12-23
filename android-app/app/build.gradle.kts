@@ -7,6 +7,8 @@ val ADMOB_TEST_REWARDED_ID = "ca-app-pub-3940256099942544/5224354917"
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    // 새 이벤트 푸시(FCM). app/google-services.json을 읽는다.
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -146,4 +148,6 @@ dependencies {
     implementation("androidx.work:work-runtime:2.9.1")
     implementation("com.kakao.sdk:v2-user:2.26.0")
     implementation("com.google.android.gms:play-services-ads:25.6.0")
+    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    implementation("com.google.firebase:firebase-messaging")
 }

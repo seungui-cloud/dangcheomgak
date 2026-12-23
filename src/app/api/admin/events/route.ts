@@ -4,6 +4,7 @@ import { CATALOG } from "@/data/events";
 import { canonical, checkCatalog } from "@/lib/event-check";
 import type { AdminEventList } from "@/lib/admin-draft";
 import type { CatalogEvent } from "@/lib/types";
+import { pushNewEvents } from "@/server/push";
 import { checkAdmin } from "@/server/admin";
 import { EVENTS_TAG, loadCatalog } from "@/server/catalog";
 import { hasDatabase, query } from "@/server/db";
@@ -79,5 +80,20 @@ export async function POST(request: NextRequest) {
     );
     revalidateTag(EVENTS_TAG, { expire: 0 });
   }
-  return Response.json({ applied: apply, added, updated, skipped, unchanged: events.length - changed.length - skipped.length });
+  // 새로 올린 이벤트 중 아직 마감 전인 것만 앱에 푸시로 알린다.
+  const today = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
+  const open = added.filter(({ id }) => {
+    const deadline = (events as CatalogEvent[]).find((event) => event.id === id)?.deadline ?? "";
+    return deadline === "" || deadline >= today;
+  });
+  const push = apply ? await pushNewEvents(open) : "skipped";
+  if (push !== "sent" && push !== "skipped") console.warn(`새 이벤트 푸시 실패: ${push}`);
+  return Response.json({
+    applied: apply,
+    added,
+    updated,
+    skipped,
+    unchanged: events.length - changed.length - skipped.length,
+    push,
+  });
 }

@@ -16,6 +16,7 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkManager
+import com.google.firebase.messaging.FirebaseMessaging
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 import java.util.concurrent.TimeUnit
@@ -34,7 +35,7 @@ class NewEventsWorker(context: Context, params: WorkerParameters) : Worker(conte
         store.known = events.map { it.getString("id") }.toSet()
         // 설치 직후에는 알리지 않는다.
         val fresh = if (known == null) emptyList() else events.filter { it.getString("id") !in known }
-        if (fresh.isNotEmpty()) notify(fresh.map { it.getString("title") })
+        if (fresh.isNotEmpty()) notifyNewEvents(applicationContext, fresh.map { it.getString("title") })
         updateInBackground()
         return Result.success()
     }
@@ -56,36 +57,38 @@ class NewEventsWorker(context: Context, params: WorkerParameters) : Worker(conte
         }
     }
 
-    private fun notify(titles: List<String>) {
-        val context = applicationContext
-        val denied = Build.VERSION.SDK_INT >= 33 &&
-            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        if (denied) return
-        val manager = NotificationManagerCompat.from(context)
-        manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, context.getString(R.string.channel_events), NotificationManager.IMPORTANCE_DEFAULT),
-        )
-        val open = PendingIntent.getActivity(
-            context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
-        )
-        val text = titles.take(3).joinToString("\n")
-        manager.notify(
-            1,
-            NotificationCompat.Builder(context, CHANNEL)
-                .setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle("새 이벤트 ${titles.size}건이 올라왔어요")
-                .setContentText(titles.first())
-                .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-                .setContentIntent(open)
-                .setAutoCancel(true)
-                .build(),
-        )
-    }
-
     companion object {
         private const val CHANNEL = "new-events"
 
+        /** 새 이벤트 알림. 한 시간마다 확인(이 작업)과 푸시(PushService)가 같이 쓴다. */
+        fun notifyNewEvents(context: Context, titles: List<String>) {
+            val denied = Build.VERSION.SDK_INT >= 33 &&
+                context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            if (denied) return
+            val manager = NotificationManagerCompat.from(context)
+            manager.createNotificationChannel(
+                NotificationChannel(CHANNEL, context.getString(R.string.channel_events), NotificationManager.IMPORTANCE_DEFAULT),
+            )
+            val open = PendingIntent.getActivity(
+                context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
+            )
+            val text = titles.take(3).joinToString("\n")
+            manager.notify(
+                1,
+                NotificationCompat.Builder(context, CHANNEL)
+                    .setSmallIcon(R.drawable.ic_notification)
+                    .setContentTitle("새 이벤트 ${titles.size}건이 올라왔어요")
+                    .setContentText(titles.first())
+                    .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+                    .setContentIntent(open)
+                    .setAutoCancel(true)
+                    .build(),
+            )
+        }
+
         fun schedule(context: Context) {
+            // 새 이벤트 푸시를 받는다. 앱을 열 때마다 불러도 한 번만 구독된다.
+            FirebaseMessaging.getInstance().subscribeToTopic(PushService.TOPIC)
             val request = PeriodicWorkRequest.Builder(NewEventsWorker::class.java, 1, TimeUnit.HOURS)
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                 .build()

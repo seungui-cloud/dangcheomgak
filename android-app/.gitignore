@@ -4,3 +4,5 @@ local.properties
 *.jks
 *.keystore
 keystore.properties
+# Firebase 설정(프로젝트 dangcheomgak-44477). Firebase 콘솔의 프로젝트 설정에서 받는다.
+app/google-services.json
