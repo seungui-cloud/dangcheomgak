@@ -147,3 +147,15 @@ html[data-app] .web-only {
     text-underline-offset: 3px;
   }
 }
+
+/* 관리 화면: 오른쪽에 이벤트 페이지를 띄우면 입력 화면을 왼쪽 절반으로 옮긴다(넓은 화면에서만). */
+@media (min-width: 1024px) {
+  html.admin-split main,
+  html.admin-split footer,
+  html.admin-split header > div {
+    max-width: none;
+    width: 50%;
+    margin-left: 0;
+    margin-right: 50%;
+  }
+}

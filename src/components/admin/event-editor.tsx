@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { cleanEvent, newAuto, suggestId, type EventSource, type FormKind } from "@/lib/admin-draft";
 import { canonical, checkEvent } from "@/lib/event-check";
 import { METHODS, PROFILE_LABELS, type CatalogEvent, type Method, type Task } from "@/lib/types";
 import { AutoEditor } from "./auto-editor";
 import { Area, Check, List, Section, Select, Text } from "./controls";
+import { PagePreview, usePreviewOpen, useWide, type PreviewTarget } from "./page-preview";
 
 type Preview = {
   added: { id: string }[];
@@ -41,6 +42,21 @@ export function EventEditor({
     return isNew && copy.url ? { ...copy, id: suggestId(copy, takenIds) } : copy;
   });
   const [tab, setTab] = useState<"form" | "json">("form");
+  // 넓은 화면에서는 오른쪽에 이벤트 페이지를 띄워 두고 보며 입력한다.
+  const [previewWanted, setPreviewOpen] = usePreviewOpen();
+  const previewOpen = useWide() && previewWanted;
+  useEffect(() => {
+    document.documentElement.classList.toggle("admin-split", previewOpen);
+    return () => document.documentElement.classList.remove("admin-split");
+  }, [previewOpen]);
+  const previewTargets = useMemo(() => {
+    const all: PreviewTarget[] = [
+      { label: "공고", url: draft.url },
+      { label: "응모 폼", url: draft.applyUrl ?? "" },
+      { label: "자동 응모 주소", url: draft.auto?.recipe.url ?? "" },
+    ];
+    return all.filter((target, index) => target.url.trim() && all.findIndex((other) => other.url.trim() === target.url.trim()) === index);
+  }, [draft.url, draft.applyUrl, draft.auto?.recipe.url]);
   const [json, setJson] = useState("");
   const [jsonError, setJsonError] = useState("");
   const [preview, setPreview] = useState<Preview | null>(null);
@@ -140,7 +156,8 @@ export function EventEditor({
       <h2 className="mt-4 text-xl font-extrabold tracking-tight">{isNew ? "새 이벤트" : draft.title || initial.id}</h2>
       {!isNew && source && <p className="mt-1 text-sm text-sub">{SOURCE_TEXT[source]}</p>}
 
-      <div role="tablist" className="mt-4 flex gap-2">
+      {previewOpen && <PagePreview targets={previewTargets} onClose={() => setPreviewOpen(false)} />}
+      <div role="tablist" className="mt-4 flex flex-wrap gap-2">
         <button
           type="button"
           role="tab"
@@ -159,6 +176,11 @@ export function EventEditor({
         >
           JSON으로
         </button>
+        {!previewOpen && (
+          <button type="button" className="btn ml-auto hidden lg:inline-flex" onClick={() => setPreviewOpen(true)}>
+            오른쪽에 이벤트 페이지 띄우기
+          </button>
+        )}
       </div>
 
       {tab === "json" ? (

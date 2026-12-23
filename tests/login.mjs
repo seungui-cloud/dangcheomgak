@@ -243,6 +243,17 @@ try {
     })).status,
     401,
   );
+  // 오른쪽에 띄울 페이지의 읽기용 사본: 관리자만, 공개 인터넷 주소만
+  const copyUrl = (url, mode = "check") => `${SITE}/api/admin/page-copy?mode=${mode}&url=${encodeURIComponent(url)}`;
+  assert.equal((await fetch(copyUrl("https://example.com"), { headers: { cookie: `dc_session=${guestCookie}` } })).status, 401);
+  for (const url of [`${SITE}/`, "http://127.0.0.1:5432/", "http://10.0.0.1/", "http://169.254.169.254/latest/meta-data/", "file:///etc/passwd"]) {
+    const response = await fetch(copyUrl(url), { headers: { cookie: `dc_session=${adminCookie}` } });
+    assert.equal(response.status, 400, url);
+    assert.match((await response.json()).error, /공개된 인터넷 주소만|http나 https 주소만/);
+  }
+  // 사본은 아무것도 실행되지 않는 sandbox로만 열린다.
+  const copy = await fetch(copyUrl("http://127.0.0.1/", "copy"), { headers: { cookie: `dc_session=${adminCookie}` } });
+  assert.match(copy.headers.get("content-security-policy"), /^sandbox;/);
   await admin.getByRole("searchbox", { name: "이벤트 찾기" }).fill(CATALOG[0].id);
   await admin.getByRole("button", { name: new RegExp(CATALOG[0].title) }).click();
   await admin.getByRole("button", { name: "미리 보기" }).click();
