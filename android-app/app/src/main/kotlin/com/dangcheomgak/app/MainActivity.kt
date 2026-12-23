@@ -80,6 +80,10 @@ class MainActivity : ComponentActivity() {
             if (web.canGoBack()) web.goBack() else finish()
         }
         web.loadUrl(sharePage(intent) ?: BuildConfig.SITE_URL)
+        // 이벤트 점검(디버그 앱만): adb shell am start -n <패키지>/com.dangcheomgak.app.MainActivity --es previewEvent <id>
+        if (BuildConfig.DEBUG) intent.getStringExtra("previewEvent")?.let { id ->
+            startActivity(Intent(this, ApplyActivity::class.java).putExtra(ApplyActivity.EVENT_ID, id).putExtra(ApplyActivity.PREVIEW, true))
+        }
 
         NewEventsWorker.schedule(this)
         if (Build.VERSION.SDK_INT >= 33 && !store.askedNotification) {

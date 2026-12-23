@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- 개발 서버(http://localhost)에 연결하려면 필요하다. 배포용 빌드에는 들어가지 않는다. -->
-    <application android:usesCleartextTraffic="true" />
+    <!-- 개발 서버(http://localhost)에만 암호화되지 않은 연결을 허용한다. 배포용 빌드에는 들어가지 않는다.
+         다른 http 주소는 배포 앱처럼 막아야 이벤트 점검(scripts/preview-event.mjs)이 배포 앱과 같은 문제를 찾는다. -->
+    <application android:networkSecurityConfig="@xml/network_security_config" />
 </manifest>

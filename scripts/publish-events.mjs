@@ -1,4 +1,5 @@
 // src/data/events.ts의 이벤트를 배포 없이 운영 사이트에 올린다.
+// 자동 응모(auto.recipe)가 있는 새 이벤트는 올리기 전에 에뮬레이터의 실제 앱으로 점검한다: npm run events:preview -- <id>
 //   npm run events:publish            바뀔 내용만 보여 준다(아무것도 바꾸지 않음)
 //   npm run events:publish -- --yes   실제로 올린다
 // 관리자 토큰은 환경 변수 ADMIN_TOKEN이나 .env.local의 ADMIN_TOKEN=에서 읽고, 화면에 출력하지 않는다.
@@ -62,6 +63,12 @@ for (const { id, title } of preview.added) console.log(`  추가  ${title} (${id
 for (const { id, title, keys } of preview.updated) console.log(`  변경  ${title} (${id}): ${keys.join(", ")}`);
 for (const { id, title } of preview.skipped ?? []) console.log(`  건너뜀  ${title} (${id}): 관리 화면에서 고친 이벤트`);
 console.log(`추가 ${preview.added.length}건, 변경 ${preview.updated.length}건, 그대로 ${preview.unchanged}건`);
+// 자동 응모로 새로 올리거나 응모 방법(auto)을 바꾼 이벤트는 실제 앱에서 점검했는지 다시 알려 준다.
+const autoChanged = [...preview.added, ...preview.updated.filter(({ keys }) => keys.includes("auto"))]
+  .filter(({ id }) => CATALOG.find((event) => event.id === id)?.auto?.recipe);
+if (autoChanged.length && !apply) {
+  console.log(`자동 응모 ${autoChanged.length}건은 올리기 전에 앱으로 점검해 주세요: npm run events:preview -- ${autoChanged.map(({ id }) => id).join(" ")}`);
+}
 if (preview.skipped?.length)
   console.log(`관리 화면에서 고친 ${preview.skipped.length}건은 덮어쓰지 않았습니다. 코드 내용으로 덮어쓰려면 --overwrite-admin을 붙이세요.`);
 

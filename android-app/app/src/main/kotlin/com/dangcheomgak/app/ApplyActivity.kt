@@ -64,6 +64,8 @@ class ApplyActivity : ComponentActivity() {
     /** 제출할 때 대신 '확인'을 누를 확인 창 문구. 한 번 쓰면 비운다. */
     private var expectedConfirm: String? = null
     private var answer: (value: Any?, error: String?) -> Unit = { _, _ -> }
+    private val preview by lazy { BuildConfig.DEBUG && intent.getBooleanExtra(PREVIEW, false) }
+    private var previewReported = false
     /** 채우고 멈추기 폼에서 사용자가 사진을 첨부할 때 */
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     /** 이벤트 페이지. 응모할 사람이 바뀌면 그 사람의 로그인 상태로 새로 만든다(preparePage). */
@@ -90,6 +92,10 @@ class ApplyActivity : ComponentActivity() {
         setUpEventPage()
         onBackPressedDispatcher.addCallback(this) {
             if (step == Step.IDLE) finish() else stopWatching()
+        }
+        if (preview) {
+            startPreview(intent.getStringExtra(EVENT_ID).orEmpty())
+            return
         }
         // 묶음은 확인 화면에 #_bulk로 알린다. 이벤트 id에는 _가 없다.
         val id = if (intent.hasExtra(BULK_IDS)) BULK_HASH else intent.getStringExtra(EVENT_ID).orEmpty()
@@ -306,6 +312,19 @@ class ApplyActivity : ComponentActivity() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) =
                 request.url.scheme !in listOf("http", "https")
 
+            override fun onReceivedError(view: WebView, request: WebResourceRequest, error: android.webkit.WebResourceError) {
+                if (!request.isForMainFrame) return
+                val reason = error.description?.toString().orEmpty()
+                Log.w(TAG, "이벤트 페이지를 열지 못했습니다: ${request.url} $reason")
+                when (step) {
+                    // 제출 뒤 넘어간 페이지가 열리지 않았다. 제출은 됐을 수 있으니 접수됐는지 묻는다.
+                    Step.SUBMITTING -> askResult()
+                    // 채우기 전에 페이지가 안 열리면 기다리지 않고 알린다(예: 암호화되지 않은 http 페이지).
+                    Step.OPENING, Step.FILLING -> finishWith(null, getString(R.string.page_error, reason))
+                    else -> Unit
+                }
+            }
+
             override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
                 // 직접 제출하는 동안 페이지가 바뀌면 제출한 것으로 본다(대부분의 폼은 제출하면 다음 페이지로 간다).
                 if (step == Step.ASKING && userSubmits) pageChangedSinceAsk = true
@@ -314,7 +333,11 @@ class ApplyActivity : ComponentActivity() {
             override fun onPageFinished(view: WebView, url: String) {
                 page.host.text = url.toUri().host
                 if (step == Step.ASKING && userSubmits) watchUserSubmit()
-                if (url.toUri().origin != event?.let(::formUrl)?.toUri()?.origin) return
+                if (url.toUri().origin != event?.let(::formUrl)?.toUri()?.origin) {
+                    // 제출한 뒤 다른 사이트로 넘어갔다(예: 접수 뒤 다른 누리집으로 보내는 폼). 접수 안내 문구를 모르는 폼이면 접수됐는지 묻는다.
+                    if (step == Step.SUBMITTING && !recipe().has("done")) askResult()
+                    return
+                }
                 when (step) {
                     Step.OPENING -> fill()
                     // 접수 안내 문구를 아는 폼은 checkDone이 계속 살펴본다.
@@ -350,6 +373,48 @@ class ApplyActivity : ComponentActivity() {
             if (manual) "응모 폼이 보이지 않았어요. 제출하지 않았어요." else "이벤트 페이지가 열리지 않았어요. 제출하지 않았어요.",
         )
         web.loadUrl(url)
+    }
+
+    /**
+     * 점검(디버그 앱만): 이벤트를 새로 올리기 전에 에뮬레이터의 실제 앱 화면에서 폼을 끝까지 채워 보고 제출 직전에 멈춘다.
+     * 확인 화면 없이 시험용 값으로 채우고, 결과는 logcat에 "$PREVIEW_LOG {json}" 한 줄로 남긴다(scripts/preview-event.mjs가 읽는다).
+     */
+    private fun startPreview(eventId: String) = load(eventId) { _, error ->
+        val found = event
+        if (error != null || found == null) {
+            return@load previewDone(false, error ?: "이벤트가 목록에 없거나 앱에서 열 수 없는 주소예요(https가 아니거나 앱 밖 주소).")
+        }
+        if (!found.has("auto")) return@load previewDone(false, "자동 응모 설정(auto.recipe)이 없어요.")
+        apply(previewValues(found), eventId) { _, problem -> previewDone(false, problem ?: "알 수 없는 이유로 멈췄어요.") }
+    }
+
+    private fun previewValues(event: JSONObject): JSONObject {
+        val values = JSONObject()
+            .put("profile.name", "홍길동").put("profile.phone", "01012345678")
+            .put("phone.1", "010").put("phone.2", "1234").put("phone.3", "5678")
+            .put("profile.email", "test@example.com").put("profile.address", "서울특별시 중구 세종대로 110")
+            .put("profile.addressDetail", "1층").put("profile.instagram", "test_account")
+        val auto = event.getJSONObject("auto")
+        auto.optJSONArray("questions")?.let { questions ->
+            for (i in 0 until questions.length()) {
+                val question = questions.getJSONObject(i)
+                val first = question.optJSONArray("options")?.optString(0)?.ifEmpty { null }
+                values.put("answer.${question.getString("id")}", first ?: "테스트")
+            }
+        }
+        auto.optJSONArray("consents")?.let { for (i in 0 until it.length()) values.put("consent.$i", "1") }
+        return values
+    }
+
+    private fun previewDone(ok: Boolean, message: String) {
+        if (!preview || previewReported) return
+        previewReported = true
+        val result = JSONObject().put("ok", ok).put("message", message).put("url", web.url ?: "")
+        Log.i(TAG, "$PREVIEW_LOG $result")
+        views.page.status.text = if (ok) "점검 통과: $message" else "점검 실패: $message"
+        views.page.root.visibility = View.VISIBLE
+        views.page.primary.visibility = View.GONE
+        views.page.secondary.visibility = View.GONE
     }
 
     private fun recipe() = event!!.getJSONObject("auto").getJSONObject("recipe")
@@ -389,6 +454,7 @@ class ApplyActivity : ComponentActivity() {
                 }
                 // 선택 표시가 늦게 바뀌는 폼(구글 폼)을 위해 잠깐 기다린 뒤 확인하고 누른다.
                 if (screen == last && manual) {
+                    if (preview) return@runScript previewDone(true, "채우고 멈추기 폼을 끝까지 채웠어요(제출은 사용자가 해요).")
                     askManual()
                 } else if (screen == last) {
                     // 페이지가 열린 지 몇 초 안에 내면 거절하는 폼이 있다(네이버 폼: "설문 상태가 변경되어"). 열린 뒤 5초는 기다린다.
@@ -426,7 +492,30 @@ class ApplyActivity : ComponentActivity() {
     }
 
     private fun submitWhenFree() {
+        if (preview) return stopBeforeSubmit()
         if (holding) submitWaiting = true else submit()
+    }
+
+    /** 점검: 제출 버튼이 있는지만 보고 누르지 않는다. */
+    private fun stopBeforeSubmit() {
+        timer.removeCallbacksAndMessages(null)
+        step = Step.ASKING
+        web.evaluateJavascript(
+            // recipe-runner.js의 press()와 같은 방법으로 찾되 누르지는 않는다.
+            "(() => { const r = ${recipe()}; const f = document.querySelector(r.form || 'form'); " +
+                "const { selector, text } = typeof r.submit === 'string' ? { selector: r.submit } : (r.submit || {}); " +
+                "const b = selector && [...(f ? f.querySelectorAll(selector) : [])].find((el) => !text || el.textContent.replace(/\\s+/g, ' ').trim() === text); " +
+                "return JSON.stringify({ submit: !!b, action: (f && f.getAttribute('action')) || '' }); })()",
+        ) { raw ->
+            val found = runCatching { JSONObject(JSONObject("{\"v\":$raw}").getString("v")) }.getOrNull()
+            val action = found?.optString("action").orEmpty()
+            when {
+                found == null -> previewDone(false, "제출 버튼을 확인하지 못했어요.")
+                recipe().has("submit") && !found.optBoolean("submit") -> previewDone(false, "모두 채웠지만 제출 버튼(${recipe().opt("submit")})을 찾지 못했어요.")
+                action.startsWith("http://") -> previewDone(false, "폼이 암호화되지 않은 주소($action)로 보내요. 앱에서는 제출 뒤 페이지가 안 열려요.")
+                else -> previewDone(true, "제출 직전까지 채웠어요(제출하지 않음).")
+            }
+        }
     }
 
     private fun submit() {
@@ -634,6 +723,9 @@ class ApplyActivity : ComponentActivity() {
 
     companion object {
         const val EVENT_ID = "eventId"
+        /** 점검 실행(디버그 앱만). MainActivity가 previewEvent로 받아 넘긴다. */
+        const val PREVIEW = "preview"
+        const val PREVIEW_LOG = "DANGCHEOMGAK_PREVIEW"
         /** 한 번에 응모할 이벤트 id들과 누구로 응모할지(나는 me) */
         const val BULK_IDS = "bulkIds"
         const val BULK_PERSON = "bulkPerson"

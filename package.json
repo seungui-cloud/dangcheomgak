@@ -15,7 +15,8 @@
     "test:apply": "node tests/auto-apply.mjs",
     "publish:app": "node scripts/publish-app.mjs",
     "build:play": "node scripts/build-play.mjs",
-    "events:publish": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/publish-events.mjs"
+    "events:publish": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/publish-events.mjs",
+    "events:preview": "node scripts/preview-event.mjs"
   },
   "dependencies": {
     "next": "16.5.3",
