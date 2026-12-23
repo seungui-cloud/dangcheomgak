@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
-import type { NextRequest } from "next/server";
+import { after, type NextRequest } from "next/server";
 import { EVENT_PROBLEMS, REPORT_KINDS, REPORTER, type ReportKind } from "@/lib/reports";
 import { getCatalog } from "@/server/catalog";
 import { hasDatabase, query } from "@/server/db";
+import { mailReport } from "@/server/report-mail";
 
 /** 한 사람(하루 단위 IP 해시)이 한 시간에 보낼 수 있는 제보 수 */
 const PER_HOUR = 20;
@@ -89,6 +90,13 @@ export async function POST(request: NextRequest) {
     `insert into reports (kind, event_id, reason, body, url, log, app_version, device, sender, reporter)
      values ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9, $10)`,
     [kind, event?.id ?? eventId, reason, body, url, log, appVersion, device, sender, reporter],
+  );
+  // 관리자에게 메일로 알린다. 응답을 늦추지 않게 응답한 뒤 보낸다.
+  after(() =>
+    mailReport({
+      kind, eventTitle: event?.title, eventId: event?.id ?? eventId, reason, body, url, log, appVersion, device,
+      rewardable: reporter !== null,
+    }),
   );
   // 1년 지난 제보는 지운다(개인정보처리방침).
   await query("delete from reports where created_at < now() - interval '1 year'");
