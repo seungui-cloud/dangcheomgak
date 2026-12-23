@@ -55,6 +55,9 @@ function keepTypingFieldInView() {
   return () => window.removeEventListener("resize", onResize);
 }
 
+/** 목록 화면이 검색창을 띄우는 머리글 자리 */
+export const HEADER_SEARCH_ID = "header-search";
+
 type MenuItem = { href: string; label: string; icon: ReactNode };
 
 export function SiteHeader() {
@@ -91,6 +94,8 @@ export function SiteHeader() {
               </Link>
             ))}
           </nav>
+          {/* 이벤트 목록이 검색창을 여기에 띄운다(EventBoard의 HeaderSearch). 다른 화면에서는 비어 있어 자리를 차지하지 않는다. */}
+          <div id={HEADER_SEARCH_ID} className="flex min-w-0 flex-1 justify-end empty:hidden" />
           <a href={APK_URL} download className="web-only btn btn-primary ml-auto h-10 min-h-0 px-3.5 text-sm">
             앱 받기
           </a>

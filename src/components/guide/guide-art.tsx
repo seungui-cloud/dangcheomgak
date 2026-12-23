@@ -147,8 +147,8 @@ export function BulkArt() {
     <Screen>
       <div className="flex justify-center pt-1 pb-2">
         <Tap>
-          <Btn primary className="w-48">
-            자동 응모 7건 한 번에
+          <Btn primary className="w-full">
+            미응모 7건 자동 응모하기
           </Btn>
         </Tap>
       </div>

@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { PRIZE_KINDS, prizeKinds } from "@/lib/categories";
 import { canApplyInBulk } from "@/lib/bulk";
 import { daysUntil } from "@/lib/dates";
@@ -12,6 +13,7 @@ import { choosePerson, recordKey, useProfile, useRecords } from "@/lib/store";
 import { METHODS, type CatalogEvent, type EventItem, type Method } from "@/lib/types";
 import { AnnounceCalendar } from "./announce-calendar";
 import { EventCard } from "./event-card";
+import { HEADER_SEARCH_ID } from "./site-header";
 
 const TABS = [
   { id: "todo", label: "응모 전", empty: "지금 응모할 수 있는 이벤트를 모두 확인했어요. 새 이벤트가 올라오면 알려 드릴게요." },
@@ -70,6 +72,37 @@ function matchesSearch(event: EventItem, query: string) {
     .every((word) => target.includes(squash(word)));
 }
 
+const noSubscribe = () => () => {};
+
+/** 검색창은 머리글의 '당첨각' 옆에 띄운다. 목록 위 한 줄을 아끼고, 스크롤해도 위에 붙어 있다. */
+function HeaderSearch({ query, onChange }: { query: string; onChange: (query: string) => void }) {
+  const slot = useSyncExternalStore(
+    noSubscribe,
+    () => document.getElementById(HEADER_SEARCH_ID),
+    () => null,
+  );
+  if (!slot) return null;
+  return createPortal(
+    <label className="flex h-10 w-full min-w-0 items-center gap-1.5 rounded-full bg-ground px-3 focus-within:ring-2 focus-within:ring-stamp sm:max-w-72">
+      <svg aria-hidden viewBox="0 0 24 24" className="size-[18px] shrink-0 fill-none stroke-sub stroke-2">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" strokeLinecap="round" />
+      </svg>
+      <span className="sr-only">이벤트 찾기</span>
+      <input
+        type="search"
+        value={query}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder="기관, 이벤트, 경품 찾기"
+        // 바깥 둥근 칸이 초점을 보여 준다. 공통 초점 테두리(globals.css)는 칸 안에 한 번 더 그려져서 끈다.
+        style={{ outline: "none" }}
+        className="min-w-0 flex-1 bg-transparent py-1.5 text-[15px] placeholder:text-sub"
+      />
+    </label>,
+    slot,
+  );
+}
+
 /** 내 정보를 아직 저장하지 않았으면 먼저 저장하게 한다. 이 화면은 앱 안에서만 보인다(src/proxy.ts). */
 function SetupNotice() {
   const profile = useProfile();
@@ -122,23 +155,10 @@ export function EventBoard({ catalog }: { catalog: CatalogEvent[] }) {
       {people.length > 1 && <PersonSwitch people={people} current={current} />}
       <BulkApply events={events} person={current} />
 
-      <label className="flex min-h-12 items-center gap-2 rounded-xl border border-line bg-card px-3.5 focus-within:border-ink">
-        <svg aria-hidden viewBox="0 0 24 24" className="size-5 shrink-0 fill-none stroke-sub stroke-2">
-          <circle cx="11" cy="11" r="7" />
-          <path d="m20 20-3.5-3.5" strokeLinecap="round" />
-        </svg>
-        <span className="sr-only">이벤트 찾기</span>
-        <input
-          type="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="기관, 이벤트, 경품 찾기"
-          className="min-w-0 flex-1 bg-transparent py-2 text-[15px] outline-none placeholder:text-sub"
-        />
-      </label>
+      <HeaderSearch query={query} onChange={setQuery} />
 
       {/* 스크롤해도 상태 탭이 위에 붙어 있다. */}
-      <div className="sticky top-14 z-10 -mx-4 mt-4 bg-ground/95 px-4 pt-2 pb-3 backdrop-blur">
+      <div className="sticky top-14 z-10 -mx-4 bg-ground/95 px-4 pt-2 pb-3 backdrop-blur">
         <div role="group" aria-label="상태별 보기" className="grid grid-cols-2 gap-1 rounded-xl bg-[#dde2ee] p-1">
           {TABS.map(({ id, label }) => (
             <button
@@ -202,12 +222,9 @@ function BulkApply({ events, person }: { events: EventItem[]; person: Person }) 
     .map((event) => event.id);
   if (ids.length === 0) return null;
   return (
-    <div className="mb-4 rounded-2xl bg-card px-4 py-3.5">
-      <button type="button" className="btn btn-primary h-12 w-full text-base" onClick={() => openBulkApply(ids, person.id)}>
-        자동 응모 {ids.length}건 한 번에
-      </button>
-      <p className="mt-2 text-center text-sm text-sub">더 적을 것이 없는 이벤트만 모았어요. 목록과 동의 내용을 보고 응모해요.</p>
-    </div>
+    <button type="button" className="btn btn-primary mb-2 h-12 w-full text-base" onClick={() => openBulkApply(ids, person.id)}>
+      미응모 {ids.length}건 자동 응모하기
+    </button>
   );
 }
 
