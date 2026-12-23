@@ -37,9 +37,12 @@ class MainActivity : ComponentActivity() {
     private lateinit var views: ActivityMainBinding
     private lateinit var store: Store
     private val askNotification = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    /** Play에서 받은 앱의 인앱 업데이트. 사이트용 APK에서는 아무것도 하지 않는다. */
+    private lateinit var playUpdate: PlayUpdate
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        playUpdate = PlayUpdate(this)
         store = Store(this)
         views = ActivityMainBinding.inflate(layoutInflater)
         setContentView(views.root)
@@ -135,9 +138,13 @@ class MainActivity : ComponentActivity() {
      * 앱을 쓰지 않을 때는 NewEventsWorker가 묻지 않고 설치한다.
      */
     private fun checkUpdate(asked: Boolean = false) {
-        // Play에서 받은 앱은 Play가 업데이트한다. 사이트에서 업데이트를 누르면 Play의 앱 화면을 연다.
+        // Play에서 받은 앱은 Play 인앱 업데이트를 쓴다. 쓸 수 없으면(Play 밖에서 설치 등) Play의 앱 화면을 연다.
         if (!BuildConfig.SELF_UPDATE) {
-            if (asked) openOutside(Updater.playStoreUri(this).toUri())
+            val required = Updater.mustUpdate(this)
+            when {
+                asked -> playUpdate.startNow { openOutside(Updater.playStoreUri(this).toUri()) }
+                required || Updater.dueForCheck(this, Updater.CHECK_ON_OPEN_EVERY) -> playUpdate.checkOnOpen(required)
+            }
             return
         }
         waitingRelease?.let { release ->

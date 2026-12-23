@@ -150,4 +150,6 @@ dependencies {
     implementation("com.google.android.gms:play-services-ads:25.6.0")
     implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
     implementation("com.google.firebase:firebase-messaging")
+    // Play에서 받은 앱만 Google Play 인앱 업데이트를 쓴다(src/play/.../PlayUpdate.kt).
+    add("playImplementation", "com.google.android.play:app-update:2.1.0")
 }
