@@ -48,7 +48,12 @@ const oxPage = `<!doctype html><meta charset="utf-8"><title>가짜 OX 퀴즈</ti
     if (!picked || !document.getElementById("agree").checked) return;
     if (!confirm("이벤트에 참여하시겠습니까?")) return;
     fetch("/ox-quiz/insert", { method: "POST", body: new URLSearchParams({ name: document.getElementById("uName").value, phone: ph.value.replace(/\\D/g, ""), answer: picked.value, word: document.getElementById("word").value }) })
-      .then(() => { document.getElementById("mDone").style.display = "block"; });
+      .then((response) => response.json())
+      .then(({ retry }) => {
+        // 네이버 폼의 INVALID_PARAM처럼, 다시 내면 받아 주는 거절 알림 창
+        if (retry) return document.body.insertAdjacentHTML("beforeend", "<div id='retry'><p>설문 상태가 변경되어 답변 제출에 실패하였습니다. 다시 확인 후 제출해주세요.</p><button type='button' onclick='this.parentElement.remove()'>확인</button></div>");
+        document.getElementById("mDone").style.display = "block";
+      });
   });
 </script>`;
 const oxEvent = {
@@ -73,11 +78,18 @@ const oxEvent = {
   },
 };
 let oxOpenedAt = 0;
+let oxRejectedOnce = false;
 function oxRoute(route) {
   const request = route.request();
   if (request.method() === "POST") {
     // 페이지가 열린 뒤 5초가 지나야 제출한다(너무 빨리 내면 거절하는 폼이 있다).
     assert.ok(Date.now() - oxOpenedAt >= 4800, `너무 빨리 제출했어요: ${Date.now() - oxOpenedAt}ms`);
+    // 처음 한 번은 다시 내라고 거절한다. 확장은 알림 창을 닫고 다시 채워 낸다.
+    if (!oxRejectedOnce) {
+      oxRejectedOnce = true;
+      oxOpenedAt = Date.now();
+      return route.fulfill({ contentType: "application/json", body: '{"retry":true}' });
+    }
     oxReceived.push(Object.fromEntries(new URLSearchParams(request.postData())));
     return route.fulfill({ contentType: "application/json", body: "{}" });
   }
@@ -244,7 +256,7 @@ const naverEvent = {
 };
 
 // 사이트의 기능은 앱 안에서만 보인다. 앱처럼 User-Agent에 DangcheomgakApp을 덧붙인다.
-const APP_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 DangcheomgakApp/test";
+const APP_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 DangcheomgakApp/0.8.4";
 const context = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), "dangcheomgak-apply-")), {
   channel: "chrome",
   viewport: { width: 1100, height: 900 },
@@ -371,7 +383,7 @@ try {
   for (const box of await oxConfirm.getByRole("checkbox").all()) await box.check();
   await oxConfirm.getByRole("button", { name: "동의하고 응모하기" }).click();
   await oxOpening;
-  await oxConfirm.getByText(/^✅ 응모 완료! .*응모 완료 탭에 기록했어요\.$/).waitFor({ timeout: 20_000 });
+  await oxConfirm.getByText(/^✅ 응모 완료! .*응모 완료 탭에 기록했어요\.$/).waitFor({ timeout: 45_000 });
   assert.deepEqual(oxReceived, [{ name: "김테스트", phone: "01012345678", answer: "O", word: "시민" }]);
   console.log("폼 없는 페이지, 확인 창, 같은 페이지 접수 안내 확인");
 
@@ -471,13 +483,31 @@ try {
   const lockedOnly = await locked.evaluate((recipe) => DangcheomgakRecipe.fill(recipe, { "answer.gender": "여성", "answer.aware": "예" }, 0), gformEvent.auto.recipe);
   assert.deepEqual(lockedOnly, { filled: false, problem: "입력할 수 없게 잠긴 칸이 있어요." });
   // 제출을 거절하는 안내가 보이면 접수 안내를 더 기다리지 않는다. 숨은 글자는 보지 않는다.
-  await locked.evaluate(() => document.body.insertAdjacentHTML("beforeend", "<p id='reject' hidden>설문 상태가 변경되어 답변 제출에 실패하였습니다.</p>"));
+  // 네이버 폼의 INVALID_PARAM 알림 창처럼 '확인'을 누르면 닫히는 창이다.
+  await locked.evaluate(() =>
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      "<div id='reject' hidden><p>설문 상태가 변경되어 답변 제출에 실패하였습니다.<br>다시 확인 후 제출해주세요.</p><button type='button' onclick='this.parentElement.remove()'>확인</button></div>",
+    ),
+  );
   const doneRecipe = { done: { selector: "body", text: "답변이 제출되었습니다" } };
-  assert.deepEqual(await locked.evaluate((recipe) => DangcheomgakRecipe.isDone(recipe), doneRecipe), { done: false, rejected: false });
+  const notRejected = { done: false, rejected: false, rejectedText: "", retriable: false };
+  assert.deepEqual(await locked.evaluate((recipe) => DangcheomgakRecipe.isDone(recipe), doneRecipe), notRejected);
   await locked.evaluate(() => (document.getElementById("reject").hidden = false));
-  assert.deepEqual(await locked.evaluate((recipe) => DangcheomgakRecipe.isDone(recipe), doneRecipe), { done: false, rejected: true });
+  assert.deepEqual(await locked.evaluate((recipe) => DangcheomgakRecipe.isDone(recipe), doneRecipe), {
+    done: false, rejected: true, rejectedText: "설문 상태가 변경되어 답변 제출에 실패하였습니다.", retriable: true,
+  });
+  // 다시 낼 수 있는 거절이면 알림 창의 '확인'을 눌러 닫는다.
+  assert.deepEqual(await locked.evaluate(() => DangcheomgakRecipe.dismissRejected()), { dismissed: true });
+  await locked.waitForFunction(() => !document.getElementById("reject"));
+  assert.deepEqual(await locked.evaluate((recipe) => DangcheomgakRecipe.isDone(recipe), doneRecipe), notRejected);
+  // 그 밖의 거절(다시 낼 수 없는 화면)은 다시 내지 않는다.
+  await locked.evaluate(() => document.body.insertAdjacentHTML("beforeend", "<p id='reject2'>설문의 상태가 변경되어 응답 제출에 실패하였습니다.</p>"));
+  const other = await locked.evaluate((recipe) => DangcheomgakRecipe.isDone(recipe), doneRecipe);
+  assert.deepEqual([other.rejected, other.retriable], [true, false]);
+  assert.deepEqual(await locked.evaluate(() => DangcheomgakRecipe.dismissRejected()), { dismissed: false });
   await locked.close();
-  console.log("로그인이 필요한 폼과 잠긴 칸에서는 멈춤, 제출 거절 안내 알아보기 확인");
+  console.log("로그인이 필요한 폼과 잠긴 칸에서는 멈춤, 제출 거절 안내 알아보기, 다시 낼 수 있는 거절 창 닫기 확인");
 
   // 채우고 멈추기: 로그인 화면을 거쳐 폼이 보이면 아는 칸만 채우고, 제출은 하지 않는다.
   const naverConfirm = await context.newPage();

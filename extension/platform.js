@@ -51,8 +51,15 @@ async function showSelf() {
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-/** 이벤트 페이지가 열린 뒤 제출하기까지 기다리는 가장 짧은 시간 */
-const MIN_SUBMIT_MS = 5000;
+/**
+ * 이벤트 페이지가 열린 뒤 제출하기까지 기다리는 시간. 네이버 폼은 너무 빨리 내면 거절하고, 문항이 많을수록 더 기다려야 하는 것으로 보인다.
+ * 채울 칸 하나에 1.5초, 적어도 5초, 길어도 30초. 앱의 ApplyActivity.minSubmitMillis와 같다. 바꾸면 둘 다 바꾼다.
+ */
+const minSubmitMs = (recipe) =>
+  Math.min(30_000, Math.max(5_000, [...(recipe.pages ?? []), recipe].reduce((sum, screen) => sum + screen.fields.length, 0) * 1_500));
+/** 다시 낼 수 있는 거절(네이버 폼 INVALID_PARAM)을 받았을 때 다시 내 보는 횟수. n번째는 5×n초 더 기다린다. */
+const RETRIES = 2;
+const REJECTED_MESSAGE = "이벤트 페이지가 제출을 거절했어요. 이벤트 페이지에서 다시 제출해 보거나 접수됐는지 직접 확인해 주세요.";
 const formUrl = (event) => event.auto.recipe.url ?? event.url;
 
 /** 탭에 실행기를 넣고 함수를 부른다. 페이지가 바뀌는 중이면 undefined */
@@ -132,18 +139,37 @@ async function apply(event, values, key) {
   // 제출을 시도한 순간부터는 중복 응모를 막기 위해 기록해 둔다.
   await markSubmitted(event, key);
   const { recipe } = event.auto;
-  if (recipe.confirm) {
-    // 사용자는 확인 화면에서 이미 응모에 동의했다. 설명서에 적힌 문구의 확인 창 한 번만 대신 누른다.
-    await chrome.scripting.executeScript({ target, world: "MAIN", func: acceptConfirmOnce, args: [recipe.confirm] });
-  }
   const finished = recipe.done
     ? null
     : whenLoaded(tab.id, origin, 120_000, "제출 결과를 확인하지 못했어요. 이벤트 페이지에서 접수됐는지 직접 확인해 주세요.");
-  // 페이지가 열린 지 몇 초 안에 내면 거절하는 폼이 있다(네이버 폼: "설문 상태가 변경되어"). 열린 뒤 5초는 기다린다.
-  await sleep(Math.max(500, MIN_SUBMIT_MS - (Date.now() - openedAt)));
-  const pressed = await run(tab.id, "submit", recipe, values);
-  if (!pressed?.pressed) throw new Error(`${pressed?.problem ?? "제출 버튼을 찾지 못했어요."} 제출하지 않았어요.`);
-  const accepted = recipe.done ? await waitDone(tab.id, recipe) : (await finished, await askResult(tab.id));
+  let startedAt = openedAt;
+  let accepted;
+  for (let attempt = 0; ; attempt += 1) {
+    // 페이지가 열린 지 몇 초 안에 내면 거절하는 폼이 있다(네이버 폼: "설문 상태가 변경되어"). 문항 수만큼 기다린다.
+    await sleep(Math.max(500, minSubmitMs(recipe) - (Date.now() - startedAt)));
+    if (recipe.confirm) {
+      // 사용자는 확인 화면에서 이미 응모에 동의했다. 설명서에 적힌 문구의 확인 창 한 번만 대신 누른다(다시 낼 때마다 한 번).
+      await chrome.scripting.executeScript({ target, world: "MAIN", func: acceptConfirmOnce, args: [recipe.confirm] });
+    }
+    const pressed = await run(tab.id, "submit", recipe, values);
+    if (!pressed?.pressed) throw new Error(`${pressed?.problem ?? "제출 버튼을 찾지 못했어요."} 제출하지 않았어요.`);
+    if (!recipe.done) {
+      accepted = (await finished, await askResult(tab.id));
+      break;
+    }
+    const result = await waitDone(tab.id, recipe);
+    if (result.done) {
+      accepted = true;
+      break;
+    }
+    // 거절당했다. 다시 낼 수 있는 거절이면 알림 창을 닫고(설문을 새로 불러온다) 조금 더 기다렸다가 처음부터 다시 채워 낸다.
+    if (!result.retriable || attempt >= RETRIES || !(await run(tab.id, "dismissRejected"))?.dismissed) {
+      throw new Error(`${REJECTED_MESSAGE}${result.rejectedText ? ` (페이지 안내: ${result.rejectedText})` : ""}`);
+    }
+    await sleep(5_000 * (attempt + 1));
+    startedAt = Date.now();
+    await fillAll(tab.id, recipe, values);
+  }
   if (accepted) await record(event, key);
   return accepted;
 }
@@ -173,16 +199,16 @@ function acceptConfirmOnce(expected) {
   };
 }
 
-/** 접수 안내가 보이면 접수된 것으로 본다. 같은 페이지에 나타나도, 다음 페이지에 나와도 된다. */
+/**
+ * 접수 안내가 보이면 접수된 것으로 본다. 같은 페이지에 나타나도, 다음 페이지에 나와도 된다.
+ * 거절 안내가 보이면 기다리지 않고 isDone의 결과({ rejected, retriable, rejectedText })를 돌려준다.
+ */
 async function waitDone(tabId, recipe) {
   for (let i = 0; i < 60; i += 1) {
     await sleep(1000);
     // 제출 뒤 페이지가 바뀌었을 수 있어 실행기를 다시 넣는다.
     const result = await run(tabId, "isDone", recipe);
-    if (result?.done) return true;
-    if (result?.rejected) {
-      throw new Error("이벤트 페이지가 제출을 거절했어요. 이벤트 페이지에서 다시 제출해 보거나 접수됐는지 직접 확인해 주세요.");
-    }
+    if (result?.done || result?.rejected) return result;
   }
   throw new Error("접수 안내가 보이지 않았어요. 이벤트 페이지에서 접수됐는지 직접 확인해 주세요.");
 }

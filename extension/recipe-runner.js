@@ -20,6 +20,12 @@
   const screens = (recipe) => [...(recipe.pages ?? []), recipe];
   /** 제출을 거절했다는 안내 문구. 네이버 폼은 너무 빨리 내면 '설문 상태가 변경되어 답변 제출에 실패하였습니다'를 띄운다. */
   const REJECTED = ["제출에 실패하였습니다", "설문 상태가 변경되어"];
+  /**
+   * 다시 내면 받아 주는 거절. 네이버 폼은 서버가 INVALID_PARAM으로 답하면 이 문구의 알림 창을 띄우고,
+   * '확인'을 누르면 설문을 새로 불러온다(답은 남는다). 그 뒤 잠시 기다려 다시 내면 접수된다.
+   * '설문의 상태가 변경되어 응답 제출에 실패하였습니다'(그 밖의 거절)는 다시 낼 수 없는 화면이라 넣지 않는다.
+   */
+  const RETRIABLE = ["다시 확인 후 제출해주세요", "설문 상태가 변경되어 답변 제출에 실패"];
 
   const needsLogin = () => clean(document.body.textContent).includes("로그인해야 합니다");
   const lockedControl = (form) =>
@@ -216,7 +222,33 @@
       const done = Boolean(el && el.getClientRects().length > 0 && clean(el.textContent).includes(recipe.done.text));
       // 거절 안내가 화면에 보이면(숨은 글자는 innerText에 없다) 더 기다리지 않는다.
       const visible = clean(document.body?.innerText);
-      return { done, rejected: !done && REJECTED.some((text) => visible.includes(text)) };
+      const rejected = !done && REJECTED.some((text) => visible.includes(text));
+      // 어느 거절인지 제보에 남길 수 있게 그 문구가 든 줄을 돌려준다.
+      const line = rejected
+        ? (document.body.innerText.split("\n").map(clean).find((text) => REJECTED.some((word) => text.includes(word))) ?? "")
+        : "";
+      return { done, rejected, rejectedText: line.slice(0, 120), retriable: rejected && RETRIABLE.some((text) => visible.includes(text)) };
+    },
+    /** 다시 낼 수 있는 거절 알림 창의 '확인'을 누른다. 네이버 폼은 이때 설문을 새로 불러온다. */
+    dismissRejected() {
+      // 문구는 <br>로 나뉘어 있을 수 있어 글자 조각(text node)으로 찾는다.
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let message = null;
+      for (let node = walker.nextNode(); node && !message; node = walker.nextNode()) {
+        const text = clean(node.textContent);
+        if (["설문 상태가 변경되어", "다시 확인 후 제출"].some((word) => text.includes(word)) && node.parentElement?.getClientRects().length > 0) {
+          message = node.parentElement;
+        }
+      }
+      // 문구에서 위로 올라가며 '확인' 버튼이 든 가장 가까운 창을 찾는다.
+      for (let box = message?.parentElement; box && box !== document.body; box = box.parentElement) {
+        const button = [...box.querySelectorAll("button, [role=button]")].find((el) => clean(el.textContent) === "확인" && el.getClientRects().length > 0);
+        if (button) {
+          setTimeout(() => button.click(), 0);
+          return { dismissed: true };
+        }
+      }
+      return { dismissed: false };
     },
     /**
      * 화면을 채운다. screen을 빼면 마지막 화면이다.

@@ -41,6 +41,8 @@ class ApplyActivity : ComponentActivity() {
     private val poll = Handler(Looper.getMainLooper())
     /** 이벤트 페이지가 열려 채우기 시작한 때(elapsedRealtime). 너무 빨리 제출하지 않는 데 쓴다. */
     private var fillStartedAt = 0L
+    /** 이 이벤트에서 거절당해 다시 낸 횟수(RETRIES까지) */
+    private var retries = 0
     /** 방금 채우고 '다음'을 누른 화면. 처음에는 -1 */
     private var previousScreen = -1
     private var event: JSONObject? = null
@@ -270,7 +272,7 @@ class ApplyActivity : ComponentActivity() {
                 if (step != Step.SUBMITTING) return false
                 // 제출 뒤 페이지가 거절 안내 창을 띄우면 기다리지 않고 실패로 알린다. 창은 그대로 보여 준다.
                 if (REJECT_WORDS.any { it in message }) {
-                    poll.post { if (step == Step.SUBMITTING) finishWith(null, REJECTED) }
+                    poll.post { if (step == Step.SUBMITTING) finishWith(null, rejected(message)) }
                     return false
                 }
                 // 제출 뒤의 다른 안내 창은 대신 닫는다. 창이 떠 있으면 페이지가 멈춰, 한 번에 응모가 다음 이벤트로 넘어가지 못한다.
@@ -353,6 +355,7 @@ class ApplyActivity : ComponentActivity() {
         if (step != Step.IDLE) return respond(null, "이미 응모하고 있어요.")
         answer = respond
         stoppedByUser = false
+        retries = 0
         values = newValues
         val eventId = event!!.getString("id")
         // 확인 화면이 준 값이 이 이벤트의 것일 때만 쓴다.
@@ -457,9 +460,9 @@ class ApplyActivity : ComponentActivity() {
                     if (preview) return@runScript previewDone(true, "채우고 멈추기 폼을 끝까지 채웠어요(제출은 사용자가 해요).")
                     askManual()
                 } else if (screen == last) {
-                    // 페이지가 열린 지 몇 초 안에 내면 거절하는 폼이 있다(네이버 폼: "설문 상태가 변경되어"). 열린 뒤 5초는 기다린다.
+                    // 페이지가 열린 지 몇 초 안에 내면 거절하는 폼이 있다(네이버 폼: "설문 상태가 변경되어"). 문항 수만큼 기다린다.
                     val waited = android.os.SystemClock.elapsedRealtime() - fillStartedAt
-                    poll.postDelayed({ if (step == Step.FILLING) submitWhenFree() }, maxOf(500L, MIN_SUBMIT_MILLIS - waited))
+                    poll.postDelayed({ if (step == Step.FILLING) submitWhenFree() }, maxOf(500L, minSubmitMillis() - waited))
                 } else {
                     poll.postDelayed({ pressNext(screen) }, 500)
                 }
@@ -550,12 +553,44 @@ class ApplyActivity : ComponentActivity() {
                     store.addApplied(personKey)
                     finishWith(true, null)
                 } else if (result?.optBoolean("rejected") == true) {
-                    finishWith(null, REJECTED)
+                    if (result.optBoolean("retriable") && retries < RETRIES) retryAfterReject()
+                    else finishWith(null, rejected(result.optString("rejectedText")))
                 } else {
                     checkDone()
                 }
             }
         }, 1_000)
+    }
+
+    /**
+     * 다시 내면 받아 주는 거절(네이버 폼 INVALID_PARAM). 알림 창의 '확인'을 누르면 폼이 설문을 새로 불러온다.
+     * 조금 더(5초 × 횟수) 기다린 뒤 지금 보이는 화면부터 다시 채워 낸다. 거절된 제출은 접수되지 않았으니 중복 응모가 아니다.
+     */
+    private fun retryAfterReject() {
+        retries += 1
+        timer.removeCallbacksAndMessages(null)
+        web.runScript("recipe-runner.js", "DangcheomgakRecipe.dismissRejected()") { result ->
+            if (step != Step.SUBMITTING) return@runScript
+            if (result?.optBoolean("dismissed") != true) return@runScript finishWith(null, REJECTED)
+            Log.i(TAG, "제출을 거절당해 다시 채워 냅니다(${retries}번째).")
+            failAfter(60_000, REJECTED)
+            poll.postDelayed({ if (step == Step.SUBMITTING) fill() }, 5_000L * retries)
+        }
+    }
+
+    /** 페이지가 보여 준 거절 문구를 덧붙인다. 실패 제보에도 그대로 남아 어느 거절이었는지 알 수 있다. */
+    private fun rejected(text: String?) =
+        text?.trim()?.take(120)?.ifEmpty { null }?.let { "$REJECTED (페이지 안내: $it)" } ?: REJECTED
+
+    /**
+     * 페이지가 열린 뒤 제출하기까지 기다리는 시간. 채울 칸 하나에 1.5초, 적어도 5초, 길어도 30초.
+     * 확장의 platform.js minSubmitMs와 같다. 바꾸면 둘 다 바꾼다.
+     */
+    private fun minSubmitMillis(): Long {
+        val recipe = recipe()
+        val screens = recipe.optJSONArray("pages")?.let { pages -> List(pages.length()) { pages.getJSONObject(it) } }.orEmpty() + recipe
+        val fields = screens.sumOf { it.optJSONArray("fields")?.length() ?: 0 }
+        return (fields * 1_500L).coerceIn(5_000L, 30_000L)
     }
 
     /** 채우고 멈추기: 남은 칸을 채우고 직접 제출한 뒤 알려 달라고 한다. */
@@ -730,8 +765,8 @@ class ApplyActivity : ComponentActivity() {
         const val BULK_IDS = "bulkIds"
         const val BULK_PERSON = "bulkPerson"
         private const val BULK_HASH = "_bulk"
-        /** 이벤트 페이지가 열린 뒤 제출하기까지 기다리는 가장 짧은 시간 */
-        private const val MIN_SUBMIT_MILLIS = 5_000L
+        /** 다시 낼 수 있는 거절을 받았을 때 다시 내 보는 횟수 */
+        private const val RETRIES = 2
         /** 제출을 거절했다는 안내 문구(recipe-runner.js의 REJECTED와 같다) */
         /** 사용자가 이벤트 페이지의 제출 버튼을 눌렀는지 표시해 두는 스크립트. 글자로 제출 버튼인지 알아본다. */
         private const val WATCH_SUBMIT = """(() => {
