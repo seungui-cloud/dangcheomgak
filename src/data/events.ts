@@ -4025,4 +4025,965 @@ export const CATALOG: CatalogEvent[] = [
     note: "23일 밤 12시까지. 설문 참여자 중 100명을 추첨해 편의점 기프티콘 5,000원권을 줘요. 경품을 받으려면 마지막 화면에서 이벤트 참여에 동의하고 휴대전화 번호를 꼭 적어야 해요. 발표일은 안내가 없어요.",
     verifiedAt: "2026-12-23"
   },
+  {
+    id: "foodlife-edu-2026-renewal-flti",
+    title: "식생활교실 홈페이지 리뉴얼 기념 나만의 식생활 유형(FLTI) 찾기 이벤트",
+    host: "식생활교실 (aT 농수산식품유통교육원)",
+    url: "https://foodlife-edu.or.kr/notice/events/view/39dedf72e017447194196eb3d07acd43",
+    applyUrl: "https://formlow.com/bridge/?key=fw_233f36b67ecb1ef75d1ec769879ad114&gp=134",
+    prize: "신세계상품권 1만 원권 300명",
+    deadline: "2026-12-23",
+    announceDate: "2026-12-24",
+    method: "survey",
+    fields: [
+      "name",
+      "phone"
+    ],
+    tasks: [
+      {
+        text: "식생활교실 홈페이지에서 FLTI 진단 테스트를 하고 결과 화면 캡처하기",
+        url: "https://foodlife-edu.or.kr/flti/diagnosis"
+      },
+      "응모 폼에 결과 캡처 이미지를 첨부하고 '접수하기' 누르기"
+    ],
+    auto: {
+      questions: [
+        {
+          id: "route",
+          label: "이벤트를 알게 된 경로",
+          hint: "적지 않아도 돼요.",
+          maxLength: 255,
+          optional: true
+        }
+      ],
+      consents: [
+        {
+          label: "식생활교실의 개인정보(성함, 연락처) 수집·이용에 동의해요",
+          detail: "폼의 '개인정보 수집 및 동의'에 체크해요. 항목: 성함, 연락처(휴대폰 번호). 경품 발송에 써요. 동의하지 않으면 응모할 수 없어요."
+        }
+      ],
+      recipe: {
+        url: "https://formlow.com/bridge/?key=fw_233f36b67ecb1ef75d1ec769879ad114&gp=134",
+        stopBeforeSubmit: true,
+        form: ".wf-embed-panel",
+        expect: [
+          {
+            selector: ".wf-embed-head",
+            text: "2026_식생활교실 홈페이지 리뉴얼 이벤트"
+          },
+          {
+            selector: ".fr-th",
+            text: "성함을 입력해주세요."
+          },
+          {
+            selector: ".fr-th",
+            text: "연락처(휴대폰 번호)를 입력해주세요."
+          },
+          {
+            selector: ".fr-th",
+            text: "FLTI 진단 테스트 결과를 캡처해 첨부해주세요."
+          },
+          {
+            selector: ".fr-th",
+            text: "아래 약관에 동의합니다."
+          }
+        ],
+        fields: [
+          {
+            selector: "input[name=\"element[6968]\"]",
+            value: "profile.name"
+          },
+          {
+            selector: "input[name=\"element[6969]\"]",
+            value: "profile.phone"
+          },
+          {
+            selector: "input[name=\"element[6971]\"]",
+            value: "answer.route",
+            optional: true
+          }
+        ],
+        checks: [
+          {
+            selector: "#wf_6973_0"
+          }
+        ]
+      }
+    },
+    note: "12월 23일(수)까지. FLTI 진단 테스트 결과 캡처를 첨부해야 해서, 이름·번호·동의만 자동으로 채우고 첨부와 제출은 직접 해요. 추첨으로 300명에게 신세계상품권 1만 원권을 주고, 12월 24일(목) 식생활교실 홈페이지에 당첨자를 발표해요.",
+    verifiedAt: "2026-12-23"
+  },
+  {
+    id: "djet-2026-ai-chatbot-survey",
+    title: "대전교통공사 홈페이지 AI 챗봇 시범운영 만족도 조사 커피쿠폰 이벤트",
+    host: "대전교통공사",
+    url: "https://docs.google.com/forms/d/e/1FAIpQLSfNX7PXxuGxV4tr2vVTzf_AlrYqmJAJNK7mKwC79K4lPcsvJQ/viewform",
+    prize: "커피 기프티콘 50명",
+    deadline: "2026-12-23",
+    announceDate: "",
+    method: "survey",
+    fields: [
+      "name",
+      "phone"
+    ],
+    tasks: [],
+    auto: {
+      questions: [
+        {
+          id: "overall",
+          label: "AI 챗봇 전반적 만족도",
+          hint: "1은 매우 불만족, 5는 매우 만족이에요.",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "accuracy",
+          label: "답변의 정확성",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "매우 불만족",
+            "불만족",
+            "보통",
+            "만족",
+            "매우 만족"
+          ]
+        },
+        {
+          id: "clarity",
+          label: "답변의 이해도",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "매우 불만족",
+            "불만족",
+            "보통",
+            "만족",
+            "매우 만족"
+          ]
+        },
+        {
+          id: "speed",
+          label: "응답 속도",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "매우 불만족",
+            "불만족",
+            "보통",
+            "만족",
+            "매우 만족"
+          ]
+        },
+        {
+          id: "ease",
+          label: "사용 편리성",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "매우 불만족",
+            "불만족",
+            "보통",
+            "만족",
+            "매우 만족"
+          ]
+        },
+        {
+          id: "improve",
+          label: "AI 챗봇에서 개선이 필요한 점",
+          hint: "꼭 적어야 하는 칸이에요. 예) 답변이 부정확했던 질문, 추가되었으면 하는 기능, 불편했던 점",
+          multiline: true,
+          maxLength: 2000
+        },
+        {
+          id: "good",
+          label: "좋았던 점",
+          hint: "없으면 비워 둬도 돼요.",
+          multiline: true,
+          maxLength: 2000,
+          optional: true
+        }
+      ],
+      consents: [
+        {
+          label: "대전교통공사의 개인정보 수집·이용에 동의해요",
+          detail: "폼의 동의 질문에 '동의함'으로 답해요. 항목: 이름, 휴대전화번호. 목적: 당첨자 선정, 당첨 안내와 경품 발송. 보유: 경품 발송 후 바로 파기(최대 이벤트 종료 후 3개월). 동의하지 않으면 의견만 제출되고 경품 응모는 안 돼요."
+        }
+      ],
+      recipe: {
+        url: "https://docs.google.com/forms/d/e/1FAIpQLSfNX7PXxuGxV4tr2vVTzf_AlrYqmJAJNK7mKwC79K4lPcsvJQ/viewform",
+        stopBeforeSubmit: true,
+        pages: [
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "AI 챗봇에 대해 전반적으로 얼마나 만족하셨나요?"
+              },
+              {
+                selector: "[role=listitem]",
+                text: "항목별 만족도를 선택해 주세요."
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[1950577692,\"]",
+                value: "answer.overall"
+              },
+              {
+                selector: "[data-params*=\"[2023782902,\"]",
+                value: "answer.accuracy"
+              },
+              {
+                selector: "[role=radiogroup][aria-label=\"답변의 이해도\"]",
+                value: "answer.clarity"
+              },
+              {
+                selector: "[role=radiogroup][aria-label=\"응답 속도\"]",
+                value: "answer.speed"
+              },
+              {
+                selector: "[role=radiogroup][aria-label=\"사용 편리성\"]",
+                value: "answer.ease"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "AI 챗봇의 개선이 필요한 점을 자유롭게 적어 주세요."
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[897928236,\"]",
+                value: "answer.improve"
+              },
+              {
+                selector: "[data-params*=\"[1826561682,\"]",
+                value: "answer.good",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "위 개인정보 수집·이용에 동의하십니까?"
+              },
+              {
+                selector: "[role=listitem]",
+                text: "수집 항목: 이름, 휴대전화번호"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[411878264,\"]",
+                value: "text:동의함"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          }
+        ],
+        form: "#mG61Hd",
+        expect: [
+          {
+            selector: "#mG61Hd",
+            text: "4. 경품 수령 정보"
+          },
+          {
+            selector: "[role=listitem]",
+            text: "휴대전화번호"
+          }
+        ],
+        fields: [
+          {
+            selector: "[data-params*=\"[902670462,\"]",
+            value: "profile.name"
+          },
+          {
+            selector: "[data-params*=\"[1863696368,\"]",
+            value: "profile.phone"
+          }
+        ],
+        checks: []
+      }
+    },
+    note: "12월 23일(수)까지. 자동으로 채운 뒤 마지막 화면의 제출은 직접 눌러요. 홈페이지 AI 챗봇 이용 소감을 남기면 추첨으로 50명에게 커피 기프티콘을 줘요. 당첨자에게는 2027년 1월 중 문자로 알려 줘요. 중복 참여는 1회만 인정돼요.",
+    verifiedAt: "2026-12-23"
+  },
+  {
+    id: "yongsan-women-2026-edu-demand-survey",
+    title: "2026년 용산여성인력개발센터 지역사회 교육 수요조사",
+    host: "용산여성인력개발센터",
+    url: "https://docs.google.com/forms/d/e/1FAIpQLSeJTOia6oceLPZPr3jVlXaUkF2B8cM4qSLql-dbpuSthZw30g/viewform",
+    prize: "아메리카노 기프티콘 50명",
+    deadline: "2026-12-23",
+    announceDate: "2026-12-28",
+    method: "survey",
+    fields: [
+      "phone"
+    ],
+    tasks: [],
+    auto: {
+      questions: [
+        {
+          id: "taken",
+          label: "올해(2026년) 정부기관·학원·문화센터 등에서 교육 프로그램을 들었나요?",
+          hint: "답에 따라 다음 질문이 달라져요.",
+          maxLength: 5,
+          options: [
+            "네",
+            "아니오"
+          ],
+          personal: true
+        },
+        {
+          id: "count",
+          label: "올해 들은 교육 프로그램 수",
+          hint: "숫자만. 위에서 '네'를 골랐을 때만 적어요.",
+          maxLength: 3,
+          optional: true,
+          personal: true
+        },
+        {
+          id: "purpose",
+          label: "최근 듣는 교육 프로그램의 주요 목적",
+          hint: "위에서 '네'를 골랐을 때만 골라요. 폼은 여러 개 고를 수 있지만 하나만 골라요.",
+          maxLength: 30,
+          options: [
+            "취업 또는 창업을 위해",
+            "하고 있는 업무에 도움(직무향상)",
+            "실생활 도움",
+            "자녀양육 도움",
+            "자아실현 또는 건강"
+          ],
+          optional: true
+        },
+        {
+          id: "source1",
+          label: "교육 정보를 주로 얻는 곳",
+          hint: "위에서 '네'를 골랐을 때만 골라요.",
+          maxLength: 30,
+          options: [
+            "인터넷 검색",
+            "블로그, SNS, 유튜브",
+            "전단 및 리플렛, 현수막",
+            "구청이나 주민자치센터 등 기관",
+            "주변사람"
+          ],
+          optional: true
+        },
+        {
+          id: "reason",
+          label: "교육 프로그램을 이용하지 않는 가장 큰 이유",
+          hint: "위에서 '아니오'를 골랐을 때만 골라요.",
+          maxLength: 30,
+          options: [
+            "시간이 없어서",
+            "교육비가 부담돼서",
+            "교육장소가 너무 멀어서",
+            "교육받고 싶은 프로그램이 없어서",
+            "교육에 대한 정보가 없어서"
+          ],
+          optional: true
+        },
+        {
+          id: "source2",
+          label: "교육 정보를 주로 얻는 곳",
+          hint: "위에서 '아니오'를 골랐을 때만 골라요.",
+          maxLength: 30,
+          options: [
+            "인터넷 검색",
+            "블로그, SNS, 유튜브",
+            "전단 및 리플렛, 현수막",
+            "주변 사람",
+            "자아실현 또는 건강",
+            "구청 등 공공기관 발행물"
+          ],
+          optional: true
+        },
+        {
+          id: "plan",
+          label: "내년(2027년)에 교육을 들을 계획이 있나요?",
+          hint: "",
+          maxLength: 5,
+          options: [
+            "네",
+            "아니오"
+          ],
+          personal: true
+        },
+        {
+          id: "why",
+          label: "교육을 듣는다면 그 이유",
+          hint: "",
+          maxLength: 30,
+          options: [
+            "취업 또는 창업을 위해",
+            "하고 있는 업무에 도움(직무향상)",
+            "실생활 도움",
+            "자녀양육 도움",
+            "취미 및 여가 활용"
+          ]
+        },
+        {
+          id: "interest",
+          label: "관심 있는 교육 분야",
+          hint: "폼은 2개까지 고를 수 있지만 하나만 골라요.",
+          maxLength: 30,
+          options: [
+            "컴퓨터(한글, 엑셀, 파워포인트)",
+            "교육 / 강사양성",
+            "사회복지 및 상담",
+            "요리 / 제과제빵",
+            "공예 / 예술",
+            "회계 / 세무",
+            "정보통신(AI, 유튜브 등)",
+            "경제 및 재테크"
+          ]
+        },
+        {
+          id: "factor",
+          label: "교육을 고를 때 가장 중요하게 보는 것",
+          hint: "폼은 2개까지 고를 수 있지만 하나만 골라요.",
+          maxLength: 30,
+          options: [
+            "교육 비용",
+            "교육기간",
+            "교육시간",
+            "교육 내용",
+            "참여 후 취업 연계",
+            "자격증 취득 여부",
+            "심화과정 연결 여부",
+            "대중교통 / 주차 등 편의시설"
+          ]
+        },
+        {
+          id: "institution",
+          label: "교육기관을 고를 때 보는 것",
+          hint: "폼은 2개까지 고를 수 있지만 하나만 골라요.",
+          maxLength: 30,
+          options: [
+            "교육 기관까지의 거리",
+            "수강료 및 재료비",
+            "참여가능시간",
+            "운영기관의 신뢰성",
+            "강사의 전문성",
+            "교육 이후 지원 프로그램",
+            "교육 내용"
+          ]
+        },
+        {
+          id: "period",
+          label: "알맞은 교육 기간",
+          hint: "",
+          maxLength: 20,
+          options: [
+            "1개월~3개월",
+            "3개월 ~ 6개월",
+            "6개월 ~9개월",
+            "9개월~1년 이내",
+            "1년이상"
+          ]
+        },
+        {
+          id: "jobedu",
+          label: "취업 준비에 가장 필요한 교육",
+          hint: "",
+          maxLength: 30,
+          options: [
+            "직무 관련 자격증 취득 과정",
+            "면접 및 이력서 작성교육",
+            "컴퓨터 및 디지털 스킬 교육",
+            "채용 트렌드 분석"
+          ]
+        },
+        {
+          id: "jobinfo",
+          label: "취업 정보를 주로 얻은 곳",
+          hint: "",
+          maxLength: 30,
+          options: [
+            "해당 교육기관",
+            "취업알선업체",
+            "고용안정센터 등 공공기관",
+            "인터넷 취업사이트"
+          ]
+        },
+        {
+          id: "jobfield",
+          label: "취업 희망 분야",
+          hint: "폼은 2개까지 고를 수 있지만 하나만 골라요.",
+          maxLength: 30,
+          options: [
+            "경영 / 회계 / 사무",
+            "교육강사직",
+            "사회복지 상담직",
+            "간병 등 돌봄직",
+            "판매 서비스직",
+            "기능 / 기술직",
+            "조리/ 제빵 등 식품 제조",
+            "청소 및 가사도우미"
+          ]
+        },
+        {
+          id: "salary",
+          label: "희망 월 급여(만 원)",
+          hint: "만 원 단위 숫자만 적어요. 예) 250",
+          maxLength: 10
+        },
+        {
+          id: "jobvalue",
+          label: "취업할 때 중요하게 생각하는 것",
+          hint: "폼은 2개까지 고를 수 있지만 하나만 골라요.",
+          maxLength: 30,
+          options: [
+            "업무내용",
+            "근무 시간",
+            "출퇴근시간",
+            "급여",
+            "경력관리",
+            "회사의 규모",
+            "향후 전망"
+          ]
+        },
+        {
+          id: "difficulty",
+          label: "취업 준비에서 가장 큰 어려움",
+          hint: "폼은 2개까지 고를 수 있지만 하나만 골라요.",
+          maxLength: 40,
+          options: [
+            "적절한 일자리를 찾기 어려움",
+            "경력이나 자격증 부족",
+            "새로운 기술이나 직무능력 부족",
+            "자기소개서나 면접 준비의 어려움",
+            "일과 가정의 양립(육아, 가족돌봄 등)",
+            "연령에 따른 고용 차별",
+            "건강 문제 또는 신체적 제약"
+          ]
+        },
+        {
+          id: "know1",
+          label: "센터가 직업교육을 하는 곳임을 알았나요?",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "알고 있었음",
+            "모르고 있었음"
+          ]
+        },
+        {
+          id: "know2",
+          label: "센터가 여성 구직자 취업을 알선하는 곳임을 알았나요?",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "알고 있었음",
+            "모르고 있었음"
+          ]
+        },
+        {
+          id: "know3",
+          label: "센터가 여성 채용 기업 지원사업을 하는 곳임을 알았나요?",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "알고 있었음",
+            "모르고 있었음"
+          ]
+        },
+        {
+          id: "trained",
+          label: "용산여성인력개발센터에서 교육훈련을 받은 적이 있나요?",
+          hint: "",
+          maxLength: 5,
+          options: [
+            "예",
+            "아니오"
+          ],
+          personal: true
+        },
+        {
+          id: "channel",
+          label: "가장 많이 쓰는 채널",
+          hint: "폼은 2개까지 고를 수 있지만 하나만 골라요.",
+          maxLength: 10,
+          options: [
+            "블로그",
+            "인스타그램",
+            "페이스북",
+            "카카오톡채널",
+            "유튜브"
+          ]
+        },
+        {
+          id: "gender",
+          label: "성별",
+          hint: "",
+          maxLength: 5,
+          options: [
+            "남성",
+            "여성"
+          ],
+          personal: true
+        },
+        {
+          id: "age",
+          label: "연령대",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "20대",
+            "30대",
+            "40대",
+            "50대",
+            "60대 이상"
+          ],
+          personal: true
+        },
+        {
+          id: "job",
+          label: "현재 직업 상태",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "구직자",
+            "근로자",
+            "자영업",
+            "전업주부",
+            "학생"
+          ],
+          personal: true
+        },
+        {
+          id: "region",
+          label: "사는 지역",
+          hint: "목록에 없으면 비워 둬요.",
+          maxLength: 10,
+          options: [
+            "용산구",
+            "마포구",
+            "종로구",
+            "중구",
+            "서대문구",
+            "동작구"
+          ],
+          optional: true,
+          personal: true
+        },
+        {
+          id: "mobile",
+          label: "기프티콘 받을 휴대폰 번호",
+          hint: "폼이 010-1234-5678처럼 하이픈을 넣은 형식만 받아요.",
+          maxLength: 13,
+          prefill: "{phone.1}-{phone.2}-{phone.3}"
+        }
+      ],
+      consents: [
+        {
+          label: "기프티콘 발송을 위해 휴대폰 번호를 용산여성인력개발센터에 보내요",
+          detail: "폼 안내: 전화번호를 적으면 기프티콘 지급을 위한 정보 활용에 동의한 것으로 봐요. 응답 내용은 통계법 제33조에 따라 비밀이 보장되고, 내년 교육 과정 개발 자료로만 써요."
+        }
+      ],
+      recipe: {
+        url: "https://docs.google.com/forms/d/e/1FAIpQLSeJTOia6oceLPZPr3jVlXaUkF2B8cM4qSLql-dbpuSthZw30g/viewform",
+        pages: [
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "#mG61Hd",
+                text: "당첨자 발표 : 2026년 12월 28일(월) 17:00"
+              }
+            ],
+            fields: [],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "#mG61Hd",
+                text: "1. 귀하는 올해(2026년) 정부기관, 사설 학원, 문화센터 등에서 교육 프로그램을 수강하였습니까?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[189668787,\"]",
+                value: "answer.taken"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "#mG61Hd",
+                text: "2-1. 올해(2026년) 몇 개의 프로그램을 수강하였습니까?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[1947139361,\"]",
+                value: "answer.count",
+                optional: true
+              },
+              {
+                selector: "[data-params*=\"[434316461,\"]",
+                value: "answer.purpose",
+                optional: true
+              },
+              {
+                selector: "[data-params*=\"[529656305,\"]",
+                value: "answer.source1",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "#mG61Hd",
+                text: "3-1. 교육 프로그램을 이용하지 않고 있다면 가장 큰 이유는 무엇입니까?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[1352107399,\"]",
+                value: "answer.reason",
+                optional: true
+              },
+              {
+                selector: "[data-params*=\"[1343621996,\"]",
+                value: "answer.source2",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "#mG61Hd",
+                text: "1. 내년(2027년)에 교육을 수강할 계획이 있습니까?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[1650523024,\"]",
+                value: "answer.plan"
+              },
+              {
+                selector: "[data-params*=\"[1893390588,\"]",
+                value: "answer.why"
+              },
+              {
+                selector: "[data-params*=\"[1239850020,\"]",
+                value: "answer.interest"
+              },
+              {
+                selector: "[data-params*=\"[953683905,\"]",
+                value: "answer.factor"
+              },
+              {
+                selector: "[data-params*=\"[944123050,\"]",
+                value: "answer.institution"
+              },
+              {
+                selector: "[data-params*=\"[1402851584,\"]",
+                value: "answer.period"
+              },
+              {
+                selector: "[data-params*=\"[1657127631,\"]",
+                value: "answer.jobedu"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "#mG61Hd",
+                text: "1. 취업과 관련하여 취업정보를 얻은 곳은 주로 어디입니까?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[452289505,\"]",
+                value: "answer.jobinfo"
+              },
+              {
+                selector: "[data-params*=\"[680481250,\"]",
+                value: "answer.jobfield"
+              },
+              {
+                selector: "[data-params*=\"[1603141411,\"]",
+                value: "answer.salary"
+              },
+              {
+                selector: "[data-params*=\"[1538914209,\"]",
+                value: "answer.jobvalue"
+              },
+              {
+                selector: "[data-params*=\"[867714544,\"]",
+                value: "answer.difficulty"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "#mG61Hd",
+                text: "1. 용산여성인력개발센터가 직업교육을 하는 곳임을 알고 계십니까?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[1369693023,\"]",
+                value: "answer.know1"
+              },
+              {
+                selector: "[data-params*=\"[717366145,\"]",
+                value: "answer.know2"
+              },
+              {
+                selector: "[data-params*=\"[1363269167,\"]",
+                value: "answer.know3"
+              },
+              {
+                selector: "[data-params*=\"[712803841,\"]",
+                value: "answer.trained"
+              },
+              {
+                selector: "[data-params*=\"[2030520872,\"]",
+                value: "answer.channel"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "#mG61Hd",
+                text: "2. 연령대는 어떻게 되십니까?"
+              },
+              {
+                selector: "#mG61Hd",
+                text: "기프티콘 받으실 휴대폰번호를 아래와 같이 적어주세요."
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[1077561608,\"]",
+                value: "answer.gender"
+              },
+              {
+                selector: "[data-params*=\"[1267633067,\"]",
+                value: "answer.age"
+              },
+              {
+                selector: "[data-params*=\"[808153546,\"]",
+                value: "answer.job"
+              },
+              {
+                selector: "[data-params*=\"[943825672,\"]",
+                value: "answer.region",
+                optional: true
+              },
+              {
+                selector: "[data-params*=\"[1263944720,\"]",
+                value: "answer.mobile"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          }
+        ],
+        form: "#mG61Hd",
+        expect: [
+          {
+            selector: "#mG61Hd",
+            text: "끝까지 응답해주셔서 감사합니다"
+          }
+        ],
+        fields: [],
+        checks: [],
+        submit: {
+          selector: "[role=button]",
+          text: "제출"
+        },
+        done: {
+          selector: "body",
+          text: "응답이 기록되었습니다"
+        }
+      }
+    },
+    note: "12월 23일(수)까지. 응답자 중 50명을 추첨해 아메리카노 기프티콘을 보내요. 당첨자는 12월 28일(월) 오후 5시 센터 홈페이지에 발표하고 문자로도 알려 줘요. 질문이 많은 설문(약 30문항)이에요.",
+    verifiedAt: "2026-12-23"
+  },
 ];
