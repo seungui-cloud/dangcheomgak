@@ -153,88 +153,6 @@ function Details({ event, profile }: { event: EventItem; profile: Profile | null
   );
 }
 
-/** 누른 그 순간에 바로 복사한다. 이어서 다른 앱을 열어도 복사가 끝나 있도록 기다리지 않는 방식을 먼저 쓴다. */
-function copyNow(text: string): boolean {
-  const area = document.createElement("textarea");
-  area.value = text;
-  area.setAttribute("readonly", "");
-  area.style.position = "fixed";
-  area.style.opacity = "0";
-  document.body.append(area);
-  area.select();
-  const ok = document.execCommand("copy");
-  area.remove();
-  return ok;
-}
-
-async function writeClipboard(text: string) {
-  if (copyNow(text)) return;
-  await navigator.clipboard.writeText(text);
-}
-
-/** 정답을 적을 곳의 이름. 버튼에 '정답 복사하고 인스타 열기'처럼 쓴다. */
-function placeName(url: string) {
-  const host = new URL(url).hostname;
-  const is = (domain: string) => host === domain || host.endsWith(`.${domain}`);
-  if (is("instagram.com")) return "인스타";
-  if (is("blog.naver.com")) return "블로그";
-  if (is("form.naver.com")) return "네이버 폼";
-  if (is("youtube.com") || is("youtu.be")) return "유튜브";
-  if (is("docs.google.com") || is("forms.gle")) return "구글 폼";
-  return "";
-}
-
-/** 댓글이나 폼에 직접 적어야 하는 정답. 찾아 옮겨 적지 않도록 크게 보여 주고 복사하게 한다. */
-const sameUrl = (a: string, b: string) => a.replace(/\/+$/, "") === b.replace(/\/+$/, "");
-
-function Answers({ answers, applyHref }: { answers: NonNullable<EventItem["answers"]>; applyHref: string }) {
-  const [copied, setCopied] = useState<number | null>(null);
-  const copy = async (index: number, text: string) => {
-    try {
-      await writeClipboard(text);
-      setCopied(index);
-      setTimeout(() => setCopied((current) => (current === index ? null : current)), 2000);
-    } catch {
-      setCopied(null);
-    }
-  };
-  return (
-    <ul className="mt-3 grid gap-2" aria-label="정답">
-      {answers.map((answer, index) => {
-        const done = copied === index;
-        const place = answer.url ? placeName(answer.url) : "";
-        return (
-          <li key={index} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg bg-mark/40 py-2 pr-2 pl-3.5">
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-sub">{answer.label}</p>
-              <p className="text-lg leading-snug font-extrabold break-words">{answer.text}</p>
-            </div>
-            {/* 응모 주소와 같은 곳이면 아래 응모 버튼이 정답 복사까지 한다. */}
-            {answer.url && !sameUrl(answer.url, applyHref) ? (
-              // 복사를 먼저 하고, 링크가 그대로 새 창(앱에서는 해당 앱)을 연다.
-              <a
-                href={answer.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-primary w-full text-sm"
-                onClick={() => void copy(index, answer.text)}
-              >
-                <span aria-live="polite">
-                  {done ? "복사했어요. 붙여넣어 주세요" : `정답 복사하고 ${place ? `${place} ` : ""}열기`}
-                </span>
-              </a>
-            ) : (
-              <button type="button" className="btn shrink-0 px-3 text-sm" onClick={() => copy(index, answer.text)}>
-                <span aria-live="polite">{done ? "복사했어요" : "정답 복사"}</span>
-              </button>
-            )}
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
 function AutoApplyButton({ event, personId }: { event: EventItem; personId: string }) {
   const state = useAutoApplyState(requiredRunner(event.auto));
   const isApp = useIsApp();
@@ -245,7 +163,12 @@ function AutoApplyButton({ event, personId }: { event: EventItem; personId: stri
 
   if (state === "ready") {
     return (
-      <button type="button" className={`btn btn-primary ${wide}`} onClick={() => openAutoApply(event.id, personId, version)}>
+      <button
+        type="button"
+        data-tour="auto-apply"
+        className={`btn btn-primary ${wide}`}
+        onClick={() => openAutoApply(event.id, personId, version)}
+      >
         {label}
       </button>
     );
@@ -284,8 +207,6 @@ export function EventTicket({
   personId?: string;
 }) {
   const applyHref = event.applyUrl ?? event.url;
-  // 정답을 적을 곳이 응모 폼이면 응모 버튼 하나로 복사와 이동을 함께 한다.
-  const applyAnswer = event.answers?.find((answer) => answer.url && sameUrl(answer.url, applyHref));
   const todo = event.status === "todo";
   const offersAuto = todo && event.auto !== undefined;
   const key = recordKey(event.id, personId);
@@ -295,7 +216,6 @@ export function EventTicket({
   const [wentFor, setWentFor] = useState<string | null>(null);
   const asking = todo && wentFor === key;
   const goApply = () => {
-    if (applyAnswer) void writeClipboard(applyAnswer.text).catch(() => {});
     noteManualApply(event, key, applyHref);
     setWentFor(key);
   };
@@ -315,7 +235,12 @@ export function EventTicket({
         <h1 className="mt-3 text-[15px] leading-snug font-semibold">{event.title}</h1>
         <p className="mt-0.5 text-sm text-sub">{facts.join(" · ")}</p>
         {todo && <Readiness event={event} profile={profile} />}
-        {todo && event.answers && event.answers.length > 0 && <Answers answers={event.answers} applyHref={applyHref} />}
+        {/* 정답은 여기서 보여 주지 않는다. 직접 응모하러 가면 앱이 이벤트 페이지 아래에 하나씩 보여 준다. */}
+        {todo && event.answers && event.answers.length > 0 && (
+          <p className="mt-3 rounded-lg bg-mark/40 px-3 py-2 text-sm">
+            정답 {event.answers.length}개는 직접 응모하실 때 화면 하단에 차례로 안내해 드려요.
+          </p>
+        )}
         <Details event={event} profile={profile} />
       </div>
 
@@ -324,7 +249,7 @@ export function EventTicket({
         {asking && (
           <div role="status" className="col-span-2 rounded-lg bg-mark px-3 py-2.5 text-sm leading-relaxed">
             <p className="font-bold">응모를 마쳤나요?</p>
-            <p>제출했다면 아래 &lsquo;응모했어요&rsquo;를 눌러 주세요. 앱에서는 접수 안내가 보이면 저절로 응모함으로 옮겨요.</p>
+            <p>제출을 마치셨다면 아래 &lsquo;응모했어요&rsquo;를 눌러 주세요. 앱에서는 접수 안내가 확인되면 자동으로 기록돼요.</p>
             <button type="button" className="link mt-1 min-h-10 text-sub" onClick={() => setWentFor(null)}>
               아직 안 했어요
             </button>
@@ -337,14 +262,13 @@ export function EventTicket({
               onClick={goApply}
               target="_blank"
               rel="noopener noreferrer"
-              className={`btn ${offersAuto || asking ? "" : "btn-primary"} ${applyAnswer || asking ? "col-span-2" : ""}`}
+              className={`btn ${offersAuto || asking ? "" : "btn-primary"} ${asking ? "col-span-2" : ""}`}
             >
-              {applyAnswer && "정답 복사하고 "}
               {offersAuto ? "직접 응모하기" : "응모하러 가기"}
             </a>
             <button
               type="button"
-              className={`btn ${asking ? "btn-primary" : ""} ${applyAnswer || asking ? "col-span-2" : ""}`}
+              className={`btn ${asking ? "btn-primary" : ""} ${asking ? "col-span-2" : ""}`}
               onClick={() => mark("applied")}
             >
               응모했어요

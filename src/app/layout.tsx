@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { AppMarker } from "@/components/app-marker";
 import { AppUpdateGate } from "@/components/app-update-gate";
+import { GuidePopup } from "@/components/guide/guide-popup";
+import { Tour } from "@/components/guide/tour";
 import { RefreshOnReturn } from "@/components/refresh-on-return";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
@@ -28,6 +30,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-dvh antialiased">
         <SiteHeader />
         <AppUpdateGate />
+        <GuidePopup />
+        <Tour />
         <RefreshOnReturn />
         <main className="mx-auto w-full max-w-3xl px-4 pt-5 pb-12 sm:pt-8 sm:pb-20">{children}</main>
         <footer className="mx-auto max-w-3xl px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] text-sm text-sub sm:pb-10">

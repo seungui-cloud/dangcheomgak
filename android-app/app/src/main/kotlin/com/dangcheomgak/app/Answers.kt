@@ -13,8 +13,8 @@ import android.widget.TextView
 import android.widget.Toast
 import org.json.JSONObject
 
-/** 정답 하나: 이름표(예: 퀴즈 정답)와 붙여 넣을 글자 */
-data class Answer(val label: String, val text: String)
+/** 정답 하나: 이름표(예: 퀴즈 정답)와 답. choice는 객관식·OX라 복사하지 않고 고를 답만 보여 준다. */
+data class Answer(val label: String, val text: String, val choice: Boolean = false)
 
 /** 주소를 비교할 수 있게 다듬는다: #뒤와 끝의 /를 뺀다. */
 private fun normalize(url: String) = url.substringBefore('#').trimEnd('/')
@@ -35,56 +35,88 @@ fun answersFor(events: List<JSONObject>, url: Uri): List<Answer> {
         List(answers.length(), answers::getJSONObject).filter { answer ->
             val own = answer.optString("url").ifEmpty { null }
             if (own != null) normalize(own) == here else here in pages
-        }.map { Answer(it.getString("label"), it.getString("text")) }
+        }.map { Answer(it.getString("label"), it.getString("text"), it.optBoolean("choice")) }
     }.distinct()
 }
 
 /**
- * 웹페이지 아래에 떠 있는 정답 창. 정답마다 복사 버튼이 있고, 제목을 누르면 접고 편다.
- * 붙여 넣을 칸은 사용자가 고른다. 정답이 없으면 숨긴다.
+ * 웹페이지 아래에 떠 있는 정답 창. 설문을 가리지 않도록 정답을 한 번에 하나만 보여 준다.
+ * 주관식은 '복사'를 누르면 복사하고 다음 정답으로, 객관식은 답만 보여 주고 '다음'으로 넘어간다.
+ * 마지막 정답 뒤에는 한 줄만 남겨 처음부터 다시 볼 수 있게 한다. 정답이 없으면 숨긴다.
  */
 fun LinearLayout.showAnswers(answers: List<Answer>) {
-    removeAllViews()
     visibility = if (answers.isEmpty()) View.GONE else View.VISIBLE
-    if (answers.isEmpty()) return
+    if (answers.isEmpty()) return removeAllViews()
     val dp = { value: Int -> TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value.toFloat(), resources.displayMetrics).toInt() }
-    val rows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-    val header = TextView(context).apply {
-        text = context.getString(R.string.answers_title, answers.size)
-        setTextColor(context.getColor(R.color.ink))
-        textSize = 14f
-        setTypeface(typeface, android.graphics.Typeface.BOLD)
-        minHeight = dp(40)
-        gravity = Gravity.CENTER_VERTICAL
-        setOnClickListener {
-            rows.visibility = if (rows.visibility == View.VISIBLE) View.GONE else View.VISIBLE
-            text = context.getString(
-                if (rows.visibility == View.VISIBLE) R.string.answers_title else R.string.answers_folded, answers.size,
+    var index = 0
+
+    fun button(text: String, onClick: () -> Unit) = Button(context, null, 0, R.style.BarButton).apply {
+        this.text = text
+        minWidth = dp(64)
+        setOnClickListener { onClick() }
+    }
+
+    fun render() {
+        removeAllViews()
+        val row = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
+        if (index >= answers.size) {
+            row.addView(
+                TextView(context).apply {
+                    setText(R.string.answers_done)
+                    setTextColor(context.getColor(R.color.ink))
+                    textSize = 14f
+                },
+                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f),
+            )
+            row.addView(button(context.getString(R.string.answers_again)) { index = 0; render() })
+            addView(row)
+            return
+        }
+        val answer = answers[index]
+        val texts = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(4), 0, dp(4))
+            addView(TextView(context).apply {
+                text = context.getString(R.string.answers_progress, index + 1, answers.size, answer.label)
+                setTextColor(context.getColor(R.color.ink))
+                alpha = 0.75f
+                textSize = 12f
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+            })
+            addView(TextView(context).apply {
+                text = answer.text
+                setTextColor(context.getColor(R.color.ink))
+                textSize = 17f
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                maxLines = 2
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            })
+        }
+        if (index > 0) {
+            row.addView(
+                button("‹") { index -= 1; render() }.apply {
+                    minWidth = dp(40)
+                    contentDescription = context.getString(R.string.answers_previous)
+                },
             )
         }
+        row.addView(texts, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        if (answer.choice) {
+            row.addView(button(context.getString(R.string.answers_next)) { index += 1; render() })
+        } else {
+            row.addView(
+                button(context.getString(R.string.copy)) {
+                    copy(context, answer)
+                    index += 1
+                    render()
+                }.apply { contentDescription = context.getString(R.string.copy_answer, answer.label) },
+            )
+        }
+        addView(row)
     }
-    addView(header)
-    for (answer in answers) {
-        val row = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
-        row.addView(
-            TextView(context).apply {
-                text = context.getString(R.string.answer_line, answer.label, answer.text)
-                setTextColor(context.getColor(R.color.ink))
-                textSize = 15f
-                maxLines = 3
-            },
-            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f),
-        )
-        row.addView(
-            Button(context, null, 0, R.style.BarButton).apply {
-                setText(R.string.copy)
-                contentDescription = context.getString(R.string.copy_answer, answer.label)
-                setOnClickListener { copy(context, answer) }
-            },
-        )
-        rows.addView(row)
-    }
-    addView(rows)
+    render()
 }
 
 private fun copy(context: Context, answer: Answer) {

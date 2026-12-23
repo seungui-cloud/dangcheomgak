@@ -100,7 +100,12 @@ export function cleanEvent(draft: CatalogEvent): CatalogEvent {
   if (event.answers) {
     const answers = event.answers
       .filter((answer) => answer.label.trim() || answer.text.trim())
-      .map((answer) => (answer.url?.trim() ? answer : { label: answer.label, text: answer.text }));
+      .map((answer) => ({
+        label: answer.label,
+        text: answer.text,
+        ...(answer.url?.trim() ? { url: answer.url } : {}),
+        ...(answer.choice ? { choice: true as const } : {}),
+      }));
     if (answers.length > 0) event.answers = answers;
     else delete event.answers;
   }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { GuideSlides } from "@/components/guide/guide-popup";
 
 export const metadata: Metadata = {
   title: "사용 가이드",
@@ -48,7 +49,12 @@ export default function GuidePage() {
         안드로이드 앱이에요.
       </p>
 
-      <nav aria-label="가이드 차례" className="mt-5 rounded-xl bg-card p-5">
+      <div className="mt-5 rounded-xl bg-card p-5">
+        <GuideSlides />
+      </div>
+
+      <h2 className="mt-10 text-xl font-extrabold tracking-tight">자세히 알아보기</h2>
+      <nav aria-label="가이드 차례" className="mt-4 rounded-xl bg-card p-5">
         <h2 className="font-bold">차례</h2>
         <ol className="mt-2 grid gap-1 sm:grid-cols-2">
           {SECTIONS.map((section, index) => (
@@ -74,7 +80,7 @@ export default function GuidePage() {
             아래 메뉴의 <B>내 정보</B>를 열어요.
           </li>
           <li>
-            이름과 휴대폰 번호를 적고 <B>저장하기</B>를 눌러요. 거의 모든 이벤트가 이 두 가지를 물어봐요.
+            이름과 휴대폰 번호를 적고 <B>저장</B>을 눌러요. 거의 모든 이벤트가 이 두 가지를 물어봐요.
           </li>
           <li>실물 경품을 받으려면 주소도, 인스타그램 이벤트에 참여하려면 아이디도 적어 두세요.</li>
         </Steps>
@@ -111,7 +117,7 @@ export default function GuidePage() {
           </li>
           <li>광고를 끝까지 보면 응모를 시작해요.</li>
           <li>
-            당첨각이 이벤트 페이지를 열어 칸을 채우고 제출해요. 접수 안내가 보이면 그 이벤트는 <B>응모 완료</B>로 옮겨져요.
+            당첨각이 이벤트 페이지를 열어 칸을 채우고 제출해요. 접수 안내가 확인되면 <B>응모 완료</B>에 자동으로 기록돼요.
           </li>
         </Steps>
         <p className="text-sub">
@@ -136,15 +142,18 @@ export default function GuidePage() {
         <Steps>
           <li>
             <B>응모하러 가기</B>(자동 응모가 있는 이벤트는 <B>직접 응모하기</B>)를 누르면 앱 안에서 이벤트 페이지가 열려요.
-            정답이 있는 퀴즈는 정답이 먼저 복사돼요.
           </li>
           <li>
-            응모 폼이 보이면 아래의 <B>내 정보 채우기</B>를 눌러요. 아는 칸을 채워 주고, 빨간 테두리 칸만 확인하면 돼요. 정답은
-            화면 아래 정답 목록에서 <B>복사</B>해 붙여 넣어요.
+            응모 폼이 보이면 하단의 <B>내 정보 채우기</B>를 눌러 주세요. 아는 칸을 대신 작성하니, 빨간 테두리 칸만 확인하면
+            돼요.
+          </li>
+          <li>
+            퀴즈 정답은 화면 하단에 하나씩 안내해 드려요. 객관식은 안내된 답을 고르고 <B>다음</B>을, 주관식은 <B>복사</B>한 뒤
+            입력 칸에 붙여 넣어 주세요.
           </li>
           <li>직접 제출해요.</li>
           <li>
-            접수 안내가 보이면 당첨각이 알아보고 응모 완료로 옮겨요. 옮겨지지 않았으면 카드의 <B>응모했어요</B>를 눌러 주세요.
+            접수 안내가 확인되면 자동으로 응모 완료에 기록돼요. 기록되지 않았다면 카드의 <B>응모했어요</B>를 눌러 주세요.
           </li>
         </Steps>
         <p className="text-sub">
@@ -179,7 +188,7 @@ export default function GuidePage() {
             <B>당첨 발표 달력</B>에서 발표가 있는 날을 누르면 그날 발표하는 이벤트만 볼 수 있어요.
           </li>
           <li>
-            잘못 옮겨졌으면 카드의 <B>되돌리기</B>로 응모 전으로 돌려요.
+            잘못 기록됐다면 카드의 <B>되돌리기</B>로 응모 전으로 돌려요.
           </li>
         </ul>
         <p className="text-sub">당첨 연락은 이벤트를 연 기관이 문자나 전화로 직접 해요. 발표일 즈음 문자를 확인해 주세요.</p>

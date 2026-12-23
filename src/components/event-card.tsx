@@ -11,6 +11,7 @@ export function EventCard({ event }: { event: EventItem }) {
     <li className="min-w-0">
       <Link
         href={`/events/${event.id}`}
+        data-tour={offersAuto ? "auto-event" : undefined}
         className="ticket flex items-center gap-3 px-4 py-3.5 active:scale-[0.99] sm:px-5"
       >
         <div className="min-w-0 flex-1">

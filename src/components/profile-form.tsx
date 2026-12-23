@@ -215,6 +215,8 @@ function ProfileEditor({
     onSave(next, companion ? relation.trim() : undefined);
     setOthers(splitPhones(next.otherPhones).map(formatPhone));
     setMessage("저장했어요.");
+    // 따라해보기(guide/tour.tsx)가 다음 단계로 넘어간다.
+    window.dispatchEvent(new CustomEvent("dangcheomgak:profile-saved"));
   }
 
   function remove() {

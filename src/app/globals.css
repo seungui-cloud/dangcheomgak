@@ -42,6 +42,14 @@ html[data-app] .web-only {
   }
 }
 
+/* 사용 가이드의 장이 바뀔 때 옆에서 들어온다. */
+@keyframes guide-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+
 :focus-visible {
   outline: 3px solid var(--color-stamp);
   outline-offset: 2px;

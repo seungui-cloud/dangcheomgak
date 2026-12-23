@@ -105,12 +105,13 @@ export function checkEvent(event: Value): string[] {
       event.answers.every(
         (answer) =>
           isObject(answer) &&
-          Object.keys(answer).every((key) => ["label", "text", "url"].includes(key)) &&
+          Object.keys(answer).every((key) => ["label", "text", "url", "choice"].includes(key)) &&
+          (answer.choice === undefined || answer.choice === true) &&
           isFilled(answer.label, 100) &&
           isFilled(answer.text, 1000) &&
           (answer.url === undefined || isHttps(answer.url)),
       );
-    if (!ok) problem("answers는 label, text, url(https, 선택)이 있는 목록이어야 해요");
+    if (!ok) problem("answers는 label, text, url(https, 선택), choice(true, 선택)가 있는 목록이어야 해요");
   }
 
   if (event.auto !== undefined) checkAuto(event.auto, problem);

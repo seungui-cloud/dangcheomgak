@@ -267,8 +267,11 @@ export function EventEditor({
             />
           </Section>
 
-          <Section title="복사할 정답" hint="사용자가 댓글이나 폼에 직접 옮겨 적을 정답. 문항마다 복사 버튼이 붙어요.">
-            <List
+          <Section
+            title="정답"
+            hint="직접 응모할 때 앱이 이벤트 페이지 아래에 하나씩 보여 줘요. 주관식은 복사 버튼이 붙고, 객관식·OX는 고를 답만 보여 줘요."
+          >
+            <List<{ label: string; text: string; url: string; choice?: true }>
               items={(draft.answers ?? []).map((answer) => ({ ...answer, url: answer.url ?? "" }))}
               onChange={(answers) => edit({ answers })}
               make={() => ({ label: "", text: "", url: "" })}
@@ -279,6 +282,11 @@ export function EventEditor({
                   <Text label="문항" value={answer.label} onChange={(label) => update({ ...answer, label })} />
                   <Area label="정답" rows={2} value={answer.text} onChange={(text) => update({ ...answer, text })} />
                   <Text label="적을 곳 주소 (선택)" type="url" mono value={answer.url} onChange={(url) => update({ ...answer, url })} />
+                  <Check
+                    label="객관식·OX (복사 없이 고를 답만 보여 주기)"
+                    checked={!!answer.choice}
+                    onChange={(choice) => update({ ...answer, choice: choice ? true : undefined })}
+                  />
                 </>
               )}
             />

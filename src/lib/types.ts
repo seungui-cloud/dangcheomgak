@@ -168,8 +168,12 @@ export type CatalogEvent = {
   /** 자동 입력으로 끝나지 않아 본인이 직접 해야 하는 일 */
   tasks: Task[];
   auto?: AutoApply;
-  /** 사용자가 댓글이나 폼에 직접 옮겨 적을 정답. 문항마다 복사 버튼이 붙는다. */
-  answers?: { label: string; text: string; url?: string }[];
+  /**
+   * 직접 응모할 때 앱이 이벤트 페이지 아래에 하나씩 보여 주는 정답.
+   * 주관식(댓글, 글자 칸)은 복사 버튼이 붙고, choice(객관식·OX)는 고를 답만 보여 준다.
+   * url이 있으면 그 페이지(댓글 등)에서만 보인다.
+   */
+  answers?: { label: string; text: string; url?: string; choice?: true }[];
   note: string;
   /** 주최 측 원문을 마지막으로 확인한 날 */
   verifiedAt: string;
