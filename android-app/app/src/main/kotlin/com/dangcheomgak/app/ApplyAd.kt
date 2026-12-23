@@ -28,7 +28,7 @@ class ApplyAd(private val activity: Activity, private val store: Store) {
     /** 광고를 기다리는 응모. 광고가 준비되거나 실패하거나 시간이 지나면 부른다. */
     private var waiting: ((Boolean) -> Unit)? = null
     /** 이 화면에서 광고를 보여 줄지. 확인 화면이 광고 안내를 띄울지 정할 때도 쓴다. */
-    val enabled = BuildConfig.ADS && store.testerToken == null
+    val enabled = BuildConfig.ADS && store.testerToken == null && System.currentTimeMillis() >= store.adFreeUntil
 
     private var started = false
     /** 누른 뒤 광고를 기다리다 시간이 지나면 광고 없이 진행한다. SDK 시작 알림은 지우지 않도록 따로 둔다. */
@@ -38,6 +38,8 @@ class ApplyAd(private val activity: Activity, private val store: Store) {
     fun status(): JSONObject = JSONObject()
         .put("enabled", enabled)
         .put("credits", store.adCredits)
+        // 제보 보상으로 광고 없이 쓰는 기간. 확인 화면이 광고 안내 대신 보여 준다.
+        .put("adFreeUntil", store.adFreeUntil.takeIf { it > System.currentTimeMillis() } ?: JSONObject.NULL)
         .put("perView", Updater.adPerView(activity))
         .put("promo", Updater.adPromo(activity))
 

@@ -296,9 +296,9 @@ async function showAdNotice(count) {
   card.hidden = !notice;
   if (!notice) return;
   // 예전 앱은 한 줄 글자로 준다.
-  const { title, detail } = typeof notice === "string" ? { title: notice, detail: "" } : notice;
+  const { title, detail, icon = "📺" } = typeof notice === "string" ? { title: notice, detail: "" } : notice;
   card.replaceChildren(
-    element("span", { className: "ad-icon", textContent: "📺", ariaHidden: "true" }),
+    element("span", { className: "ad-icon", textContent: icon, ariaHidden: "true" }),
     element("div", {}, element("strong", { textContent: title }), ...(detail ? [element("small", { textContent: detail })] : [])),
   );
 }

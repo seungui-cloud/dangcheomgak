@@ -38,6 +38,35 @@ class Store(context: Context) {
         get() = prefs.getInt("adCredits", 0)
         set(value) = prefs.edit { putInt("adCredits", value.coerceAtLeast(0)) }
 
+    /**
+     * 이벤트 제보 보상에 쓰는 무작위 제보 번호. 처음 쓸 때 만들고, 이름·연락처와 이어지지 않는다.
+     * 이벤트 제보를 보낼 때만 함께 보낸다(sentReport).
+     */
+    val reporterId: String
+        get() = prefs.getString("reporterId", null) ?: java.util.UUID.randomUUID().toString().also { id ->
+            prefs.edit { putString("reporterId", id) }
+        }
+
+    /** 이벤트 제보를 보낸 적이 있는지. 있을 때만 보상을 서버에 묻는다. */
+    var sentReport
+        get() = prefs.getBoolean("sentReport", false)
+        set(value) = prefs.edit { putBoolean("sentReport", value) }
+
+    /** 제보 보상으로 광고 없이 쓰는 기간이 끝나는 때(밀리초). 0이면 없다. */
+    var adFreeUntil: Long
+        get() = prefs.getLong("adFreeUntil", 0)
+        set(value) = prefs.edit { putLong("adFreeUntil", value) }
+
+    /** 이미 알려 준 보상의 끝나는 때. 늘어나면 다시 알린다. */
+    var adFreeAnnounced: Long
+        get() = prefs.getLong("adFreeAnnounced", 0)
+        set(value) = prefs.edit { putLong("adFreeAnnounced", value) }
+
+    /** 보상을 마지막으로 서버에 물은 때 */
+    var rewardCheckedAt: Long
+        get() = prefs.getLong("rewardCheckedAt", 0)
+        set(value) = prefs.edit { putLong("rewardCheckedAt", value) }
+
     private fun read(key: String) = prefs.getStringSet(key, null).orEmpty().toSet()
     private fun write(key: String, value: Set<String>) = prefs.edit { putStringSet(key, value) }
 }

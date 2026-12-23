@@ -114,6 +114,56 @@ class MainActivity : ComponentActivity() {
         reportApplied()
         checkMinimum()
         checkUpdate()
+        checkReward()
+    }
+
+    /**
+     * 이벤트 제보 보상. 제보를 보낸 적이 있으면 10분에 한 번 서버에 묻고,
+     * 광고 없는 기간이 새로 생기거나 늘었으면 한 번 알려 준다.
+     */
+    private fun checkReward() {
+        if (!store.sentReport || System.currentTimeMillis() - store.rewardCheckedAt < 10 * 60_000) return
+        store.rewardCheckedAt = System.currentTimeMillis()
+        val reporter = store.reporterId
+        thread {
+            val result = runCatching { Rewards.adFreeUntil(reporter) }
+            runOnUiThread {
+                result.onFailure { Log.w(TAG, "제보 보상을 확인하지 못했습니다.", it) }.onSuccess { until ->
+                    if (until <= System.currentTimeMillis()) return@onSuccess
+                    store.adFreeUntil = until
+                    sendReporterState()
+                    if (until > store.adFreeAnnounced && !isDestroyed) {
+                        store.adFreeAnnounced = until
+                        Sheet.show(
+                            this,
+                            icon = "🎁",
+                            title = getString(R.string.reward_title),
+                            message = getString(R.string.reward_text, rewardEndLabel(until)),
+                            primary = getString(R.string.reward_ok),
+                            onPrimary = {},
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    /** "12월 26일(토)"처럼 광고 없는 기간의 마지막 날. 끝나는 때는 자정이라 그 순간은 빼고 센다. */
+    private fun rewardEndLabel(until: Long): String =
+        java.time.Instant.ofEpochMilli(until - 1).atZone(java.time.ZoneId.of("Asia/Seoul"))
+            .format(java.time.format.DateTimeFormatter.ofPattern("M월 d일(E)", java.util.Locale.KOREAN))
+
+    /**
+     * 사이트에 제보 보상 상태를 알린다. sending이면 이벤트 제보를 보내려는 것이라 제보 번호도 준다.
+     * 결과는 dangcheomgak:reporter-state 이벤트로 돌려준다.
+     */
+    private fun sendReporterState(sending: Boolean = false) {
+        if (isDestroyed || views.web.url?.toUri()?.origin != siteOrigin) return
+        if (sending) store.sentReport = true
+        val detail = JSONObject()
+            .put("adFreeUntil", store.adFreeUntil.takeIf { it > System.currentTimeMillis() }?.let { java.time.Instant.ofEpochMilli(it).toString() } ?: JSONObject.NULL)
+        if (sending) detail.put("reporter", store.reporterId)
+        views.web.evaluateJavascript("window.dispatchEvent(new CustomEvent('dangcheomgak:reporter-state', { detail: $detail }))", null)
     }
 
     /**
@@ -232,6 +282,7 @@ class MainActivity : ComponentActivity() {
             "ready" -> reportApplied()
             "update" -> checkUpdate(asked = true)
             "tester" -> onTesterCode(if (message.has("code")) message.optString("code") else null)
+            "reporter" -> sendReporterState(sending = message.optBoolean("sending"))
             // 최소 버전보다 낮으면 응모하지 않고 업데이트 화면을 보여 준다.
             "apply" -> if (Updater.mustUpdate(this)) showUpdateRequired() else withProfile { profile ->
                 startActivity(

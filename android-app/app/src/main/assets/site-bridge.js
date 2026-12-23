@@ -13,6 +13,8 @@
   window.addEventListener("dangcheomgak:tester", ({ detail }) =>
     send(typeof detail?.code === "string" ? { type: "tester", code: detail.code } : { type: "tester" }),
   );
+  // 0.8.5부터: 이벤트 제보 보상. sending이면 제보 번호를 받아 함께 보낸다. 답은 dangcheomgak:reporter-state
+  window.addEventListener("dangcheomgak:reporter", ({ detail }) => send({ type: "reporter", sending: detail?.sending === true }));
   window.addEventListener("dangcheomgak:apply", ({ detail }) => send({ type: "apply", id: String(detail) }));
   // 0.8.0부터: 자동 응모할 수 있는 이벤트를 한 번에 응모
   window.addEventListener("dangcheomgak:bulk-apply", ({ detail }) => {

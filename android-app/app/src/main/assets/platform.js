@@ -27,10 +27,15 @@
     allow: () => call("ad"),
     // count건을 응모할 때 광고가 어떻게 나오는지 알리는 말 { title, detail }. 광고 없는 빌드와 테스터 휴대폰은 null
     adNoticeFor: async (count) => {
-      const { enabled, credits, perView, promo } = await call("adStatus");
-      if (!enabled) return null;
+      const { enabled, credits, perView, promo, adFreeUntil } = await call("adStatus");
+      if (!enabled) {
+        if (!adFreeUntil) return null;
+        // 끝나는 때는 자정이라 그 순간은 빼고 마지막 날을 보여 준다.
+        const last = new Date(adFreeUntil - 1).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric", weekday: "short" });
+        return { icon: "🎁", title: `${last.replace(/\s*\((.)\)$/, "($1)")}까지 광고 없이 응모해요`, detail: "이벤트 제보 보상이에요. 고마워요!" };
+      }
       const offer = `${promo ? `${promo} ` : ""}광고 1번에 ${perView}건까지 자동 응모돼요.`;
-      if (credits >= count) return { title: `광고 없이 응모해요`, detail: `남은 자동 응모 ${credits}번 중 ${count}번을 써요.` };
+      if (credits >= count) return { icon: "🎟️", title: `남은 횟수로 응모해요`, detail: `광고를 보고 받은 자동 응모 ${credits}번 중 ${count}번을 써요. 광고는 나오지 않아요.` };
       const ads = Math.ceil((count - credits) / perView);
       const title = count === 1 ? "응모 전에 짧은 광고가 1번 나와요" : `광고 ${ads}번 보고 ${count}건 응모해요`;
       const used = credits > 0 ? ` 남은 ${credits}번을 먼저 써요.` : "";
