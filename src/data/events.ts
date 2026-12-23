@@ -5880,4 +5880,2892 @@ export const CATALOG: CatalogEvent[] = [
     note: "31일(목)까지. 대한민국 국민 누구나 참여할 수 있어요.",
     verifiedAt: "2026-12-23",
   },
+  {
+    id: "nmf-2026-homepage-survey",
+    title: "2026년도 국립박물관문화재단 누리집 만족도 조사",
+    host: "국립박물관문화재단",
+    url: "https://form.naver.com/response/A2bCh8gFUVm",
+    prize: "커피 기프티콘 (인원 미공개)",
+    deadline: "2026-12-27",
+    announceDate: "",
+    method: "survey",
+    fields: [
+      "name",
+      "phone"
+    ],
+    tasks: [],
+    auto: {
+      questions: [
+        {
+          id: "route",
+          label: "누리집 방문 경로",
+          hint: "",
+          maxLength: 20,
+          options: [
+            "포털사이트 검색",
+            "직접 주소 입력",
+            "SNS를 통해",
+            "지인의 추천"
+          ]
+        },
+        {
+          id: "freq",
+          label: "누리집 이용 빈도",
+          hint: "처음이면 '첫 방문'을 골라 주세요.",
+          maxLength: 20,
+          options: [
+            "첫 방문",
+            "주 2~3회 이상",
+            "월 1~2회 이상",
+            "거의 이용하지 않는다",
+            "거의 매일 이용한다"
+          ]
+        },
+        {
+          id: "purpose",
+          label: "누리집에서 가장 관심 있게 보는 콘텐츠",
+          hint: "",
+          maxLength: 30,
+          options: [
+            "공지사항(채용, 공고 등)",
+            "보도자료",
+            "소식지(뉴스레터)",
+            "경영공시",
+            "고객센터(1:1문의하기)",
+            "박물관상품(뮷즈)",
+            "공연(극장 용)",
+            "전시",
+            "레스토랑/카페"
+          ]
+        },
+        {
+          id: "useful",
+          label: "누리집 콘텐츠가 유익하고 도움이 된다",
+          hint: "누리집(www.nmf.or.kr)을 둘러본 느낌대로 골라 주세요. 이런 질문이 11개예요.",
+          maxLength: 20,
+          options: [
+            "매우 그렇다",
+            "그렇다",
+            "보통이다",
+            "그렇지 않다",
+            "전혀 그렇지 않다"
+          ]
+        },
+        {
+          id: "fun",
+          label: "누리집 콘텐츠가 흥미롭다",
+          hint: "",
+          maxLength: 20,
+          options: [
+            "매우 그렇다",
+            "그렇다",
+            "보통이다",
+            "그렇지 않다",
+            "전혀 그렇지 않다"
+          ]
+        },
+        {
+          id: "fresh",
+          label: "최신 정보를 잘 반영한다",
+          hint: "",
+          maxLength: 20,
+          options: [
+            "매우 그렇다",
+            "그렇다",
+            "보통이다",
+            "그렇지 않다",
+            "전혀 그렇지 않다"
+          ]
+        },
+        {
+          id: "trust",
+          label: "정보가 정확하고 믿을 만하다",
+          hint: "",
+          maxLength: 20,
+          options: [
+            "매우 그렇다",
+            "그렇다",
+            "보통이다",
+            "그렇지 않다",
+            "전혀 그렇지 않다"
+          ]
+        },
+        {
+          id: "unique",
+          label: "다른 기관 누리집과 차별화된 특색이 있다",
+          hint: "",
+          maxLength: 20,
+          options: [
+            "매우 그렇다",
+            "그렇다",
+            "보통이다",
+            "그렇지 않다",
+            "전혀 그렇지 않다"
+          ]
+        },
+        {
+          id: "design",
+          label: "디자인과 구성 만족도",
+          hint: "",
+          maxLength: 20,
+          options: [
+            "매우 만족",
+            "만족",
+            "보통",
+            "불만족",
+            "매우 불만족"
+          ]
+        },
+        {
+          id: "easy",
+          label: "누리집을 이용하기 편리하다",
+          hint: "",
+          maxLength: 20,
+          options: [
+            "매우 그렇다",
+            "그렇다",
+            "보통이다",
+            "그렇지 않다",
+            "전혀 그렇지 않다"
+          ]
+        },
+        {
+          id: "overall",
+          label: "누리집 전반 만족도",
+          hint: "",
+          maxLength: 20,
+          options: [
+            "매우 만족",
+            "만족",
+            "보통",
+            "불만족",
+            "매우 불만족"
+          ]
+        },
+        {
+          id: "role",
+          label: "재단의 역할과 주요 사업을 잘 보여 준다",
+          hint: "",
+          maxLength: 20,
+          options: [
+            "매우 그렇다",
+            "그렇다",
+            "보통이다",
+            "그렇지 않다",
+            "전혀 그렇지 않다"
+          ]
+        },
+        {
+          id: "revisit",
+          label: "다시 방문해 이용할 생각이 있다",
+          hint: "",
+          maxLength: 20,
+          options: [
+            "매우 그렇다",
+            "그렇다",
+            "보통이다",
+            "그렇지 않다",
+            "전혀 그렇지 않다"
+          ]
+        },
+        {
+          id: "recommend",
+          label: "주변에 추천할 생각이 있다",
+          hint: "",
+          maxLength: 20,
+          options: [
+            "매우 그렇다",
+            "그렇다",
+            "보통이다",
+            "그렇지 않다",
+            "전혀 그렇지 않다"
+          ]
+        },
+        {
+          id: "improve",
+          label: "누리집에서 가장 개선이 필요한 부분",
+          hint: "짧게 적어 주세요.",
+          maxLength: 200
+        },
+        {
+          id: "etc",
+          label: "그 밖에 제안하고 싶은 의견",
+          hint: "없으면 '없음'이라고 적어도 돼요.",
+          multiline: true,
+          maxLength: 2000
+        },
+        {
+          id: "gender",
+          label: "성별",
+          hint: "",
+          maxLength: 20,
+          options: [
+            "남성",
+            "여성",
+            "응답하고 싶지 않음"
+          ],
+          personal: true
+        },
+        {
+          id: "age",
+          label: "연령대",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "10대",
+            "20대",
+            "30대",
+            "40대",
+            "50대",
+            "60대 이상"
+          ],
+          personal: true
+        },
+        {
+          id: "region",
+          label: "사는 지역",
+          hint: "",
+          maxLength: 20,
+          options: [
+            "서울/인천/경기",
+            "대전/세종/충청",
+            "대구/경북",
+            "부산/울산/경남",
+            "광주/전라",
+            "강원/제주",
+            "해외"
+          ],
+          personal: true
+        }
+      ],
+      consents: [
+        {
+          label: "국립박물관문화재단의 개인정보 수집·이용에 동의해요",
+          detail: "목적: 만족도 조사 이벤트 선물 발송과 구독자 확인. 항목: 성명, 휴대전화번호 등. 보관: 상품 발송 후 1개월. 동의하지 않으면 선물을 받을 수 없어요."
+        }
+      ],
+      recipe: {
+        pages: [
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "1/2"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "누리집 방문 경로는 무엇입니까?"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "가장 개선이 필요하다고 생각하는 부분은 무엇입니까?"
+              }
+            ],
+            fields: [
+              {
+                question: "누리집 방문 경로는 무엇입니까?",
+                value: "answer.route"
+              },
+              {
+                question: "누리집을 얼마나 자주 이용하십니까?",
+                value: "answer.freq"
+              },
+              {
+                question: "가장 관심 있게 보는 콘텐츠는 무엇입니까?",
+                value: "answer.purpose"
+              },
+              {
+                question: "콘텐츠가 유익하고 도움이 된다고",
+                value: "answer.useful"
+              },
+              {
+                question: "콘텐츠가 흥미롭고 관심을 끈다고",
+                value: "answer.fun"
+              },
+              {
+                question: "최신 정보를 적절하게 반영하고",
+                value: "answer.fresh"
+              },
+              {
+                question: "정보가 정확하고 신뢰할 수 있다고",
+                value: "answer.trust"
+              },
+              {
+                question: "차별화되는 특색과 독창성을",
+                value: "answer.unique"
+              },
+              {
+                question: "디자인 및 구성에 얼마나 만족",
+                value: "answer.design"
+              },
+              {
+                question: "누리집을 이용하기 편리하다고",
+                value: "answer.easy"
+              },
+              {
+                question: "기관 누리집에 전반적으로 얼마나 만족",
+                value: "answer.overall"
+              },
+              {
+                question: "역할과 주요 사업을 적절하게 반영",
+                value: "answer.role"
+              },
+              {
+                question: "다시 방문하여 이용할 의향",
+                value: "answer.revisit"
+              },
+              {
+                question: "주변 사람에게 추천할 의향",
+                value: "answer.recommend"
+              },
+              {
+                question: "가장 개선이 필요하다고 생각하는 부분은 무엇입니까?",
+                value: "answer.improve"
+              },
+              {
+                question: "기타 필요한 사항이나 추가로 제안하고 싶은 의견",
+                value: "answer.etc"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          }
+        ],
+        url: "https://form.naver.com/response/A2bCh8gFUVm",
+        form: "form.nsv_survey_reply",
+        expect: [
+          {
+            selector: ".nsv_survey_reply_progress_bar_text",
+            text: "2/2"
+          },
+          {
+            selector: "#nsv_page_control_submit",
+            text: "제출"
+          },
+          {
+            selector: "form.nsv_survey_reply",
+            text: "개인정보 수집 및 이용 동의"
+          }
+        ],
+        fields: [
+          {
+            question: "귀하의 성별은 무엇입니까?",
+            value: "answer.gender"
+          },
+          {
+            question: "귀하의 연령은 어떻게 되십니까?",
+            value: "answer.age"
+          },
+          {
+            question: "귀하의 거주 지역은 어디입니까?",
+            value: "answer.region"
+          },
+          {
+            question: "당첨 시 연락받으실 성함",
+            value: "profile.name"
+          },
+          {
+            question: "당첨 시 연락받으실 연락처",
+            value: "profile.phone"
+          },
+          {
+            question: "개인정보 수집 및 이용 동의",
+            value: "text:개인정보 수집 및 이용에 동의합니다."
+          }
+        ],
+        checks: [],
+        submit: "#nsv_page_control_submit",
+        done: {
+          selector: "body",
+          text: "설문에 응답해주셔서 감사합니다"
+        }
+      }
+    },
+    note: "27일(일) 밤 11시까지. 참여한 사람 중 추첨으로 커피 기프티콘을 줘요(인원은 안내가 없어요). 당첨자에게만 따로 연락해요.",
+    verifiedAt: "2026-12-23"
+  },
+  {
+    id: "komacon-2027-sns-wish-survey",
+    title: "2027년 한국만화영상진흥원 SNS에 바라는 점은?",
+    host: "한국만화영상진흥원",
+    url: "https://form.naver.com/response/OpDyFxnDr2",
+    prize: "아메리카노 커피 쿠폰, 20명",
+    deadline: "2026-12-27",
+    announceDate: "2026-12-29",
+    method: "survey",
+    fields: [
+      "phone"
+    ],
+    tasks: [],
+    auto: {
+      questions: [
+        {
+          id: "aware",
+          label: "한국만화영상진흥원 SNS를 알고 있었나요?",
+          hint: "",
+          maxLength: 30,
+          options: [
+            "네. 알고 있었어요.",
+            "이번 이벤트를 통해 처음 알게 되었어요."
+          ],
+          personal: true
+        },
+        {
+          id: "channel",
+          label: "이용하거나 팔로우하는 진흥원 SNS 채널",
+          hint: "폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요. 없으면 '팔로우 하고있지 않음'.",
+          maxLength: 20,
+          options: [
+            "인스타그램",
+            "페이스북",
+            "X(트위터)",
+            "네이버 블로그",
+            "유튜브",
+            "팔로우 하고있지 않음"
+          ],
+          personal: true
+        },
+        {
+          id: "content1",
+          label: "가장 보고 싶은 콘텐츠",
+          hint: "폼은 여러 개 고를 수 있어요. 여기서는 2개까지, 서로 다른 것으로 골라요.",
+          maxLength: 40,
+          options: [
+            "웹툰·만화 신작 및 추천 작품 소개",
+            "만화가·웹툰 작가 인터뷰 및 작업 이야기",
+            "공모전·지원사업·창작자 지원 정보",
+            "한국만화박물관 및 만화문화 관련 소식",
+            "만화·웹툰 산업 트렌드 및 유용한 정보"
+          ]
+        },
+        {
+          id: "content2",
+          label: "가장 보고 싶은 콘텐츠 2",
+          hint: "비워도 돼요.",
+          maxLength: 40,
+          options: [
+            "웹툰·만화 신작 및 추천 작품 소개",
+            "만화가·웹툰 작가 인터뷰 및 작업 이야기",
+            "공모전·지원사업·창작자 지원 정보",
+            "한국만화박물관 및 만화문화 관련 소식",
+            "만화·웹툰 산업 트렌드 및 유용한 정보"
+          ],
+          optional: true
+        },
+        {
+          id: "format",
+          label: "선호하는 콘텐츠 형식",
+          hint: "폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 40,
+          options: [
+            "한눈에 보기 좋은 카드뉴스·인포그래픽",
+            "짧고 재미있는 릴스·숏폼 영상",
+            "자세하고 유익한 블로그형 글",
+            "인터뷰·브이로그 등 생생한 영상",
+            "사진 중심의 현장 스케치"
+          ]
+        },
+        {
+          id: "improve",
+          label: "진흥원 SNS에서 개선되었으면 하는 점",
+          hint: "한두 문장이면 돼요.",
+          multiline: true,
+          maxLength: 2000
+        },
+        {
+          id: "idea",
+          label: "2027년에 꼭 보고 싶은 콘텐츠나 아이디어",
+          hint: "한두 문장이면 돼요.",
+          multiline: true,
+          maxLength: 2000
+        },
+        {
+          id: "cheer",
+          label: "진흥원 SNS에 전하고 싶은 응원이나 의견",
+          hint: "한두 문장이면 돼요.",
+          multiline: true,
+          maxLength: 2000
+        }
+      ],
+      consents: [
+        {
+          label: "한국만화영상진흥원의 개인정보 수집·이용에 동의해요",
+          detail: "항목: 연락처. 목적: 이벤트 진행과 당첨자 안내. 보관: 당첨자 발표 후 바로 파기. 동의하지 않으면 참여가 제한될 수 있어요."
+        },
+        {
+          label: "개인정보 제3자 제공에 동의해요",
+          detail: "받는 곳: 한국만화영상진흥원, 인바이드(이벤트 진행과 경품 발송 위탁). 목적: 이벤트 진행과 당첨 안내. 항목: 연락처. 보관: 당첨자 발표 후 바로 파기."
+        }
+      ],
+      recipe: {
+        url: "https://form.naver.com/response/OpDyFxnDr2",
+        form: "form.nsv_survey_reply",
+        expect: [
+          {
+            selector: "#nsv_page_control_submit",
+            text: "제출"
+          },
+          {
+            selector: "form.nsv_survey_reply",
+            text: "한국만화영상진흥원 SNS를 알고 계시나요?"
+          },
+          {
+            selector: "form.nsv_survey_reply",
+            text: "이벤트 당첨 안내를 위한 전화번호를 입력해 주세요."
+          },
+          {
+            selector: "form.nsv_survey_reply",
+            text: "개인정보 제 3자 제공 동의"
+          }
+        ],
+        fields: [
+          {
+            question: "한국만화영상진흥원 SNS를 알고 계시나요?",
+            value: "answer.aware"
+          },
+          {
+            question: "팔로우하고 있는 한국만화영상진흥원 SNS 채널은",
+            value: "answer.channel"
+          },
+          {
+            question: "가장 보고 싶은 콘텐츠는 무엇인가요?",
+            value: "answer.content1"
+          },
+          {
+            question: "가장 보고 싶은 콘텐츠는 무엇인가요?",
+            value: "answer.content2",
+            optional: true
+          },
+          {
+            question: "어떤 형식의 콘텐츠를 선호하시나요?",
+            value: "answer.format"
+          },
+          {
+            question: "개선되었으면 하는 점은 무엇인가요?",
+            value: "answer.improve"
+          },
+          {
+            question: "새롭게 시도했으면 하는 아이디어가 있다면",
+            value: "answer.idea"
+          },
+          {
+            question: "전하고 싶은 응원이나 의견이 있다면",
+            value: "answer.cheer"
+          },
+          {
+            question: "이벤트 당첨 안내를 위한 전화번호를 입력해 주세요.",
+            value: "profile.phone"
+          }
+        ],
+        checks: [
+          {
+            selector: "#nsv-survey-question-personal-info-agree-v2-10-0"
+          },
+          {
+            selector: "#nsv-survey-question-personal-info-agree-v2-11-0"
+          }
+        ],
+        submit: "#nsv_page_control_submit",
+        done: {
+          selector: "body",
+          text: "답변이 제출되었습니다"
+        }
+      }
+    },
+    note: "27일(일) 밤 12시까지. 참여한 사람 중 20명을 추첨해 아메리카노 쿠폰을 줘요. 당첨자는 29일 따로 안내해요. 진흥원 공식 SNS에 들러 보라고 하지만 팔로우 인증은 없어요.",
+    verifiedAt: "2026-12-23"
+  },
+  {
+    id: "gie-mudolssi-webzine-2026-survey",
+    title: "웹진 「무돌씨의 마르지 않는 샘」 만족도조사 이벤트",
+    host: "광주인재평생교육진흥원",
+    url: "https://form.naver.com/response/KPHI7f3KADj",
+    prize: "배달의민족 5만 원 10명, 올리브영 1만 원 10명, 커피 쿠폰 200명",
+    deadline: "2027-01-05",
+    announceDate: "2027-01-11",
+    method: "survey",
+    fields: [
+      "name",
+      "phone",
+      "email"
+    ],
+    tasks: [],
+    auto: {
+      questions: [
+        {
+          id: "gender",
+          label: "성별",
+          hint: "",
+          maxLength: 20,
+          options: [
+            "남성",
+            "여성",
+            "응답을 원하지 않음"
+          ],
+          personal: true
+        },
+        {
+          id: "age",
+          label: "연령대",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "10대",
+            "20대",
+            "30대",
+            "40대",
+            "50대",
+            "60대 이상"
+          ],
+          personal: true
+        },
+        {
+          id: "region",
+          label: "사는 지역",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "광주 지역",
+            "전남 지역",
+            "그 외 지역"
+          ],
+          personal: true
+        },
+        {
+          id: "joined",
+          label: "광주인재평생교육진흥원 사업·프로그램 참여 경험",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "참여 경험 있음",
+            "참여 경험 없음"
+          ],
+          personal: true
+        },
+        {
+          id: "route",
+          label: "웹진을 알게 된 경로",
+          hint: "",
+          maxLength: 40,
+          options: [
+            "광주인재평생교육진흥원 홈페이지",
+            "광주인재평생교육진흥원 SNS(인스타그램, 페이스북 등)",
+            "포털사이트 검색",
+            "온라인 이벤트",
+            "오프라인 이벤트",
+            "지인의 추천"
+          ]
+        },
+        {
+          id: "freq",
+          label: "웹진을 얼마나 자주 보나요?",
+          hint: "처음 봤다면 '이번 설문조사를 통해 처음 열람'.",
+          maxLength: 30,
+          options: [
+            "매호 열람(5회)",
+            "자주 열람(3~4회)",
+            "가끔 열람(1~2회)",
+            "이번 설문조사를 통해 처음 열람"
+          ],
+          personal: true
+        },
+        {
+          id: "why",
+          label: "웹진을 구독하는 이유",
+          hint: "구독하지 않았다면 '웹진을 구독한 경험 없음'.",
+          maxLength: 40,
+          options: [
+            "평생교육에 관심이 있어서",
+            "업무와 관련된 분야의 정보를 얻기 위해",
+            "지역의 다양한 소식과 정보를 얻기 위해",
+            "참여 코너(이벤트 등)가 좋아서",
+            "웹진을 구독한 경험 없음"
+          ],
+          personal: true
+        },
+        {
+          id: "count",
+          label: "한 호에 실리는 콘텐츠 수가 적절하다",
+          hint: "1(전혀 그렇지 않다)부터 5(매우 그렇다)까지 골라 주세요. 이런 질문이 10개예요.",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "quality",
+          label: "콘텐츠 품질에 만족한다",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "useful",
+          label: "제공하는 정보가 유용하다",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "read",
+          label: "글자 크기, 문단 구성이 읽기 편하다",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "design",
+          label: "디자인과 레이아웃에 만족한다",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "find",
+          label: "원하는 정보를 쉽게 찾을 수 있다",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "cycle",
+          label: "지금 발행 주기(연 5회)가 적절하다",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "letter",
+          label: "뉴스레터로 발행 소식을 알리는 방식에 만족한다",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "interest",
+          label: "웹진 덕분에 평생교육에 관심이 높아졌다",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "overall",
+          label: "웹진에 전반적으로 만족한다",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "format",
+          label: "선호하는 웹진 발행 형식",
+          hint: "",
+          maxLength: 40,
+          options: [
+            "eBook형 : 책자처럼 페이지를 넘기며 열람 (*현행)",
+            "웹페이지형 : 홈페이지에서 기사별로 열람"
+          ]
+        },
+        {
+          id: "cycle2",
+          label: "적절한 발행 주기",
+          hint: "",
+          maxLength: 30,
+          options: [
+            "매월 1회(연 12회)",
+            "격월 1회(연 5회) (*현행)",
+            "분기별 1회(연 4회)",
+            "반기별 1회(연 2회)"
+          ]
+        },
+        {
+          id: "notice",
+          label: "발행 소식을 받고 싶은 방법",
+          hint: "",
+          maxLength: 40,
+          options: [
+            "이메일 뉴스레터 (*현행)",
+            "카카오톡 채널 메시지",
+            "문자메시지",
+            "SNS 게시글",
+            "별도 알림 없이 홈페이지에서 직접 열람"
+          ]
+        },
+        {
+          id: "topic1",
+          label: "앞으로 중점적으로 다뤘으면 하는 콘텐츠",
+          hint: "폼은 3개까지 고를 수 있어요. 여기서도 3개까지, 서로 다른 것으로 골라요. 2번째부터는 비워도 돼요.",
+          maxLength: 40,
+          options: [
+            "전남광주 평생교육 정책",
+            "전남광주인재평생교육진흥원 주요 사업 및 기관 소식",
+            "지역별 평생교육 기관 및 학습공간 소개",
+            "평생교육 프로그램 및 수강생 모집 정보",
+            "평생교육이용권 등 교육복지 및 지원사업 안내",
+            "평생학습 우수사례 및 학습자 인터뷰",
+            "평생교육 전문가 칼럼 및 최신 교육 동향",
+            "지역인재 육성 및 장학사업 관련 정보",
+            "구독자 참여형 콘텐츠(퀴즈, 이벤트, 사연 등)"
+          ]
+        },
+        {
+          id: "topic2",
+          label: "중점 콘텐츠 2",
+          hint: "",
+          maxLength: 40,
+          options: [
+            "전남광주 평생교육 정책",
+            "전남광주인재평생교육진흥원 주요 사업 및 기관 소식",
+            "지역별 평생교육 기관 및 학습공간 소개",
+            "평생교육 프로그램 및 수강생 모집 정보",
+            "평생교육이용권 등 교육복지 및 지원사업 안내",
+            "평생학습 우수사례 및 학습자 인터뷰",
+            "평생교육 전문가 칼럼 및 최신 교육 동향",
+            "지역인재 육성 및 장학사업 관련 정보",
+            "구독자 참여형 콘텐츠(퀴즈, 이벤트, 사연 등)"
+          ],
+          optional: true
+        },
+        {
+          id: "topic3",
+          label: "중점 콘텐츠 3",
+          hint: "",
+          maxLength: 40,
+          options: [
+            "전남광주 평생교육 정책",
+            "전남광주인재평생교육진흥원 주요 사업 및 기관 소식",
+            "지역별 평생교육 기관 및 학습공간 소개",
+            "평생교육 프로그램 및 수강생 모집 정보",
+            "평생교육이용권 등 교육복지 및 지원사업 안내",
+            "평생학습 우수사례 및 학습자 인터뷰",
+            "평생교육 전문가 칼럼 및 최신 교육 동향",
+            "지역인재 육성 및 장학사업 관련 정보",
+            "구독자 참여형 콘텐츠(퀴즈, 이벤트, 사연 등)"
+          ],
+          optional: true
+        },
+        {
+          id: "fix",
+          label: "가장 먼저 개선되었으면 하는 점",
+          hint: "",
+          maxLength: 40,
+          options: [
+            "콘텐츠의 다양성 확대",
+            "콘텐츠의 품질 및 정보의 전문성 향상",
+            "신속한 정보 제공",
+            "디자인 및 레이아웃 개선",
+            "모바을 환경에서의 가독성 개선",
+            "콘텐츠 검색 및 열람 편의성 향상",
+            "독자 참여 및 소통 기회 확대",
+            "웹진 홍보 및 접근성 강화",
+            "특별히 개선이 필요한 사항 없음"
+          ]
+        },
+        {
+          id: "mix",
+          label: "통합 이후 콘텐츠 구성 방식",
+          hint: "",
+          maxLength: 40,
+          options: [
+            "한 호에 전남과 광주의 콘텐츠를 균형 있게 구성",
+            "특정 지역의 소식을 호별로 집중 조명하여 구성"
+          ]
+        },
+        {
+          id: "local",
+          label: "통합 이후 지역별 정보를 받고 싶은 방식",
+          hint: "",
+          maxLength: 50,
+          options: [
+            "통합형 : 지역 구분 없이 전남광주 전체 소식을 한눈에 열람",
+            "지역 구분형: 전남과 광주의 소식을 구분하여 열람",
+            "지역 선택형: 관심 지역의 소식을 선택하여 열람"
+          ]
+        },
+        {
+          id: "etc",
+          label: "그 밖의 제안이나 건의",
+          hint: "비워도 돼요.",
+          multiline: true,
+          maxLength: 2000,
+          optional: true
+        }
+      ],
+      consents: [
+        {
+          label: "만족도조사 이벤트 참여에 '예'로 답해요",
+          detail: "'아니요'를 고르면 경품 추첨 없이 설문이 끝나요."
+        },
+        {
+          label: "광주인재평생교육진흥원의 개인정보 수집·이용에 동의해요",
+          detail: "항목: 이름, 연락처. 목적: 이벤트 진행과 당첨자 안내. 보관: 이벤트 종료 30일 후까지. 이메일은 웹진 뉴스레터 발송용으로 함께 받아요."
+        },
+        {
+          label: "개인정보 제3자 제공에 동의해요",
+          detail: "받는 곳: (주)상상오. 목적: 이벤트 진행과 당첨자 안내. 항목: 이름, 연락처. 보관: 이벤트 종료 30일 후까지."
+        }
+      ],
+      recipe: {
+        url: "https://form.naver.com/response/KPHI7f3KADj",
+        pages: [
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "1/5"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "웹진 「무돌씨의 마르지 않는 샘」을 알게 된 경로를 선택해 주세요."
+              }
+            ],
+            fields: [
+              {
+                question: "귀하의 성별을 선택해 주세요.",
+                value: "answer.gender"
+              },
+              {
+                question: "귀하의 연령을 선택해 주세요.",
+                value: "answer.age"
+              },
+              {
+                question: "귀하의 거주 지역은 어디입니까?",
+                value: "answer.region"
+              },
+              {
+                question: "사업 및 프로그램에 참여한 경험이 있습니까?",
+                value: "answer.joined"
+              },
+              {
+                question: "알게 된 경로를 선택해 주세요.",
+                value: "answer.route"
+              },
+              {
+                question: "얼마나 자주 열람하십니까?",
+                value: "answer.freq"
+              },
+              {
+                question: "구독하는 이유를 선택해 주세요.",
+                value: "answer.why"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "2/5"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "웹진에 대해 전반적으로 만족한다"
+              }
+            ],
+            fields: [
+              {
+                question: "웹진 한 호에 수록되는 콘텐츠 수는 적절하다",
+                value: "answer.count"
+              },
+              {
+                question: "웹진에 수록된 콘텐츠의 품질에 만족한다",
+                value: "answer.quality"
+              },
+              {
+                question: "웹진에서 제공하는 정보는 유용하다",
+                value: "answer.useful"
+              },
+              {
+                question: "글자 크기, 문단 구성 등이 적절하여 읽기 편하다",
+                value: "answer.read"
+              },
+              {
+                question: "웹진의 전반적인 디자인 및 레이아웃에 만족한다",
+                value: "answer.design"
+              },
+              {
+                question: "원하는 정보나 콘텐츠를 쉽게 찾을 수 있다",
+                value: "answer.find"
+              },
+              {
+                question: "현행 웹진 발행 주기(연 5회)는 적절하다",
+                value: "answer.cycle"
+              },
+              {
+                question: "뉴스레터를 통한 발행 소식 전달 방식에 만족한다",
+                value: "answer.letter"
+              },
+              {
+                question: "웹진을 통해 평생교육에 대한 관심이 높아졌다",
+                value: "answer.interest"
+              },
+              {
+                question: "웹진에 대해 전반적으로 만족한다",
+                value: "answer.overall"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "3/5"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "웹진 발행 형식 중 선호하는 방식을 선택해 주세요."
+              }
+            ],
+            fields: [
+              {
+                question: "웹진 발행 형식 중 선호하는 방식을",
+                value: "answer.format"
+              },
+              {
+                question: "적절한 발행 주기는 어느 정도라고",
+                value: "answer.cycle2"
+              },
+              {
+                question: "발행 소식을 어떤 방법으로 받아보고",
+                value: "answer.notice"
+              },
+              {
+                question: "중점적으로 다루었으면 하는 콘텐츠는",
+                value: "answer.topic1"
+              },
+              {
+                question: "중점적으로 다루었으면 하는 콘텐츠는",
+                value: "answer.topic2",
+                optional: true
+              },
+              {
+                question: "중점적으로 다루었으면 하는 콘텐츠는",
+                value: "answer.topic3",
+                optional: true
+              },
+              {
+                question: "우선적으로 개선되었으면 하는 사항은",
+                value: "answer.fix"
+              },
+              {
+                question: "통합 이후 웹진의 콘텐츠 구성은",
+                value: "answer.mix"
+              },
+              {
+                question: "지역별 정보를 어떠한 방식으로",
+                value: "answer.local"
+              },
+              {
+                question: "기타 제안이나 건의사항이 있으시면",
+                value: "answer.etc",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "4/5"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "만족도조사 이벤트에 참여하시겠습니까?"
+              }
+            ],
+            fields: [
+              {
+                question: "만족도조사 이벤트에 참여하시겠습니까?",
+                value: "text:예"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          }
+        ],
+        form: "form.nsv_survey_reply",
+        expect: [
+          {
+            selector: ".nsv_survey_reply_progress_bar_text",
+            text: "5/5"
+          },
+          {
+            selector: "#nsv_page_control_submit",
+            text: "제출"
+          },
+          {
+            selector: "form.nsv_survey_reply",
+            text: "웹진 뉴스레터 발송을 위한 이메일을 입력해 주세요."
+          }
+        ],
+        fields: [
+          {
+            question: "성함을 입력해 주세요.",
+            value: "profile.name"
+          },
+          {
+            question: "연락처를 입력해 주세요.",
+            value: "profile.phone"
+          },
+          {
+            question: "이메일을 입력해 주세요.",
+            value: "profile.email"
+          }
+        ],
+        checks: [
+          {
+            selector: "#nsv-survey-question-personal-info-agree-v2-55-0"
+          },
+          {
+            selector: "#nsv-survey-question-personal-info-agree-v2-56-0"
+          }
+        ],
+        submit: "#nsv_page_control_submit",
+        done: {
+          selector: "body",
+          text: "답변이 제출되었습니다"
+        }
+      }
+    },
+    note: "2027년 1월 5일(화) 밤 11시 30분까지. 추첨으로 220명(배달의민족 5만 원 10명, 올리브영 1만 원 10명, 커피 쿠폰 200명)에게 줘요. 당첨자는 1월 11일 문자로 알려 줘요. 웹진을 처음 봤어도 참여할 수 있어요. 이메일은 웹진 뉴스레터를 보내는 데 써요.",
+    verifiedAt: "2026-12-23"
+  },
+  {
+    id: "kotsa-ts-magazine-2026-winter-quiz",
+    title: "<TS매거진> 겨울호 '오늘도 무사고' 안전수칙 퀴즈",
+    host: "한국교통안전공단",
+    url: "https://docs.google.com/forms/d/e/1FAIpQLSdgQQPmujJ7KgR00-Dz9VDljWS_rsOFtfe1noVprMLVuCxoXg/viewform",
+    prize: "TS 여행용 파우치 (인원 미공개)",
+    deadline: "2026-12-31",
+    announceDate: "2027-01-05",
+    method: "quiz",
+    fields: [
+      "name",
+      "email"
+    ],
+    tasks: [],
+    auto: {
+      questions: [
+        {
+          id: "visit",
+          label: "'오늘도 무사고' 홈페이지 방문 칸",
+          hint: "폼에 있는 선택 칸이에요. 비워 둬도 돼요.",
+          maxLength: 200,
+          optional: true
+        }
+      ],
+      consents: [
+        {
+          label: "빈칸을 '과속, 횡단, 몸비, 휴식, 벨트, 점검'으로 채워 응모해요",
+          detail: "'오늘도 무사고' 6대 핵심 수칙은 '과속운전 무조건 금지, 무단횡단 무조건 금지, 스몸비(스마트폰+좀비) 무조건 금지, 장거리 운전시 무조건 휴식, 안전벨트 무조건 착용, 운행 전 무조건 점검'이에요(한국교통안전공단 캠페인 안내)."
+        },
+        {
+          label: "한국교통안전공단의 개인정보 수집·이용에 동의해요",
+          detail: "수집·이용하는 곳: 한국교통안전공단, 경성미디어그룹. 목적: <TS매거진> 이벤트. 항목: 이름, 이메일 주소. 보관: 동의한 날부터 3개월. 동의하지 않으면 참여할 수 없어요."
+        }
+      ],
+      recipe: {
+        url: "https://docs.google.com/forms/d/e/1FAIpQLSdgQQPmujJ7KgR00-Dz9VDljWS_rsOFtfe1noVprMLVuCxoXg/viewform",
+        form: "#mG61Hd",
+        expect: [
+          {
+            selector: "#mG61Hd",
+            text: "'오늘도 무사고' 안전수칙 퀴즈 이벤트"
+          },
+          {
+            selector: "#mG61Hd",
+            text: "Q.1 ㅁㅁ운전 무조건 금지"
+          },
+          {
+            selector: "#mG61Hd",
+            text: "Q.6 운행 전 무조건 ㅁㅁ"
+          },
+          {
+            selector: "#mG61Hd",
+            text: "경성미디어그룹"
+          }
+        ],
+        fields: [
+          {
+            selector: "[data-params*=\"[1736659185,\"]",
+            value: "text:예"
+          },
+          {
+            selector: "[data-params*=\"[35440621,\"]",
+            value: "answer.visit",
+            optional: true
+          },
+          {
+            selector: "[data-params*=\"[1536650862,\"]",
+            value: "text:과속"
+          },
+          {
+            selector: "[data-params*=\"[47946007,\"]",
+            value: "text:횡단"
+          },
+          {
+            selector: "[data-params*=\"[921072499,\"]",
+            value: "text:몸비"
+          },
+          {
+            selector: "[data-params*=\"[590719015,\"]",
+            value: "text:휴식"
+          },
+          {
+            selector: "[data-params*=\"[174566811,\"]",
+            value: "text:벨트"
+          },
+          {
+            selector: "[data-params*=\"[1243335925,\"]",
+            value: "text:점검"
+          },
+          {
+            selector: "[data-params*=\"[1876451646,\"]",
+            value: "profile.name"
+          },
+          {
+            selector: "[data-params*=\"[906101765,\"]",
+            value: "profile.email"
+          }
+        ],
+        checks: [],
+        submit: {
+          selector: "[role=button]",
+          text: "제출"
+        },
+        done: {
+          selector: "body",
+          text: "응답이 기록되었습니다"
+        }
+      }
+    },
+    answers: [
+      {
+        label: "Q.1 ㅁㅁ운전 무조건 금지",
+        text: "과속"
+      },
+      {
+        label: "Q.2 무단ㅁㅁ 무조건 금지",
+        text: "횡단"
+      },
+      {
+        label: "Q.3 스ㅁㅁ 무조건 금지",
+        text: "몸비"
+      },
+      {
+        label: "Q.4 장거리 무조건 ㅁㅁ",
+        text: "휴식"
+      },
+      {
+        label: "Q.5 안전ㅁㅁ 무조건 착용",
+        text: "벨트"
+      },
+      {
+        label: "Q.6 운행 전 무조건 ㅁㅁ",
+        text: "점검"
+      }
+    ],
+    note: "12월 31일(목)까지. 정답자 중 추첨으로 TS 여행용 파우치를 줘요(인원은 안내가 없어요). 1월 5일(화) 당첨자에게만 이메일로 알리고 주소·휴대폰 번호를 받아요. 이메일을 정확히 적어 주세요.",
+    verifiedAt: "2026-12-23"
+  },
+  {
+    id: "klid-webzine-152-chosung-quiz",
+    title: "지역정보화 웹진 152호(겨울호) 독자마당 초성퀴즈",
+    host: "한국지역정보개발원",
+    url: "https://docs.google.com/forms/d/e/1FAIpQLSexYEPikhLbbbAys4K_UfFzZ0Aefb_NIMwJ9pQpbVC2iDSvAQ/viewform",
+    prize: "도미노피자 기프티콘, 6명",
+    deadline: "2027-01-03",
+    announceDate: "",
+    method: "quiz",
+    fields: [
+      "name",
+      "phone"
+    ],
+    tasks: [],
+    auto: {
+      questions: [
+        {
+          id: "blank",
+          label: "폼 맨 위의 제목 없는 선택 칸",
+          hint: "주최 측이 실수로 남긴 빈 칸(필수 아님)이에요. 비워 두세요.",
+          maxLength: 10,
+          options: [
+            "옵션 1"
+          ],
+          optional: true
+        },
+        {
+          id: "review",
+          label: "지역정보화 152호를 읽은 소감",
+          hint: "한두 문장이면 돼요.",
+          multiline: true,
+          maxLength: 2000
+        }
+      ],
+      consents: [
+        {
+          label: "초성퀴즈 정답 '에이전틱 워크플로'로 응모해요",
+          detail: "152호 'e로운 행정' 기사 「AI가 일하는 흐름을 설계하다 행정 자동화의 진화 '에이전틱 워크플로'」에 '에이전틱 워크플로(Agentic Workflow)는 분리된 업무를 하나의 흐름으로 연결해 AI가 단계적으로 수행하도록 설계하는 방식'이라고 나와요."
+        },
+        {
+          label: "한국지역정보개발원의 개인정보 수집·이용에 동의해요",
+          detail: "수집·이용하는 곳: 한국지역정보개발원, 문화공감. 목적: 독자마당 이벤트 당첨자 경품 제공. 항목: 이름, 연락처. 보관: 동의한 날부터 경품 제공일까지."
+        }
+      ],
+      recipe: {
+        url: "https://docs.google.com/forms/d/e/1FAIpQLSexYEPikhLbbbAys4K_UfFzZ0Aefb_NIMwJ9pQpbVC2iDSvAQ/viewform",
+        form: "#mG61Hd",
+        expect: [
+          {
+            selector: "#mG61Hd",
+            text: "초성퀴즈 풀고 경품 받자"
+          },
+          {
+            selector: "#mG61Hd",
+            text: "AI가 스스로 업무의 흐름을 계획하고 실행하는 방식을 이르는 말은 무엇일까?"
+          },
+          {
+            selector: "#mG61Hd",
+            text: "지역정보화 152호를 읽고 난 소감을 적어주세요"
+          }
+        ],
+        fields: [
+          {
+            selector: "[data-params*=\"[535846223,\"]",
+            value: "answer.blank",
+            optional: true
+          },
+          {
+            selector: "[data-params*=\"[508086570,\"]",
+            value: "text:에이전틱 워크플로"
+          },
+          {
+            selector: "[data-params*=\"[883853428,\"]",
+            value: "profile.name"
+          },
+          {
+            selector: "[data-params*=\"[673528345,\"]",
+            value: "profile.phone"
+          },
+          {
+            selector: "[data-params*=\"[594079747,\"]",
+            value: "answer.review"
+          },
+          {
+            selector: "[data-params*=\"[2099222425,\"]",
+            value: "text:동의합니다."
+          }
+        ],
+        checks: [],
+        submit: {
+          selector: "[role=button]",
+          text: "제출"
+        },
+        done: {
+          selector: "body",
+          text: "응답이 기록되었습니다"
+        }
+      }
+    },
+    answers: [
+      {
+        label: "초성퀴즈 (ㅇㅇㅈㅌ ㅇㅋㅍㄹ)",
+        text: "에이전틱 워크플로"
+      }
+    ],
+    note: "2027년 1월 3일(일)까지. 정답자 중 6명을 추첨해 도미노피자 기프티콘을 줘요. 당첨자에게 따로 연락해요.",
+    verifiedAt: "2026-12-23"
+  },
+  {
+    id: "gunsan-2026-pr-channel-survey",
+    title: "2026년 군산시 공식 홍보채널 이용 만족도 조사",
+    host: "군산시",
+    url: "https://form.naver.com/response/K2yehtXILkv",
+    prize: "CJ상품권 1만 원, 100명",
+    deadline: "2026-12-31",
+    announceDate: "2027-01-08",
+    method: "survey",
+    fields: [
+      "name",
+      "phone"
+    ],
+    tasks: [],
+    auto: {
+      questions: [
+        {
+          id: "gender",
+          label: "성별",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "① 남성",
+            "② 여성"
+          ],
+          personal: true
+        },
+        {
+          id: "age",
+          label: "연령대",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "10대 이하",
+            "20대",
+            "30대",
+            "40대",
+            "50대",
+            "60대 이상"
+          ],
+          personal: true
+        },
+        {
+          id: "home",
+          label: "사는 곳",
+          hint: "",
+          maxLength: 30,
+          options: [
+            "군산시",
+            "전북특별자치도 내 군산시 외 지역",
+            "서울 및 수도권",
+            "기타 지역"
+          ],
+          personal: true
+        },
+        {
+          id: "used",
+          label: "최근 1년간 이용한 군산시 공식 채널",
+          hint: "폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 20,
+          options: [
+            "① 블로그",
+            "② 인스타그램",
+            "③ 페이스북",
+            "④ 카카오톡 채널",
+            "⑤ 유튜브",
+            "⑥ 시정소식지"
+          ],
+          personal: true
+        },
+        {
+          id: "found",
+          label: "군산시 홍보채널을 처음 알게 된 경로",
+          hint: "",
+          maxLength: 40,
+          options: [
+            "① 네이버 등 포털사이트 검색",
+            "② SNS 추천 콘텐츠 및 공유 게시물",
+            "③ 군산시 홈페이지 및 공식 홍보물",
+            "④ 가족 및 지인의 추천",
+            "⑤ 기타"
+          ]
+        },
+        {
+          id: "purpose1",
+          label: "홍보채널을 이용하는 주된 목적",
+          hint: "폼에서 꼭 2개를 골라야 해요. 서로 다른 것으로 2개 골라 주세요.",
+          maxLength: 60,
+          options: [
+            "① 군산시의 주요 시정 및 정책 소식 확인",
+            "② 시민 지원사업 및 생활 혜택 확인",
+            "③ 군산의 관광명소 및 여행 정보 검색",
+            "④ 지역 축제 및 문화행사 정보 확인",
+            "⑤ 군산의 다양한 지역 소식 및 이야기 확인"
+          ]
+        },
+        {
+          id: "purpose2",
+          label: "홍보채널을 이용하는 주된 목적 (두 번째)",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "① 군산시의 주요 시정 및 정책 소식 확인",
+            "② 시민 지원사업 및 생활 혜택 확인",
+            "③ 군산의 관광명소 및 여행 정보 검색",
+            "④ 지역 축제 및 문화행사 정보 확인",
+            "⑤ 군산의 다양한 지역 소식 및 이야기 확인"
+          ]
+        },
+        {
+          id: "blogWhy1",
+          label: "[블로그] 이용하는 주된 이유",
+          hint: "채널마다 이유·만족도·개선점을 물어요. 써 보지 않은 채널도 폼에서 모두 답해야 해요. 이 질문은 꼭 2개를 골라요.",
+          maxLength: 60,
+          options: [
+            "① 심층적이고 자세한 정보를 얻을 수 있어서",
+            "② 필요한 정보를 검색하거나 다시 찾아보기 편해서",
+            "③ 시민기자단의 현장 취재 콘텐츠를 볼 수 있어서",
+            "④ 군산시의 공식 정보를 신뢰할 수 있어서"
+          ]
+        },
+        {
+          id: "blogWhy2",
+          label: "[블로그] 이용하는 주된 이유 (두 번째)",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "① 심층적이고 자세한 정보를 얻을 수 있어서",
+            "② 필요한 정보를 검색하거나 다시 찾아보기 편해서",
+            "③ 시민기자단의 현장 취재 콘텐츠를 볼 수 있어서",
+            "④ 군산시의 공식 정보를 신뢰할 수 있어서"
+          ]
+        },
+        {
+          id: "blogSat",
+          label: "[블로그] 콘텐츠 만족도",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "① 매우 만족",
+            "② 만족",
+            "③ 보통",
+            "④ 불만족",
+            "⑤ 매우 불만족"
+          ]
+        },
+        {
+          id: "blogFix",
+          label: "[블로그] 가장 개선이 필요한 부분",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "① 시민 생활정보의 구체성 및 실용성",
+            "② 현장 취재 및 체험 콘텐츠의 다양성",
+            "③ 게시물의 가독성 및 사진·디자인 구성",
+            "④ 정보 검색 및 카테고리 이용 편의성",
+            "⑤ 특별히 개선이 필요한 사항 없음"
+          ]
+        },
+        {
+          id: "instaWhy",
+          label: "[인스타그램] 이용하는 주된 이유",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "① 사진과 카드뉴스로 정보를 간편하게 확인할 수 있어서",
+            "② 릴스 등 짧은 영상 콘텐츠를 즐길 수 있어서",
+            "③ 지역 축제 및 관광명소의 분위기를 생생하게 볼 수 있어서",
+            "④ 피드를 통해 새로운 군산 소식을 쉽게 접할 수 있어서"
+          ]
+        },
+        {
+          id: "instaSat",
+          label: "[인스타그램] 콘텐츠 만족도",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "① 매우 만족",
+            "② 만족",
+            "③ 보통",
+            "④ 불만족",
+            "⑤ 매우 불만족"
+          ]
+        },
+        {
+          id: "instaFix",
+          label: "[인스타그램] 가장 개선이 필요한 부분",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "① 사진 및 카드뉴스 디자인의 완성도",
+            "② 릴스 등 짧은 영상 콘텐츠의 확대",
+            "③ 최신 소식 전달의 신속성",
+            "④ 댓글 등 시민과의 소통 활성화",
+            "⑤ 특별히 개선이 필요한 사항 없음"
+          ]
+        },
+        {
+          id: "fbWhy",
+          label: "[페이스북] 이용하는 주된 이유",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "① 다양한 시정 소식을 확인할 수 있어서",
+            "② 지역 행사 및 주요 공지사항을 쉽게 접할 수 있어서",
+            "③ 게시물을 가족 및 지인과 공유하기 편해서",
+            "④ 댓글 등을 통해 지역주민과 소통할 수 있어서"
+          ]
+        },
+        {
+          id: "fbSat",
+          label: "[페이스북] 콘텐츠 만족도",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "① 매우 만족",
+            "② 만족",
+            "③ 보통",
+            "④ 불만족",
+            "⑤ 매우 불만족"
+          ]
+        },
+        {
+          id: "fbFix",
+          label: "[페이스북] 가장 개선이 필요한 부분",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "① 주요 시정 소식 전달의 신속성",
+            "② 시민 생활과 관련된 정보의 확대",
+            "③ 게시물 내용의 이해 용이성",
+            "④ 댓글을 통한 시민 소통 활성화",
+            "⑤ 특별히 개선이 필요한 사항 없음"
+          ]
+        },
+        {
+          id: "kakaoWhy",
+          label: "[카카오톡] 이용하는 주된 이유",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "① 별도의 검색 없이 주요 소식을 받아볼 수 있어서",
+            "② 평소 사용하는 카카오톡에서 정보를 확인할 수 있어서",
+            "③ 시민 지원사업 및 생활정보를 빠르게 확인할 수 있어서",
+            "④ 필요한 정보를 주변 사람들과 쉽게 공유할 수 있어서"
+          ]
+        },
+        {
+          id: "kakaoSat",
+          label: "[카카오톡] 콘텐츠 만족도",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "① 매우 만족",
+            "② 만족",
+            "③ 보통",
+            "④ 불만족",
+            "⑤ 매우 불만족"
+          ]
+        },
+        {
+          id: "kakaoFreq",
+          label: "[카카오톡] 메시지 발송 빈도",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "① 매우 자주 발송되는 편이다.",
+            "② 다소 자주 발송되는 편이다.",
+            "③ 적절하다.",
+            "④ 다소 적게 발송되는 편이다.",
+            "⑤ 매우 적게 발송되는 편이다."
+          ]
+        },
+        {
+          id: "ytWhy",
+          label: "[유튜브] 이용하는 주된 이유",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "① 시정 및 정책 정보를 영상으로 쉽게 이해할 수 있어서",
+            "② 군산의 관광명소와 지역 축제를 생생하게 볼 수 있어서",
+            "③ 재미있고 흥미로운 영상 콘텐츠를 즐길 수 있어서",
+            "④ 군산시 관계자 및 시민들이 직접 전하는 이야기를 볼 수 있어서"
+          ]
+        },
+        {
+          id: "ytSat",
+          label: "[유튜브] 콘텐츠 만족도",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "① 매우 만족",
+            "② 만족",
+            "③ 보통",
+            "④ 불만족",
+            "⑤ 매우 불만족"
+          ]
+        },
+        {
+          id: "ytFix",
+          label: "[유튜브] 가장 개선이 필요한 부분",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "① 영상 콘텐츠 주제의 다양성",
+            "② 영상의 재미와 흥미 요소",
+            "③ 영상 길이 및 편집 구성",
+            "④ 신규 영상 업로드의 정기성",
+            "⑤ 특별히 개선이 필요한 사항 없음"
+          ]
+        },
+        {
+          id: "paperWhy",
+          label: "[시정소식지] 이용하는 주된 이유",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "① 군산시의 주요 정책과 시정 소식을 종합적으로 확인할 수 있어서",
+            "② 시민 지원사업 및 생활정보를 얻을 수 있어서",
+            "③ 지역의 다양한 이야기와 소식을 접할 수 있어서",
+            "④ SNS를 이용하지 않아도 정보를 확인할 수 있어서"
+          ]
+        },
+        {
+          id: "paperSat",
+          label: "[시정소식지] 콘텐츠 만족도",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "① 매우 만족",
+            "② 만족",
+            "③ 보통",
+            "④ 불만족",
+            "⑤ 매우 불만족"
+          ]
+        },
+        {
+          id: "paperFix",
+          label: "[시정소식지] 가장 개선이 필요한 부분",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "① 시민 생활에 필요한 정보의 확대",
+            "② 기사 주제 및 내용의 다양성",
+            "③ 글자 크기 및 지면의 가독성",
+            "④ 소식지 수령 및 열람 편의성",
+            "⑤ 특별히 개선이 필요한 사항 없음"
+          ]
+        },
+        {
+          id: "overall",
+          label: "2026년 홍보채널 운영 전반 만족도",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "① 매우 만족",
+            "② 만족",
+            "③ 보통",
+            "④ 불만족",
+            "⑤ 매우 불만족"
+          ]
+        },
+        {
+          id: "helpful",
+          label: "홍보채널 정보가 군산 정책·소식 이해에 도움이 됐는지",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "① 매우 만족",
+            "② 만족",
+            "③ 보통",
+            "④ 불만족",
+            "⑤ 매우 불만족"
+          ]
+        },
+        {
+          id: "more1",
+          label: "2027년에 더 늘었으면 하는 콘텐츠",
+          hint: "폼에서 꼭 2개를 골라야 해요. 서로 다른 것으로 2개 골라 주세요.",
+          maxLength: 60,
+          options: [
+            "① 시정 소식, 시민 지원사업 및 생활 밀착형 정보",
+            "② 관광명소, 추천 여행 코스 및 가족 체험 정보",
+            "③ 지역 축제 및 문화·체육행사 정보",
+            "④ 지역 맛집, 상권 및 역사·문화 소개",
+            "⑤ 시민 현장 취재 및 시민 참여형 콘텐츠"
+          ]
+        },
+        {
+          id: "more2",
+          label: "2027년에 더 늘었으면 하는 콘텐츠 (두 번째)",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "① 시정 소식, 시민 지원사업 및 생활 밀착형 정보",
+            "② 관광명소, 추천 여행 코스 및 가족 체험 정보",
+            "③ 지역 축제 및 문화·체육행사 정보",
+            "④ 지역 맛집, 상권 및 역사·문화 소개",
+            "⑤ 시민 현장 취재 및 시민 참여형 콘텐츠"
+          ]
+        },
+        {
+          id: "opinion",
+          label: "홍보채널을 이용하며 느낀 점, 바라는 콘텐츠나 개선사항",
+          hint: "한두 문장이면 돼요.",
+          multiline: true,
+          maxLength: 2000
+        }
+      ],
+      consents: [
+        {
+          label: "군산시의 개인정보 수집·이용에 동의해요",
+          detail: "항목: 이름, 연락처. 목적: 이벤트 진행과 당첨자 안내. 보관: 당첨자 발표 후 6개월 이내. 동의하지 않으면 참여가 제한될 수 있어요."
+        }
+      ],
+      recipe: {
+        url: "https://form.naver.com/response/K2yehtXILkv",
+        form: "form.nsv_survey_reply",
+        expect: [
+          {
+            selector: "#nsv_page_control_submit",
+            text: "제출"
+          },
+          {
+            selector: "form.nsv_survey_reply",
+            text: "최근 1년간 이용한 군산시 공식 SNS 채널은 무엇입니까?"
+          },
+          {
+            selector: "form.nsv_survey_reply",
+            text: "앞으로 바라는 콘텐츠 및 개선사항을 자유롭게 작성해 주세요."
+          }
+        ],
+        fields: [
+          {
+            question: "성함을 입력해 주세요.",
+            value: "profile.name"
+          },
+          {
+            question: "휴대전화 번호를 입력해 주세요.",
+            value: "profile.phone"
+          },
+          {
+            question: "귀하의 성별은 무엇입니까?",
+            value: "answer.gender"
+          },
+          {
+            question: "귀하의 연령대는 어떻게 되십니까?",
+            value: "answer.age"
+          },
+          {
+            question: "귀하의 거주지는 어디입니까?",
+            value: "answer.home"
+          },
+          {
+            question: "최근 1년간 이용한 군산시 공식 SNS 채널은",
+            value: "answer.used"
+          },
+          {
+            question: "군산시 공식 홍보채널을 처음 알게 된 경로는",
+            value: "answer.found"
+          },
+          {
+            question: "군산시 공식 홍보채널을 이용하는 주된 목적은",
+            value: "answer.purpose1"
+          },
+          {
+            question: "군산시 공식 홍보채널을 이용하는 주된 목적은",
+            value: "answer.purpose2"
+          },
+          {
+            question: "[블로그] 군산시 블로그를 이용하는 주된 이유는",
+            value: "answer.blogWhy1"
+          },
+          {
+            question: "[블로그] 군산시 블로그를 이용하는 주된 이유는",
+            value: "answer.blogWhy2"
+          },
+          {
+            question: "[블로그] 군산시 블로그에서 제공하는 콘텐츠에 대한",
+            value: "answer.blogSat"
+          },
+          {
+            question: "[블로그] 군산시 블로그 이용 시 가장 개선이",
+            value: "answer.blogFix"
+          },
+          {
+            question: "[인스타그램] 군산시 인스타그램을 이용하는 주된 이유는",
+            value: "answer.instaWhy"
+          },
+          {
+            question: "군산시 인스타그램에서 제공하는 콘텐츠에 대한",
+            value: "answer.instaSat"
+          },
+          {
+            question: "[인스타그램] 군산시 인스타그램 이용 시 가장 개선이",
+            value: "answer.instaFix"
+          },
+          {
+            question: "[페이스북] 군산시 페이스북을 이용하는 주된 이유는",
+            value: "answer.fbWhy"
+          },
+          {
+            question: "[페이스북] 군산시 페이스북에서 제공하는 콘텐츠에 대한",
+            value: "answer.fbSat"
+          },
+          {
+            question: "[페이스북] 군산시 페이스북 이용 시 가장 개선이",
+            value: "answer.fbFix"
+          },
+          {
+            question: "[카카오톡] 군산시 카카오톡 채널을 이용하는 주된 이유는",
+            value: "answer.kakaoWhy"
+          },
+          {
+            question: "[카카오톡] 군산시 카카오톡에서 제공하는 콘텐츠에 대한",
+            value: "answer.kakaoSat"
+          },
+          {
+            question: "메시지 발송 빈도가 적절하다고",
+            value: "answer.kakaoFreq"
+          },
+          {
+            question: "군산시 유튜브를 이용하는 주된 이유는",
+            value: "answer.ytWhy"
+          },
+          {
+            question: "[유튜브] 군산시 유튜브에서 제공하는 콘텐츠에 대한",
+            value: "answer.ytSat"
+          },
+          {
+            question: "[유튜브] 군산시 유튜브 이용 시 가장 개선이",
+            value: "answer.ytFix"
+          },
+          {
+            question: "[시정소식지] 군산시 시정소식지를 이용하는 주된 이유는",
+            value: "answer.paperWhy"
+          },
+          {
+            question: "[시정소식지] 군산시 시정지에서 제공하는 콘텐츠에 대한",
+            value: "answer.paperSat"
+          },
+          {
+            question: "[시정소식지] 군산시 시정소식지 이용 시 가장 개선이",
+            value: "answer.paperFix"
+          },
+          {
+            question: "2026년 군산시 공식 홍보채널 운영에 대한 전반적인 만족도는",
+            value: "answer.overall"
+          },
+          {
+            question: "정책과 지역 소식을 이해하는 데 도움이 되었습니까?",
+            value: "answer.helpful"
+          },
+          {
+            question: "더욱 확대되었으면 하는 콘텐츠는",
+            value: "answer.more1"
+          },
+          {
+            question: "더욱 확대되었으면 하는 콘텐츠는",
+            value: "answer.more2"
+          },
+          {
+            question: "느꼈던 점이나 앞으로 바라는 콘텐츠 및 개선사항을",
+            value: "answer.opinion"
+          }
+        ],
+        checks: [
+          {
+            selector: "#nsv-survey-question-personal-info-agree-v2-19-0"
+          }
+        ],
+        submit: "#nsv_page_control_submit",
+        done: {
+          selector: "body",
+          text: "답변이 제출되었습니다"
+        }
+      }
+    },
+    note: "12월 31일(목) 밤 11시 30분까지. 참여한 사람 중 100명을 추첨해 CJ상품권 1만 원권을 줘요. 당첨자는 2027년 1월 8일(금) 군산시 홈페이지에 올려요. 군산시민이 아니어도 '기타 지역'으로 참여할 수 있어요.",
+    verifiedAt: "2026-12-23"
+  },
+  {
+    id: "hnibr-2026-sns-survey",
+    title: "2026년 국립호남권생물자원관 SNS 이용 만족도 조사",
+    host: "국립호남권생물자원관",
+    url: "https://form.naver.com/response/FfwrcEo28VW",
+    prize: "메가커피 HOT 아메리카노, 50명",
+    deadline: "2026-12-28",
+    announceDate: "2026-12-30",
+    method: "survey",
+    fields: [
+      "name",
+      "phone",
+      "instagram"
+    ],
+    tasks: [
+      {
+        text: "국립호남권생물자원관 인스타그램(@h_nibr) 팔로우하기",
+        url: "https://www.instagram.com/h_nibr/"
+      }
+    ],
+    auto: {
+      questions: [
+        {
+          id: "seen",
+          label: "자원관 SNS 콘텐츠를 본 적이 있나요?",
+          hint: "",
+          maxLength: 5,
+          options: [
+            "예",
+            "아니오"
+          ],
+          personal: true
+        },
+        {
+          id: "channel",
+          label: "주로 이용하는 자원관 SNS 채널",
+          hint: "",
+          maxLength: 20,
+          options: [
+            "인스타그램",
+            "네이버 블로그",
+            "유튜브",
+            "페이스북"
+          ],
+          personal: true
+        },
+        {
+          id: "found",
+          label: "자원관 SNS를 처음 알게 된 경로",
+          hint: "",
+          maxLength: 40,
+          options: [
+            "포털사이트 및 SNS 검색",
+            "지인 추천 및 소개",
+            "SNS 광고 및 추천 게시물",
+            "자원관 방문 및 현장 홍보물(QR코드 등)",
+            "SNS 이벤트 및 캠페인"
+          ]
+        },
+        {
+          id: "freq",
+          label: "SNS 콘텐츠를 확인하는 빈도",
+          hint: "",
+          maxLength: 20,
+          options: [
+            "거의 매일",
+            "주 2~3회",
+            "주 1회 정도",
+            "월 1~3회",
+            "거의 확인하지 않음"
+          ],
+          personal: true
+        },
+        {
+          id: "purpose1",
+          label: "SNS를 이용하는 주된 목적",
+          hint: "폼에서 꼭 3개를 골라야 해요. 서로 다른 것으로 3개 골라 주세요.",
+          maxLength: 60,
+          options: [
+            "생물 및 생물다양성 관련 지식·정보 습득",
+            "국립호남권생물자원관의 주요 소식 및 연구성과 확인",
+            "전시·교육·체험 프로그램 정보 확인",
+            "관람 및 시설 이용 관련 정보 확인",
+            "캐릭터, 영상 등 콘텐츠 감상",
+            "SNS 이벤트 및 캠페인 참여"
+          ]
+        },
+        {
+          id: "purpose2",
+          label: "SNS를 이용하는 주된 목적 (2번째)",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "생물 및 생물다양성 관련 지식·정보 습득",
+            "국립호남권생물자원관의 주요 소식 및 연구성과 확인",
+            "전시·교육·체험 프로그램 정보 확인",
+            "관람 및 시설 이용 관련 정보 확인",
+            "캐릭터, 영상 등 콘텐츠 감상",
+            "SNS 이벤트 및 캠페인 참여"
+          ]
+        },
+        {
+          id: "purpose3",
+          label: "SNS를 이용하는 주된 목적 (3번째)",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "생물 및 생물다양성 관련 지식·정보 습득",
+            "국립호남권생물자원관의 주요 소식 및 연구성과 확인",
+            "전시·교육·체험 프로그램 정보 확인",
+            "관람 및 시설 이용 관련 정보 확인",
+            "캐릭터, 영상 등 콘텐츠 감상",
+            "SNS 이벤트 및 캠페인 참여"
+          ]
+        },
+        {
+          id: "sat",
+          label: "SNS 콘텐츠 전반 만족도",
+          hint: "1(가장 낮음)부터 5(가장 높음)까지 골라 주세요. 이런 질문이 7개예요.",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "design",
+          label: "이미지·릴스 디자인 품질 만족도",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "read",
+          label: "가독성과 정보 전달력 만족도",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "talk",
+          label: "댓글·스토리·이벤트 등 소통 방식 만족도",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "bio",
+          label: "생물다양성 보전 관심을 높이는 데 도움이 됐는지",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "visit",
+          label: "콘텐츠를 보고 방문·체험하고 싶어졌는지",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "recommend",
+          label: "주변에 추천할 의향",
+          hint: "",
+          maxLength: 1,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "better",
+          label: "작년보다 콘텐츠 품질이 나아졌다고 느끼나요?",
+          hint: "",
+          maxLength: 40,
+          options: [
+            "매우 향상되었다",
+            "다소 향상되었다",
+            "전년도와 비슷하다",
+            "다소 저하되었다",
+            "매우 저하되었다",
+            "전년도 SNS 이용 경험이 없어 비교하기 어렵다"
+          ]
+        },
+        {
+          id: "interest1",
+          label: "가장 관심 있게 보는 콘텐츠",
+          hint: "폼에서 꼭 3개를 골라야 해요. 서로 다른 것으로 3개 골라 주세요.",
+          maxLength: 60,
+          options: [
+            "생물종 소개 및 생물다양성 관련 콘텐츠",
+            "연구성과 및 생물자원 관련 전문 지식 콘텐츠",
+            "기관 주요 소식 및 활동 소개 콘텐츠",
+            "전시·교육·체험 프로그램 안내 콘텐츠",
+            "연구자 인터뷰 및 과학 예능 콘텐츠",
+            "호로리와 같은 캐릭터 활용 콘텐츠",
+            "생물 관련 퀴즈 및 참여형 이벤트 콘텐츠"
+          ]
+        },
+        {
+          id: "interest2",
+          label: "가장 관심 있게 보는 콘텐츠 (2번째)",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "생물종 소개 및 생물다양성 관련 콘텐츠",
+            "연구성과 및 생물자원 관련 전문 지식 콘텐츠",
+            "기관 주요 소식 및 활동 소개 콘텐츠",
+            "전시·교육·체험 프로그램 안내 콘텐츠",
+            "연구자 인터뷰 및 과학 예능 콘텐츠",
+            "호로리와 같은 캐릭터 활용 콘텐츠",
+            "생물 관련 퀴즈 및 참여형 이벤트 콘텐츠"
+          ]
+        },
+        {
+          id: "interest3",
+          label: "가장 관심 있게 보는 콘텐츠 (3번째)",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "생물종 소개 및 생물다양성 관련 콘텐츠",
+            "연구성과 및 생물자원 관련 전문 지식 콘텐츠",
+            "기관 주요 소식 및 활동 소개 콘텐츠",
+            "전시·교육·체험 프로그램 안내 콘텐츠",
+            "연구자 인터뷰 및 과학 예능 콘텐츠",
+            "호로리와 같은 캐릭터 활용 콘텐츠",
+            "생물 관련 퀴즈 및 참여형 이벤트 콘텐츠"
+          ]
+        },
+        {
+          id: "format",
+          label: "가장 좋아하는 콘텐츠 형식",
+          hint: "",
+          maxLength: 20,
+          options: [
+            "카드뉴스",
+            "사진 게시물",
+            "숏폼 영상 (릴스·쇼츠)",
+            "롱폼 영상",
+            "블로그 포스팅"
+          ]
+        },
+        {
+          id: "memory",
+          label: "가장 기억에 남는 콘텐츠",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "섬공백서 – 연구자와 함께하는 생물 과학 예능",
+            "매생이(매일 생물에 빠지는 남자) – 생물의 다양한 이야기를 전하는 과학 콘텐츠",
+            "호로록 브리핑 – 호로리 앵커가 전하는 자원관 주요 소식",
+            "이달의 섬생물 – 매월 소개하는 섬·연안의 다양한 생물",
+            "생물 정보 카드뉴스 – 동물·식물·미생물 등 다양한 생물 이야기",
+            "전시·교육 프로그램 안내 콘텐츠",
+            "SNS 참여형 이벤트 콘텐츠"
+          ]
+        },
+        {
+          id: "action1",
+          label: "콘텐츠를 본 뒤 해 본 행동",
+          hint: "폼에서 꼭 3개를 골라야 해요. 서로 다른 것으로 3개 골라 주세요.",
+          maxLength: 60,
+          options: [
+            "좋아요·댓글·저장·공유 등 SNS 소통 활동",
+            "생물 및 생물다양성 관련 추가 정보 검색",
+            "자원관 방문 및 전시·교육·체험 프로그램 참여",
+            "SNS 이벤트 및 캠페인 참여",
+            "생물다양성 보전 및 환경보호 실천",
+            "별도의 행동을 한 경험 없음"
+          ]
+        },
+        {
+          id: "action2",
+          label: "콘텐츠를 본 뒤 해 본 행동 (2번째)",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "좋아요·댓글·저장·공유 등 SNS 소통 활동",
+            "생물 및 생물다양성 관련 추가 정보 검색",
+            "자원관 방문 및 전시·교육·체험 프로그램 참여",
+            "SNS 이벤트 및 캠페인 참여",
+            "생물다양성 보전 및 환경보호 실천",
+            "별도의 행동을 한 경험 없음"
+          ]
+        },
+        {
+          id: "action3",
+          label: "콘텐츠를 본 뒤 해 본 행동 (3번째)",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "좋아요·댓글·저장·공유 등 SNS 소통 활동",
+            "생물 및 생물다양성 관련 추가 정보 검색",
+            "자원관 방문 및 전시·교육·체험 프로그램 참여",
+            "SNS 이벤트 및 캠페인 참여",
+            "생물다양성 보전 및 환경보호 실천",
+            "별도의 행동을 한 경험 없음"
+          ]
+        },
+        {
+          id: "more1",
+          label: "앞으로 더 보고 싶은 콘텐츠",
+          hint: "폼에서 꼭 2개를 골라야 해요. 서로 다른 것으로 2개 골라 주세요.",
+          maxLength: 60,
+          options: [
+            "다양한 생물종 및 생물다양성 소개",
+            "생물자원 연구성과 및 과학 상식",
+            "전시·교육·체험 프로그램 안내",
+            "연구자 인터뷰 및 연구 현장 소개",
+            "캐릭터 애니메이션 및 과학 예능 콘텐츠",
+            "퀴즈·이벤트 등 참여형 콘텐츠"
+          ]
+        },
+        {
+          id: "more2",
+          label: "앞으로 더 보고 싶은 콘텐츠 (2번째)",
+          hint: "",
+          maxLength: 60,
+          options: [
+            "다양한 생물종 및 생물다양성 소개",
+            "생물자원 연구성과 및 과학 상식",
+            "전시·교육·체험 프로그램 안내",
+            "연구자 인터뷰 및 연구 현장 소개",
+            "캐릭터 애니메이션 및 과학 예능 콘텐츠",
+            "퀴즈·이벤트 등 참여형 콘텐츠"
+          ]
+        },
+        {
+          id: "fix",
+          label: "SNS 운영에서 개선됐으면 하는 부분",
+          hint: "",
+          maxLength: 40,
+          options: [
+            "콘텐츠 주제 및 소재의 다양성",
+            "콘텐츠의 전문성 및 정보 전달력",
+            "콘텐츠 디자인 및 영상의 완성도",
+            "콘텐츠 발행 빈도 및 정기적인 업데이트",
+            "이용자와의 소통 및 참여 기회 확대",
+            "개선이 필요한 부분 없음"
+          ]
+        },
+        {
+          id: "wish",
+          label: "자원관 SNS에 바라는 점이나 건의사항",
+          hint: "비워도 돼요.",
+          multiline: true,
+          maxLength: 2000,
+          optional: true
+        },
+        {
+          id: "region",
+          label: "사는 지역",
+          hint: "",
+          maxLength: 40,
+          options: [
+            "전남광주통합특별시(구 전라남도 지역)",
+            "전남광주통합특별시(구 광주광역시 지역)",
+            "전북특별자치도",
+            "수도권(서울·경기·인천)",
+            "충청권(대전·세종·충북·충남)",
+            "경상권(부산·대구·울산·경북·경남)",
+            "강원특별자치도",
+            "제주특별자치도",
+            "해외 및 기타"
+          ],
+          personal: true
+        },
+        {
+          id: "age",
+          label: "연령대",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "10대",
+            "20대",
+            "30대",
+            "40대",
+            "50대",
+            "60대 이상"
+          ],
+          personal: true
+        },
+        {
+          id: "gender",
+          label: "성별",
+          hint: "",
+          maxLength: 5,
+          options: [
+            "남성",
+            "여성"
+          ],
+          personal: true
+        },
+        {
+          id: "account",
+          label: "팔로우한 SNS 계정 정보",
+          hint: "'채널 / 아이디' 형태로 적어 주세요. 예: 인스타그램 / h_nibr",
+          maxLength: 100,
+          prefill: "인스타그램 / {profile.instagram}"
+        }
+      ],
+      consents: [
+        {
+          label: "국립호남권생물자원관의 개인정보 수집·이용에 동의해요",
+          detail: "항목: 이름, 연락처, 성별, 연령, 거주지. 목적: 이벤트 진행과 당첨자 안내, 경품 발송. 보관: 당첨자 발표 후 1개월. 동의하지 않으면 참여가 제한될 수 있어요."
+        }
+      ],
+      recipe: {
+        url: "https://form.naver.com/response/FfwrcEo28VW",
+        form: "form.nsv_survey_reply",
+        expect: [
+          {
+            selector: "#nsv_page_control_submit",
+            text: "제출"
+          },
+          {
+            selector: "form.nsv_survey_reply",
+            text: "국립호남권생물자원관 SNS 콘텐츠를 접해보신 경험이 있으신가요?"
+          },
+          {
+            selector: "form.nsv_survey_reply",
+            text: "채널 SNS 팔로우 한 계정 정보를 입력해주세요."
+          }
+        ],
+        fields: [
+          {
+            question: "SNS 콘텐츠를 접해보신 경험이 있으신가요?",
+            value: "answer.seen"
+          },
+          {
+            question: "주로 이용하시는 국립호남권생물자원관 SNS 채널은",
+            value: "answer.channel"
+          },
+          {
+            question: "SNS를 처음 알게 된 경로는",
+            value: "answer.found"
+          },
+          {
+            question: "SNS 콘텐츠를 얼마나 자주 확인하시나요?",
+            value: "answer.freq"
+          },
+          {
+            question: "SNS를 주로 어떤 목적으로 이용하시나요?",
+            value: "answer.purpose1"
+          },
+          {
+            question: "SNS를 주로 어떤 목적으로 이용하시나요?",
+            value: "answer.purpose2"
+          },
+          {
+            question: "SNS를 주로 어떤 목적으로 이용하시나요?",
+            value: "answer.purpose3"
+          },
+          {
+            question: "SNS 콘텐츠에 전반적으로 얼마나 만족하시나요?",
+            value: "answer.sat"
+          },
+          {
+            question: "디자인 품질에 만족하시나요?",
+            value: "answer.design"
+          },
+          {
+            question: "가독성과 정보 전달력에 대한 만족도는",
+            value: "answer.read"
+          },
+          {
+            question: "이용자 소통 방식에 만족하시나요?",
+            value: "answer.talk"
+          },
+          {
+            question: "생물다양성 보전에 대한 관심을 높이는 데 도움이",
+            value: "answer.bio"
+          },
+          {
+            question: "참여하고 싶은 생각이 드셨나요?",
+            value: "answer.visit"
+          },
+          {
+            question: "주변 사람들에게 추천할 의향이",
+            value: "answer.recommend"
+          },
+          {
+            question: "전반적인 품질이 향상되었다고 느끼시나요?",
+            value: "answer.better"
+          },
+          {
+            question: "가장 관심 있게 보시는 콘텐츠는",
+            value: "answer.interest1"
+          },
+          {
+            question: "가장 관심 있게 보시는 콘텐츠는",
+            value: "answer.interest2"
+          },
+          {
+            question: "가장 관심 있게 보시는 콘텐츠는",
+            value: "answer.interest3"
+          },
+          {
+            question: "가장 선호하는 SNS 콘텐츠 형식은",
+            value: "answer.format"
+          },
+          {
+            question: "가장 기억에 남는 콘텐츠가 있다면",
+            value: "answer.memory"
+          },
+          {
+            question: "어떤 행동을 하신 경험이 있으신가요?",
+            value: "answer.action1"
+          },
+          {
+            question: "어떤 행동을 하신 경험이 있으신가요?",
+            value: "answer.action2"
+          },
+          {
+            question: "어떤 행동을 하신 경험이 있으신가요?",
+            value: "answer.action3"
+          },
+          {
+            question: "더 많이 보고 싶은 콘텐츠는",
+            value: "answer.more1"
+          },
+          {
+            question: "더 많이 보고 싶은 콘텐츠는",
+            value: "answer.more2"
+          },
+          {
+            question: "SNS 운영에서 개선되었으면 하는 부분은",
+            value: "answer.fix"
+          },
+          {
+            question: "바라는 점이나 건의사항을 자유롭게",
+            value: "answer.wish",
+            optional: true
+          },
+          {
+            question: "현재 거주하고 계신 지역은",
+            value: "answer.region"
+          },
+          {
+            question: "귀하의 연령대는 어떻게 되시나요?",
+            value: "answer.age"
+          },
+          {
+            question: "귀하의 성별은 어떻게 되시나요?",
+            value: "answer.gender"
+          },
+          {
+            question: "귀하의 성함을 입력해주세요.",
+            value: "profile.name"
+          },
+          {
+            question: "연락처를 입력해주세요.",
+            value: "profile.phone"
+          },
+          {
+            question: "팔로우 한 계정 정보를 입력해주세요.",
+            value: "answer.account"
+          }
+        ],
+        checks: [
+          {
+            selector: "#nsv-survey-question-personal-info-agree-v2-23-0"
+          }
+        ],
+        submit: "#nsv_page_control_submit",
+        done: {
+          selector: "body",
+          text: "여러분의 소중한 의견을 바탕으로"
+        }
+      }
+    },
+    note: "28일(월) 밤 11시 30분까지. 국립호남권생물자원관 SNS를 팔로우하고 설문에 답하면 50명을 추첨해 메가커피 아메리카노를 줘요. 당첨자는 30일(수) 발표해요. 팔로우한 계정 아이디를 적어야 해요.",
+    verifiedAt: "2026-12-23"
+  },
+  {
+    id: "daegu-weekly-quiz-384",
+    title: "대구광역시 금주의 퀴즈 제384회",
+    host: "대구광역시",
+    url: "https://www.daegu.go.kr/front/quiz/responseQuiz.do?round=384",
+    prize: "모바일 상품권, 10명 (지난 회 당첨자 수 기준)",
+    deadline: "2026-12-27",
+    announceDate: "2026-12-28",
+    method: "quiz",
+    fields: [
+      "name",
+      "phone"
+    ],
+    tasks: [],
+    auto: {
+      questions: [
+        {
+          id: "gender",
+          label: "성별",
+          hint: "",
+          maxLength: 2,
+          options: [
+            "남",
+            "여"
+          ],
+          personal: true
+        },
+        {
+          id: "age",
+          label: "연령대",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "10대",
+            "20대",
+            "30대",
+            "40대",
+            "50대",
+            "60대 이상"
+          ],
+          personal: true
+        },
+        {
+          id: "area",
+          label: "사는 지역",
+          hint: "대구가 아니면 '기타'를 골라 주세요.",
+          maxLength: 10,
+          options: [
+            "중구",
+            "동구",
+            "서구",
+            "남구",
+            "북구",
+            "수성구",
+            "달서구",
+            "달성군",
+            "군위군",
+            "기타"
+          ],
+          personal: true
+        }
+      ],
+      consents: [
+        {
+          label: "정답 '신천'으로 응모해요",
+          detail: "힌트로 걸린 대구시 뉴스룸 기사 「올겨울은 신천 스케이트장에서… 24일·31일 야간 개장」에 '대구광역시는 오는 12월 19일부터 내년 1월 24일까지 신천 야외스케이트장을 운영하며'라고 나와요."
+        },
+        {
+          label: "대구광역시의 개인정보 수집·이용에 동의해요",
+          detail: "목적: 서비스 제고, 당첨자 상품권 발송. 항목: 성명, 성별, 연령, 휴대폰번호, 거주지역. 보관: 글 등록일로부터 2년. 동의하지 않으면 응모할 수 없어요."
+        }
+      ],
+      recipe: {
+        form: "#daeguQuizRespVO",
+        expect: [
+          {
+            selector: ".quiz_area .title",
+            text: "제384회"
+          },
+          {
+            selector: ".quiz_area .title",
+            text: "○○ 야외스케이트장을 운영하며"
+          },
+          {
+            selector: "#daeguQuizRespVO",
+            text: "개인정보 수집·이용 동의서"
+          }
+        ],
+        fields: [
+          {
+            selector: "#answer",
+            value: "text:신천"
+          },
+          {
+            selector: "#respName",
+            value: "profile.name"
+          },
+          {
+            selector: ".form_group:has(#respGender1)",
+            value: "answer.gender"
+          },
+          {
+            selector: ".form_group:has(#respAges1)",
+            value: "answer.age"
+          },
+          {
+            selector: "#respMobile1",
+            value: "phone.1"
+          },
+          {
+            selector: "#respMobile2",
+            value: "phone.2"
+          },
+          {
+            selector: "#respMobile3",
+            value: "phone.3"
+          },
+          {
+            selector: ".form_group:has(#respAddress1)",
+            value: "answer.area"
+          }
+        ],
+        checks: [
+          {
+            selector: "#agree_y"
+          }
+        ],
+        submit: "button.btn_quiz"
+      }
+    },
+    answers: [
+      {
+        label: "○○ 야외스케이트장",
+        text: "신천"
+      }
+    ],
+    note: "27일(일)까지. 정답자 중 추첨으로 모바일 상품권을 줘요(지난 회는 10명). 당첨자는 28일(월) 이 페이지에 올리고 문자로 알려 줘요. 한 해에 3번까지만 당첨될 수 있어요.",
+    verifiedAt: "2026-12-23"
+  },
+  {
+    id: "kr-webzine-131-ox-quiz",
+    title: "국가철도공단 웹진 <철길로 미래로> 11+12월호 OX 퀴즈",
+    host: "국가철도공단",
+    url: "https://kr.enewsstory.com/131/sub3_7.html",
+    prize: "네이버페이 2만 원, 10명",
+    deadline: "2026-12-31",
+    announceDate: "",
+    method: "quiz",
+    fields: [
+      "name",
+      "phone"
+    ],
+    tasks: [
+      "웹진 퀴즈 페이지에서 시작을 누르고 5문제를 O/X로 풀기 (틀리면 처음부터 다시)",
+      "모두 맞히면 나오는 칸에 이름·연락처를 적고 동의 2개, 자동입력 방지 숫자를 넣어 응모"
+    ],
+    answers: [
+      {
+        label: "Q1 아산고가는 국내 최단·최소 규모의 철도교량이다",
+        text: "X",
+        choice: true
+      },
+      {
+        label: "Q2 11월 10일 본사에 새로 문을 연 공간은 KR 컬처라운지다",
+        text: "O",
+        choice: true
+      },
+      {
+        label: "Q3 신분당선 광교~호매실 사업은 전 구간이 지상이다",
+        text: "X",
+        choice: true
+      },
+      {
+        label: "Q4 수원발 KTX 직결사업은 약 9.45km 연결선을 새로 짓는다",
+        text: "O",
+        choice: true
+      },
+      {
+        label: "Q5 공단은 페루에서 신규사업 개발만을 위해 노력한다",
+        text: "X",
+        choice: true
+      }
+    ],
+    note: "12월 31일(목)까지. 5문제를 모두 맞힌 사람 중 10명을 추첨해 네이버페이 2만 원권을 줘요. 당첨자는 2027년 1+2월호 웹진에 싣고 따로 알려 줘요. 응모 화면에 자동입력 방지 숫자가 있어서 직접 응모해야 해요.",
+    verifiedAt: "2026-12-23"
+  },
+  {
+    id: "keis-cyberedu-2026-12-blank-quiz",
+    title: "사이버진로교육센터 강의명 빈칸 퀴즈 이벤트",
+    host: "한국고용정보원",
+    url: "https://www.work.go.kr/cyberedu/cyb/customer/board/notice/retrieveBoardNoticeDetail.do?brdItmNo=61326&pageIndex=1&pageUnit=10",
+    applyUrl: "https://form.naver.com/response/IjuqfLKGrvv",
+    prize: "컴포즈커피 핫 아메리카노, 1,600명",
+    deadline: "2026-12-27",
+    announceDate: "2026-12-30",
+    method: "quiz",
+    fields: [
+      "name",
+      "phone",
+      "instagram"
+    ],
+    tasks: [
+      "네이버 폼에 인스타그램 아이디, 이름, 연락처, 정답을 적고 동의해 제출",
+      "사이버진로교육센터 인스타그램 이벤트 게시물에 좋아요 누르기"
+    ],
+    answers: [
+      {
+        label: "○○의 기술 - 재취업 계획수립을 위한 정보 탐색과 활용",
+        text: "탐색"
+      }
+    ],
+    note: "27일(일) 밤 12시까지. 1,600명을 추첨해 컴포즈커피 아메리카노를 줘요. 당첨자는 30일(수) 발표해요. 인스타그램 이벤트 게시물에 좋아요까지 눌러야 참여 완료예요. 자동화 프로그램으로 응모하면 당첨에서 빠진다는 안내가 있어 직접 응모해요.",
+    verifiedAt: "2026-12-23"
+  },
 ];
