@@ -225,11 +225,36 @@ class ApplyActivity : ComponentActivity() {
         web.setUp()
         web.webChromeClient = object : WebChromeClient() {
             override fun onJsAlert(view: WebView, url: String, message: String, result: JsResult): Boolean {
-                // 제출 뒤 페이지가 거절 안내 창을 띄우면 기다리지 않고 실패로 알린다. 창은 그대로 보여 준다.
-                if (step == Step.SUBMITTING && REJECT_WORDS.any { it in message }) {
-                    poll.post { if (step == Step.SUBMITTING) finishWith(null, REJECTED) }
+                // 직접 입력으로 바꿔 사용자가 제출한 뒤에도 접수 안내 창이면 접수로 기록한다. 창은 사용자에게 보여 준다.
+                if (step == Step.ASKING && isAccepted(message)) {
+                    poll.post {
+                        if (step != Step.ASKING) return@post
+                        store.markSubmitted(personKey)
+                        store.addApplied(personKey)
+                        finishWith(true, null)
+                    }
+                    return false
                 }
-                return false
+                if (step != Step.SUBMITTING) return false
+                // 제출 뒤 페이지가 거절 안내 창을 띄우면 기다리지 않고 실패로 알린다. 창은 그대로 보여 준다.
+                if (REJECT_WORDS.any { it in message }) {
+                    poll.post { if (step == Step.SUBMITTING) finishWith(null, REJECTED) }
+                    return false
+                }
+                // 제출 뒤의 다른 안내 창은 대신 닫는다. 창이 떠 있으면 페이지가 멈춰, 한 번에 응모가 다음 이벤트로 넘어가지 못한다.
+                // 접수 안내면 접수된 것으로 기록하고, 아니면(이미 참여함, 입력 오류 등) 그 문구를 그대로 알려 준다.
+                result.confirm()
+                val accepted = isAccepted(message)
+                poll.post {
+                    if (step != Step.SUBMITTING) return@post
+                    if (accepted) {
+                        store.addApplied(personKey)
+                        finishWith(true, null)
+                    } else {
+                        finishWith(null, getString(R.string.site_alert, message.trim().take(200)))
+                    }
+                }
+                return true
             }
 
             override fun onJsConfirm(view: WebView, url: String, message: String, result: JsResult): Boolean {
@@ -542,6 +567,17 @@ class ApplyActivity : ComponentActivity() {
         private const val MIN_SUBMIT_MILLIS = 5_000L
         /** 제출을 거절했다는 안내 문구(recipe-runner.js의 REJECTED와 같다) */
         private val REJECT_WORDS = listOf("제출에 실패하였습니다", "설문 상태가 변경되어")
+        /** 제출 뒤 안내 창에서 접수됐다고 보는 문구 */
+        private val DONE_WORDS = listOf(
+            "완료되었", "완료됐", "완료 되었", "접수되었", "접수됐", "참여되었", "참여됐", "응모되었", "응모됐",
+            "제출되었", "제출됐", "등록되었", "등록됐",
+        )
+
+        /** 접수 문구가 있어도 접수로 보지 않는 말(이미 응모함, 실패, 다시 입력 등) */
+        private val NOT_DONE_WORDS = listOf("이미", "중복", "실패", "오류", "불가", "다시", "없습니다", "않", "입력해")
+
+        private fun isAccepted(message: String) =
+            DONE_WORDS.any { it in message } && NOT_DONE_WORDS.none { it in message } && REJECT_WORDS.none { it in message }
         private const val REJECTED = "이벤트 페이지가 제출을 거절했어요. 이벤트 페이지에서 다시 제출해 보거나 접수됐는지 직접 확인해 주세요."
         private const val ASSET_ORIGIN = "https://${WebViewAssetLoader.DEFAULT_DOMAIN}"
     }

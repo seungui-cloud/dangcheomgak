@@ -49,6 +49,7 @@
     <string name="update_now">업데이트</string>
     <string name="update_latest">이미 최신 버전이에요. 앱을 닫았다가 다시 열어 주세요.</string>
     <string name="later">나중에</string>
+    <string name="site_alert">이벤트 페이지 안내: %1$s\n접수됐는지 이벤트 페이지에서 확인해 주세요.</string>
     <string name="update_downloaded_title">새 버전을 받았어요</string>
     <string name="update_downloaded_text">앱을 다시 시작하면 새 버전으로 바뀌어요.</string>
     <string name="update_restart">다시 시작</string>
