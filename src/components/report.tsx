@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { EVENT_PROBLEMS, sendReport } from "@/lib/reports";
+import { askReporter, REWARD_OFFER, useReward } from "@/lib/reward";
+import { useIsApp } from "@/lib/extension";
 import type { CatalogEvent } from "@/lib/types";
 import { Sheet } from "./sheet";
 
@@ -107,6 +109,7 @@ export function ReportEventProblem({ event }: { event: CatalogEvent }) {
  * 앱의 '공유하기'로 들어오면(/?share=주소) 주소가 채워진 채로 열린다.
  */
 export function SubmitEvent() {
+  const reward = useReward(useIsApp());
   const [open, setOpen] = useState(false);
   const [url, setUrl] = useState("");
   const [state, setState] = useState<State>({ step: "pick" });
@@ -129,7 +132,9 @@ export function SubmitEvent() {
 
   async function send() {
     setState({ step: "sending" });
-    const result = await sendReport({ kind: "event-submit", url });
+    // 보상을 받을 수 있는 앱이면 무작위 제보 번호를 함께 보낸다.
+    const reporter = reward.supported ? (await askReporter(true))?.reporter : undefined;
+    const result = await sendReport({ kind: "event-submit", url, reporter });
     if (!result.ok) return setState({ step: "pick", error: result.error });
     setState(result.duplicate ? { step: "pick", note: `이미 있는 이벤트예요: ${result.duplicate}` } : { step: "sent" });
   }
@@ -150,7 +155,9 @@ export function SubmitEvent() {
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-bold">찾는 이벤트가 없나요?</span>
-          <span className="block text-sm text-sub">주소만 보내 주시면 등록해 둘게요</span>
+          <span className="block text-sm text-sub">
+            {reward.supported ? `🎁 ${REWARD_OFFER}` : "주소만 보내 주시면 등록해 둘게요"}
+          </span>
         </span>
         <span aria-hidden className="text-sub">
           ›
@@ -158,7 +165,7 @@ export function SubmitEvent() {
       </button>
       <Sheet open={open} onClose={close} icon="📮" title="이벤트 제보하기">
         {state.step === "sent" ? (
-          <Sent text="제보 고마워요! 확인해서 올려 둘게요." />
+          <Sent text={reward.supported ? "제보 고마워요! 등록되면 앱으로 알려 드릴게요. 🎁" : "제보 고마워요! 확인해서 올려 둘게요."} />
         ) : (
           <form
             onSubmit={(submit) => {
@@ -166,7 +173,14 @@ export function SubmitEvent() {
               send();
             }}
           >
-            <p className="-mt-2 mb-4 text-center text-sm text-sub">이벤트 페이지 주소를 붙여 넣어 주세요.</p>
+            <p className="-mt-2 mb-4 text-center text-sm text-sub">
+              이벤트 페이지 주소를 붙여 넣어 주세요.
+              {reward.supported && (
+                <>
+                  <br />🎁 {REWARD_OFFER}.
+                </>
+              )}
+            </p>
             <input
               type="url"
               inputMode="url"

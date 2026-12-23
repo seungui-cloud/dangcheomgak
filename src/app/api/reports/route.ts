@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { NextRequest } from "next/server";
-import { EVENT_PROBLEMS, REPORT_KINDS, type ReportKind } from "@/lib/reports";
+import { EVENT_PROBLEMS, REPORT_KINDS, REPORTER, type ReportKind } from "@/lib/reports";
 import { getCatalog } from "@/server/catalog";
 import { hasDatabase, query } from "@/server/db";
 
@@ -57,6 +57,8 @@ export async function POST(request: NextRequest) {
   const body = text(input.body, 1000);
   const url = webUrl(input.url);
   const log = input.log === undefined ? null : JSON.stringify(input.log).slice(0, 8000);
+  // 앱이 만든 무작위 제보 번호. 이벤트 제보를 등록하면 이 번호로 광고 없는 기간을 준다(api/rewards).
+  const reporter = kind === "event-submit" && typeof input.reporter === "string" && REPORTER.test(input.reporter) ? input.reporter : null;
 
   if (kind === "event-problem") {
     if (!event) return Response.json({ error: "어떤 이벤트인지 알 수 없어요." }, { status: 400 });
@@ -84,9 +86,9 @@ export async function POST(request: NextRequest) {
   const appVersion = agent.match(/DangcheomgakApp\/([\w.-]+)/)?.[1]?.slice(0, 20) ?? null;
   const device = agent.match(/Android [\d.]+; ([^;)]+)/)?.[1]?.trim().slice(0, 40) ?? null;
   await query(
-    `insert into reports (kind, event_id, reason, body, url, log, app_version, device, sender)
-     values ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9)`,
-    [kind, event?.id ?? eventId, reason, body, url, log, appVersion, device, sender],
+    `insert into reports (kind, event_id, reason, body, url, log, app_version, device, sender, reporter)
+     values ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9, $10)`,
+    [kind, event?.id ?? eventId, reason, body, url, log, appVersion, device, sender, reporter],
   );
   // 1년 지난 제보는 지운다(개인정보처리방침).
   await query("delete from reports where created_at < now() - interval '1 year'");

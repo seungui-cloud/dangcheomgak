@@ -55,6 +55,11 @@ try {
     );
     create index if not exists reports_status on reports(status, created_at desc);
     create index if not exists reports_sender on reports(sender, created_at desc);
+    -- 이벤트 제보 보상: 앱이 만든 무작위 제보 번호(reporter)와, 관리자가 보상을 준 때·끝나는 때
+    alter table reports add column if not exists reporter text;
+    alter table reports add column if not exists rewarded_at timestamptz;
+    alter table reports add column if not exists reward_until timestamptz;
+    create index if not exists reports_reporter on reports(reporter, rewarded_at desc) where reporter is not null;
   `);
   console.log("테이블을 준비했습니다.");
 } finally {

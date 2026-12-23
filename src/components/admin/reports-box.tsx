@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { EVENT_PROBLEMS, REPORT_KINDS, type Report } from "@/lib/reports";
+import { EVENT_PROBLEMS, REPORT_KINDS, REWARD_DAYS, rewardEndLabel, type Report } from "@/lib/reports";
 import type { CatalogEvent } from "@/lib/types";
 
 const KIND_STYLE: Record<Report["kind"], string> = {
@@ -31,6 +31,9 @@ export function ReportsBox({
   const [reports, setReports] = useState<Report[] | null>(null);
   const [error, setError] = useState("");
   const [showDone, setShowDone] = useState(false);
+  // 보상은 되돌릴 수 없어 한 번 더 누르게 한다. 누른 제보의 id
+  const [asking, setAsking] = useState<string | null>(null);
+  const [notice, setNotice] = useState("");
 
   const load = useCallback(async () => {
     try {
@@ -61,6 +64,21 @@ export function ReportsBox({
     }
   }
 
+  async function reward(report: Report) {
+    setAsking(null);
+    const response = await fetch("/api/admin/reports", {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ id: report.id, reward: true }),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) return setNotice(body.error ?? "보상을 주지 못했어요.");
+    setNotice(
+      `🎁 ${rewardEndLabel(body.rewardUntil)}까지 광고 없이 쓰게 했어요.${body.capped ? " (최대 기간이라 더 늘지 않았어요)" : ""} 앱이 다음에 열릴 때 알려 줘요.`,
+    );
+    setReports((list) => list?.map((item) => (item.id === report.id ? { ...item, status: "done", rewardUntil: body.rewardUntil } : item)) ?? null);
+  }
+
   if (error) return <p className="mt-4 font-semibold text-stamp">{error}</p>;
   if (!reports) return null;
   const open = reports.filter(({ status }) => status === "open");
@@ -77,6 +95,7 @@ export function ReportsBox({
           {showDone ? "처리할 제보 보기" : `처리한 제보 ${done.length}건 보기`}
         </button>
       </div>
+      {notice && <p className="mt-2 rounded-xl bg-mark px-3 py-2 text-sm font-semibold">{notice}</p>}
       {shown.length === 0 ? (
         <p className="mt-2 text-sm text-sub">{showDone ? "처리한 제보가 없어요." : "새 제보가 없어요."}</p>
       ) : (
@@ -116,6 +135,24 @@ export function ReportsBox({
                     </pre>
                   </details>
                 )}
+                {report.rewardUntil && (
+                  <p className="mt-1.5 text-sm font-semibold">🎁 보상함: {rewardEndLabel(report.rewardUntil)}까지 광고 없이</p>
+                )}
+                {asking === report.id ? (
+                  <div className="mt-2.5 rounded-xl bg-card p-3">
+                    <p className="text-sm font-semibold">
+                      이 휴대폰에 광고 없는 {REWARD_DAYS}일을 줄까요? 이벤트를 실제로 등록했을 때만 주세요. 되돌릴 수 없어요.
+                    </p>
+                    <div className="mt-2 flex gap-2">
+                      <button type="button" className="btn btn-primary h-10 min-h-0 px-3.5 text-sm" onClick={() => reward(report)}>
+                        🎁 보상 주기
+                      </button>
+                      <button type="button" className="btn h-10 min-h-0 px-3.5 text-sm" onClick={() => setAsking(null)}>
+                        취소
+                      </button>
+                    </div>
+                  </div>
+                ) : (
                 <div className="mt-2.5 flex flex-wrap gap-2">
                   {report.kind === "event-submit" && report.url && report.status === "open" && (
                     <button type="button" className="btn btn-primary h-10 min-h-0 px-3.5 text-sm" onClick={() => onCreateFromUrl(report.url!)}>
@@ -129,7 +166,13 @@ export function ReportsBox({
                   >
                     {report.status === "open" ? "처리 완료" : "다시 열기"}
                   </button>
+                  {report.rewardable && !report.rewardUntil && (
+                    <button type="button" className="btn h-10 min-h-0 px-3.5 text-sm" onClick={() => setAsking(report.id)}>
+                      🎁 등록했어요 · 보상 주기
+                    </button>
+                  )}
                 </div>
+                )}
               </li>
             );
           })}

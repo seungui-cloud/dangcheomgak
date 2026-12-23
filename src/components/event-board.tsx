@@ -9,6 +9,7 @@ import { daysUntil } from "@/lib/dates";
 import { canBulkApply, canBulkWithInputs, openBulkApply, runnerSupports, useIsApp, useVersion } from "@/lib/extension";
 import { usePeople, type Person } from "@/lib/people";
 import { checkReadiness } from "@/lib/readiness";
+import { useReward } from "@/lib/reward";
 import { choosePerson, recordKey, useProfile, useRecords } from "@/lib/store";
 import { METHODS, type CatalogEvent, type EventItem, type Method } from "@/lib/types";
 import { AnnounceCalendar } from "./announce-calendar";
@@ -221,7 +222,7 @@ function BulkApply({ events, person }: { events: EventItem[]; person: Person }) 
       runnerSupports(version, event.auto) &&
       checkReadiness(event, person.profile).level === "ready",
   );
-  if (picked.length === 0) return null;
+  if (picked.length === 0) return <RewardNote />;
   const typing = picked.filter((event) => hasBulkInputs(event.auto)).length;
   return (
     <div className="mb-2">
@@ -233,8 +234,16 @@ function BulkApply({ events, person }: { events: EventItem[]; person: Person }) 
         미응모 {picked.length}건 자동 응모하기
       </button>
       {typing > 0 && <p className="mt-1.5 text-center text-sm text-sub">✍️ {typing}건은 응모 전에 직접 답할 칸이 있어요</p>}
+      <RewardNote />
     </div>
   );
+}
+
+/** 이벤트 제보 보상으로 광고 없이 쓰는 기간이면 마지막 날을 알려 준다. */
+function RewardNote() {
+  const { lastDay } = useReward(useIsApp());
+  if (!lastDay) return null;
+  return <p className="mt-1.5 text-center text-sm font-semibold">🎁 제보 보상: {lastDay}까지 광고 없이 응모해요</p>;
 }
 
 /** 메인에서 누구 기준으로 볼지 고른다. 함께 응모할 사람이 있을 때만 보인다. */
