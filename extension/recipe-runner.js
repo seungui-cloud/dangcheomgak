@@ -14,6 +14,8 @@
   const IGNORED_TYPES = ["hidden", "submit", "button", "reset", "image"];
   const CONTROLS = "input, select, textarea, [role=radio], [role=checkbox], [role=listbox]";
   const CHOICES = "[role=radio], [role=checkbox], input[type=radio], input[type=checkbox]";
+  /** 목록에서 고르는 칸의 선택지. 네이버 폼 드롭다운은 닫혀 있어도 선택지를 그려 두고, 숨은 선택지를 눌러도 골라진다. */
+  const OPTIONS = "[role=listbox] [role=option]";
   /** 질문 하나를 담는 묶음: 네이버 폼은 role=group, 구글 폼은 role=listitem */
   const QUESTIONS = "[role=group], [role=listitem], fieldset";
 
@@ -131,6 +133,14 @@
       if (!isChecked(choice)) choice.click();
       return null;
     }
+    // 목록에서 고르는 칸: 맞는 선택지를 누른다. 골라졌는지(aria-selected)는 화면이 바뀐 뒤 버튼을 누르기 전에 확인한다(unchecked).
+    const options = isControl(el) ? [] : [...el.querySelectorAll(OPTIONS)];
+    if (options.length > 0) {
+      const option = options.find((item) => choiceText(item) === text);
+      if (!option) return "선택지가 바뀌었어요.";
+      if (option.getAttribute("aria-selected") !== "true") option.click();
+      return null;
+    }
     const input = isControl(el) ? el : el.querySelector("input:not([type=hidden]), textarea");
     if (!input) return "입력할 칸이 바뀌었어요.";
     if (input.maxLength > 0 && text.length > input.maxLength) return "입력한 내용이 폼과 맞지 않아요.";
@@ -161,6 +171,8 @@
       if (!el || !text || isControl(el)) continue;
       const choice = [...el.querySelectorAll(CHOICES)].find((item) => choiceText(item) === text);
       if (choice && !isChecked(choice)) return "선택지를 고르지 못했어요.";
+      const option = [...el.querySelectorAll(OPTIONS)].find((item) => choiceText(item) === text);
+      if (option && option.getAttribute("aria-selected") !== "true") return "목록에서 고르지 못했어요.";
     }
     return null;
   }

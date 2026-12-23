@@ -70,7 +70,12 @@ export type RecipeButton = string | { selector: string; text: string };
  * 채울 칸. selector로 정확히 가리키거나, 로그인해야 보여서 구조를 미리 볼 수 없는 폼은 question에 질문 제목 일부를 적는다.
  * question은 네이버 폼·구글 폼의 질문 묶음 중 제목에 그 글자가 든 것 하나를 찾는다.
  */
-export type RecipeField = ({ selector: string } | { question: string }) & { value: RecipeValue; optional?: boolean };
+export type RecipeField = ({ selector: string } | { question: string }) & {
+  value: RecipeValue;
+  optional?: boolean;
+  /** 목록에서 고르는 칸(네이버 폼 드롭다운 등, role=listbox 안의 role=option). 실행기 DROPDOWN_VERSION부터 */
+  dropdown?: true;
+};
 
 /** 체크할 칸. text가 있으면 selector에 맞는 것 중 그 글자가 든 것 하나를 고른다(예: label 중 '동의합니다'). */
 export type RecipeCheck = { selector: string; text?: string };
