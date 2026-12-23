@@ -2560,7 +2560,7 @@ export const CATALOG: CatalogEvent[] = [
     url: "https://www.water.or.kr/kor/board/index.do?mode=view&bid=BD_00017&menuId=17_189&wid=118445",
     applyUrl: "https://form.naver.com/response/G5iaDgJJ64V",
     prize: "치킨·콜라 세트 30명, 투썸 커피 40명 (총 70명 추첨)",
-    // 네이버 폼이 12월 23일 저녁에 '설문이 종료되었습니다'로 일찍 닫혀 전날 마감으로 내린다(앱 실패 제보로 확인).
+    // 공지상 마감은 12월 23일 18시. 마감 시각을 담을 칸이 없어, 18시에 닫힌 뒤 목록에서 내리려고 전날로 둔다.
     deadline: "2026-12-22",
     announceDate: "",
     method: "survey",
