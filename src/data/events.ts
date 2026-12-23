@@ -2159,4 +2159,46 @@ export const CATALOG: CatalogEvent[] = [
     note: "22일 오후 11시 59분까지. 경품을 받으려면 첫 화면에서 개인정보 수집·이용에 '동의'를 고르고 휴대폰 번호를 적어요(동의하지 않아도 설문은 낼 수 있지만 경품 대상에서 빠져요). 연령과 성별 문항이 있고, 제출 전에 자동입력 방지 인증을 해야 해서 직접 응모해야 해요. 1인 1회이고 공사 임직원은 참여를 삼가 달라고 해요.",
     verifiedAt: "2026-12-22",
   },
+  {
+    id: "donghak-2026-12-christmas-quiz",
+    title: "동학농민혁명기념재단 크리스마스 퀴즈 이벤트",
+    host: "동학농민혁명기념재단",
+    url: "https://www.1894.or.kr/main/?menu=346&mode=write&no=23",
+    prize: "네이버페이 상품권 1만원권 30명",
+    deadline: "2026-12-25",
+    announceDate: "",
+    method: "quiz",
+    fields: ["name", "phone"],
+    tasks: [],
+    auto: {
+      questions: [],
+      consents: [
+        {
+          label: "퀴즈 정답을 ③ '산타 비밀 기지이다'로 골라 응모해요",
+          detail: "동학농민혁명기념공원에 대한 설명으로 틀린 것을 고르는 문제예요. 기념공원은 전북특별자치도 정읍시에 있는 역사·추모 공간이라 ③이 틀린 설명이에요.",
+        },
+        {
+          label: "동학농민혁명기념재단의 개인정보 수집·이용에 동의해요",
+          detail: "이용 목적: 이벤트 참여와 경품 발송, 부정 이용 방지. 수집 항목: 이름, 휴대폰 번호. 개인정보는 경품 발송 목적으로만 쓰고 재단 개인정보처리방침에 따라 폐기해요.",
+        },
+      ],
+      recipe: {
+        form: "form.editor_form",
+        expect: [
+          { selector: "form.editor_form", text: "동학농민혁명기념공원에 대한 설명으로 틀린 것은?" },
+          { selector: "label[for=answer3]", text: "3. 산타 비밀 기지이다." },
+          { selector: "label[for=id-save]", text: "동의(필수)" },
+        ],
+        fields: [
+          { selector: "#uname", value: "profile.name" },
+          { selector: "#f2", value: "profile.phone" },
+        ],
+        checks: [{ selector: "#answer3" }, { selector: "#id-save" }],
+        submit: "input[type=submit][value='응모하기']",
+      },
+    },
+    answers: [{ label: "퀴즈 정답", text: "3. 산타 비밀 기지이다.", choice: true }],
+    note: "12월 25일까지. 네이버페이 상품권 1만원권을 30명에게 드리고, 당첨자에게는 개별로 연락해요(발표일 안내는 없어요). 1인 1회만 응모할 수 있고, 경품은 입력한 정보로 보내니 이름과 번호를 정확히 확인해 주세요.",
+    verifiedAt: "2026-12-23",
+  },
 ];
