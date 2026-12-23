@@ -142,7 +142,8 @@ function cleanAuto(auto: AutoApply): AutoApply {
   if (!recipe.url?.trim()) delete recipe.url;
   if (!recipe.confirm?.trim()) delete recipe.confirm;
   if (!recipe.stopBeforeSubmit) delete recipe.stopBeforeSubmit;
-  if (recipe.done && !recipe.done.selector.trim() && !recipe.done.text.trim()) delete recipe.done;
+  // 접수 확인 문구가 비었으면 확인하지 않는다(응모 뒤 사용자에게 묻는다).
+  if (recipe.done && !recipe.done.text.trim()) delete recipe.done;
   if (recipe.submit !== undefined) {
     const submit = cleanButton(recipe.submit);
     if (recipe.stopBeforeSubmit && (typeof submit === "string" ? submit : submit.selector).trim() === "") delete recipe.submit;
