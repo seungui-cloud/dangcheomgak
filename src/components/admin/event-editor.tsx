@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { cleanEvent, newAuto, type EventSource, type FormKind } from "@/lib/admin-draft";
+import { cleanEvent, newAuto, suggestId, type EventSource, type FormKind } from "@/lib/admin-draft";
 import { canonical, checkEvent } from "@/lib/event-check";
 import { METHODS, PROFILE_LABELS, type CatalogEvent, type Method, type Task } from "@/lib/types";
 import { AutoEditor } from "./auto-editor";
@@ -34,7 +34,12 @@ export function EventEditor({
   onSaved: (event: CatalogEvent) => void;
   onClose: () => void;
 }) {
-  const [draft, setDraft] = useState<CatalogEvent>(() => structuredClone(initial));
+  // 새 이벤트의 id는 공고 주소·마감일·참여 방법으로 자동으로 정한다. 직접 고치면 그 뒤로는 그대로 둔다.
+  const [idTouched, setIdTouched] = useState(false);
+  const [draft, setDraft] = useState<CatalogEvent>(() => {
+    const copy = structuredClone(initial);
+    return isNew && copy.url ? { ...copy, id: suggestId(copy, takenIds) } : copy;
+  });
   const [tab, setTab] = useState<"form" | "json">("form");
   const [json, setJson] = useState("");
   const [jsonError, setJsonError] = useState("");
@@ -46,13 +51,19 @@ export function EventEditor({
   const cleaned = useMemo(() => cleanEvent(draft), [draft]);
   const dirty = canonical(cleaned) !== canonical(cleanEvent(initial));
   const problems = useMemo(() => {
-    const found = checkEvent(cleaned).map((problem) => problem.replace(/^[^:]*: /, ""));
+    const found = checkEvent(cleaned)
+      .map((problem) => problem.replace(/^[^:]*: /, ""))
+      .map((problem) => (isNew && !cleaned.id && problem.startsWith("id는") ? "공고 주소를 넣으면 id가 자동으로 정해져요." : problem));
     if (isNew && takenIds.has(cleaned.id)) found.unshift("이미 있는 id예요. 다른 id를 적어 주세요.");
     return found;
   }, [cleaned, isNew, takenIds]);
 
   const edit = (next: Partial<CatalogEvent>) => {
-    setDraft((old) => ({ ...old, ...next }));
+    setDraft((old) => {
+      const merged = { ...old, ...next };
+      const auto = isNew && !idTouched && !("id" in next) && merged.url.trim() !== "";
+      return auto ? { ...merged, id: suggestId(merged, takenIds) } : merged;
+    });
     setPreview(null);
     setMessage(null);
   };
@@ -175,8 +186,15 @@ export function EventEditor({
               mono
               disabled={!isNew}
               value={draft.id}
-              hint={isNew ? "영어 소문자, 숫자, -로 3~100자. 저장한 뒤에는 바꿀 수 없어요(응모 기록이 id를 써요). 예: seoul-2026-12-quiz" : undefined}
-              onChange={(id) => edit({ id: id.toLowerCase().replace(/[^a-z0-9-]/g, "") })}
+              hint={
+                isNew
+                  ? "공고 주소, 마감일, 참여 방법으로 자동으로 정해져요(예: 1894-2026-12-quiz). 직접 고쳐도 돼요. 저장한 뒤에는 바꿀 수 없어요."
+                  : undefined
+              }
+              onChange={(id) => {
+                setIdTouched(true);
+                edit({ id: id.toLowerCase().replace(/[^a-z0-9-]/g, "") });
+              }}
             />
             <Text label="제목" value={draft.title} onChange={(title) => edit({ title })} />
             <div className="grid gap-4 sm:grid-cols-2">

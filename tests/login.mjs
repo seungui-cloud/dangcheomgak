@@ -70,6 +70,8 @@ try {
   const open = async ({ web = false } = {}) => {
     const context = await browser.newContext(web ? {} : { userAgent: APP_UA });
     await context.clock.setSystemTime(Date.parse("2026-12-15T12:00:00+09:00") + (Date.now() - clockStart));
+    // 처음 설치한 앱처럼 뜨는 사용 가이드 팝업은 이미 본 것으로 둔다.
+    await context.addInitScript(() => localStorage.setItem("dangcheomgak.guide-seen", "1"));
     const page = await context.newPage();
     page.on("pageerror", (error) => assert.fail(String(error)));
     page.on("dialog", (dialog) => dialog.accept());

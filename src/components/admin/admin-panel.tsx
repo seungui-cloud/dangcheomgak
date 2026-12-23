@@ -171,7 +171,7 @@ function EventAdmin() {
                     type="button"
                     className="link mt-1 ml-1 text-xs text-sub"
                     onClick={() =>
-                      setEditing({ event: { ...structuredClone(event), id: `${event.id}-copy`.slice(0, 100) }, isNew: true })
+                      setEditing({ event: structuredClone(event), isNew: true })
                     }
                   >
                     복제해서 새로 만들기

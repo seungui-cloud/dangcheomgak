@@ -155,3 +155,24 @@ function cleanAuto(auto: AutoApply): AutoApply {
   }
   return auto;
 }
+
+/** 여러 기관이 같이 쓰는 주소: 사이트 이름이 기관을 알려 주지 않는다. */
+const SHARED_HOSTS = /(^|\.)(naver\.com|google\.com|forms\.gle|instagram\.com|youtube\.com|youtu\.be|kakao\.com|daum\.net|tistory\.com|facebook\.com|modoo\.at)$/;
+
+/**
+ * 새 이벤트의 id를 만든다: 사이트 이름-마감 연월-참여 방법(예: 1894-2026-12-quiz).
+ * 사이트 이름은 공고 주소에서 www.를 뺀 첫 이름이고, 네이버 폼처럼 여럿이 쓰는 주소면 event로 쓴다.
+ * 이미 있는 id면 -2, -3…을 붙인다. 응모 기록이 id를 쓰므로 저장한 뒤에는 바꾸지 않는다.
+ */
+export function suggestId(event: Pick<CatalogEvent, "url" | "deadline" | "method">, taken: Set<string>, now = new Date()) {
+  let site = "event";
+  try {
+    const host = new URL(event.url).hostname.toLowerCase().replace(/^(www|m)\./, "");
+    const first = host.split(".")[0].replace(/[^a-z0-9-]/g, "").replace(/^-+|-+$/g, "");
+    if (!SHARED_HOSTS.test(host) && first && !first.startsWith("xn--")) site = first.slice(0, 40);
+  } catch {}
+  const month = (/^\d{4}-\d{2}/.exec(event.deadline)?.[0] ?? today(now).slice(0, 7));
+  const base = `${site}-${month}-${event.method}`;
+  if (!taken.has(base)) return base;
+  for (let n = 2; ; n += 1) if (!taken.has(`${base}-${n}`)) return `${base}-${n}`;
+}
