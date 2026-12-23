@@ -37,6 +37,24 @@ try {
     );
     -- 관리 화면(/admin)에서 고친 이벤트. events:publish 스크립트가 덮어쓰지 않는다.
     alter table events add column if not exists edited_in_admin boolean not null default false;
+    -- 이용자 제보: 이벤트 문제, 새 이벤트, 자동 응모 실패 기록. 이름·연락처는 받지 않는다.
+    -- sender는 하루 단위로 바뀌는 IP 해시로, 같은 사람이 너무 많이 보내는 것만 막는다.
+    create table if not exists reports (
+      id bigserial primary key,
+      kind text not null,
+      event_id text,
+      reason text,
+      body text,
+      url text,
+      log jsonb,
+      app_version text,
+      device text,
+      sender text not null,
+      status text not null default 'open',
+      created_at timestamptz not null default now()
+    );
+    create index if not exists reports_status on reports(status, created_at desc);
+    create index if not exists reports_sender on reports(sender, created_at desc);
   `);
   console.log("테이블을 준비했습니다.");
 } finally {

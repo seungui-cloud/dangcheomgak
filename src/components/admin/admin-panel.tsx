@@ -5,6 +5,7 @@ import { newEvent, today, type AdminEventList, type EventSource } from "@/lib/ad
 import { daysUntil } from "@/lib/dates";
 import type { CatalogEvent } from "@/lib/types";
 import { EventEditor } from "./event-editor";
+import { ReportsBox } from "./reports-box";
 
 type Me = { ready: boolean; loggedIn: boolean; admin: boolean; kakaoId?: string };
 
@@ -118,7 +119,12 @@ function EventAdmin() {
           {error}
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-2">
+      <ReportsBox
+        events={list?.events ?? []}
+        onOpenEvent={(event) => setEditing({ event, isNew: false })}
+        onCreateFromUrl={(url) => setEditing({ event: { ...newEvent(), url }, isNew: true })}
+      />
+      <div className="mt-6 flex flex-wrap items-center gap-2">
         <button type="button" className="btn btn-primary" onClick={() => setEditing({ event: newEvent(), isNew: true })}>
           + 새 이벤트
         </button>

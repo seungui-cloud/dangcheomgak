@@ -4,6 +4,7 @@ import { usePeople } from "@/lib/people";
 import { choosePerson, recordKey, useRecords } from "@/lib/store";
 import type { CatalogEvent } from "@/lib/types";
 import { EventTicket } from "./event-ticket";
+import { ReportEventProblem } from "./report";
 
 /** 이벤트 상세: 정답, 응모 조건, 응모 버튼. 함께 응모할 사람이 있으면 사람마다 응모했는지 보여 주고 골라 응모한다. */
 export function EventDetail({ event }: { event: CatalogEvent }) {
@@ -47,6 +48,7 @@ export function EventDetail({ event }: { event: CatalogEvent }) {
         profile={current.profile}
         personId={current.id}
       />
+      <ReportEventProblem event={event} />
     </div>
   );
 }

@@ -17,7 +17,7 @@ export default function PrivacyPage() {
   return (
     <>
       <h1 className="text-2xl font-extrabold tracking-tight">개인정보처리방침</h1>
-      <p className="mt-1 text-sub">2026년 12월 22일부터 적용돼요.</p>
+      <p className="mt-1 text-sub">2026년 12월 23일부터 적용돼요.</p>
       <div className="mt-6 grid gap-8 rounded-2xl bg-card p-5 leading-relaxed sm:p-8">
         <Section title="서버에 저장하는 정보">
           <p>카카오 로그인을 한 경우에만 아래 정보를 저장해요. 로그인하지 않으면 서버에 저장하는 정보가 없어요.</p>
@@ -31,6 +31,18 @@ export default function PrivacyPage() {
             <li>로그인 유지 정보: 로그인 상태를 유지하기 위해 (최대 90일)</li>
           </ul>
           <p>카카오에서 닉네임, 프로필 사진, 이메일, 전화번호를 받지 않아요.</p>
+        </Section>
+        <Section title="제보할 때 저장하는 정보">
+          <p>이벤트 문제나 새 이벤트, 자동 응모 실패를 제보하면 아래 정보를 저장해요. 로그인하지 않아도 제보할 수 있어요.</p>
+          <ul className="list-disc pl-5">
+            <li>제보 내용: 고른 문제, 적은 글, 보낸 이벤트 주소, 자동 응모 실패 기록(실패한 단계와 안내 문구)</li>
+            <li>앱 버전과 휴대폰 모델명: 문제를 재현하고 고치기 위해</li>
+            <li>
+              IP 주소를 날짜와 섞어 바꾼 값: 한 사람이 너무 많이 보내는 것을 막기 위해. 다음 날에는 같은 사람인지 알 수
+              없어요.
+            </li>
+          </ul>
+          <p>이름, 연락처 같은 내 정보는 제보에 담지 않아요. 제보는 1년이 지나면 삭제해요.</p>
         </Section>
         <Section title="휴대폰에만 저장하는 정보">
           <p>

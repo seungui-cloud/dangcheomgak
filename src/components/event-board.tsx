@@ -14,6 +14,7 @@ import { METHODS, type CatalogEvent, type EventItem, type Method } from "@/lib/t
 import { AnnounceCalendar } from "./announce-calendar";
 import { EventCard } from "./event-card";
 import { HEADER_SEARCH_ID } from "./site-header";
+import { SubmitEvent } from "./report";
 
 const TABS = [
   { id: "todo", label: "응모 전", empty: "지금 응모할 수 있는 이벤트를 모두 확인했어요. 새 이벤트가 올라오면 알려 드릴게요." },
@@ -194,6 +195,7 @@ export function EventBoard({ catalog }: { catalog: CatalogEvent[] }) {
             : TABS.find(({ id }) => id === tab)?.empty}
         </p>
       )}
+      {tab === "todo" && <SubmitEvent />}
     </>
   );
 }
