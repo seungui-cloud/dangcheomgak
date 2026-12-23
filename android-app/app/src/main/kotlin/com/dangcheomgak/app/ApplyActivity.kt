@@ -51,6 +51,9 @@ class ApplyActivity : ComponentActivity() {
     /** 누구로 응모하는지. 중복 응모 기록에 쓴다. */
     private var personKey = ""
     private var step = Step.IDLE
+    /** '직접 입력할게요' 확인 창을 보는 동안은 제출하지 않는다. 그동안 제출할 차례가 되면 표시해 둔다. */
+    private var holding = false
+    private var submitWaiting = false
     /** 제출할 때 대신 '확인'을 누를 확인 창 문구. 한 번 쓰면 비운다. */
     private var expectedConfirm: String? = null
     private var answer: (value: Any?, error: String?) -> Unit = { _, _ -> }
@@ -333,7 +336,7 @@ class ApplyActivity : ComponentActivity() {
                 } else if (screen == last) {
                     // 페이지가 열린 지 몇 초 안에 내면 거절하는 폼이 있다(네이버 폼: "설문 상태가 변경되어"). 열린 뒤 5초는 기다린다.
                     val waited = android.os.SystemClock.elapsedRealtime() - fillStartedAt
-                    poll.postDelayed({ if (step == Step.FILLING) submit() }, maxOf(500L, MIN_SUBMIT_MILLIS - waited))
+                    poll.postDelayed({ if (step == Step.FILLING) submitWhenFree() }, maxOf(500L, MIN_SUBMIT_MILLIS - waited))
                 } else {
                     poll.postDelayed({ pressNext(screen) }, 500)
                 }
@@ -363,6 +366,10 @@ class ApplyActivity : ComponentActivity() {
             List(fields.length()) { fields.getJSONObject(it).getString("value").substringBefore(':') }
         }.filter { it in values.keys().asSequence().toSet() }
         return JSONObject(values, names.toTypedArray())
+    }
+
+    private fun submitWhenFree() {
+        if (holding) submitWaiting = true else submit()
     }
 
     private fun submit() {
@@ -421,16 +428,32 @@ class ApplyActivity : ComponentActivity() {
      * 묻는 동안에도 자동 입력은 계속되므로, 확인을 누를 때 아직 제출 전일 때만 넘긴다.
      */
     private fun confirmTakeOver() {
-        val message = if (ad.enabled) R.string.take_over_confirm_ads else R.string.take_over_confirm
-        android.app.AlertDialog.Builder(this)
-            .setTitle(R.string.take_over_title)
-            .setMessage(message)
-            .setPositiveButton(R.string.take_over_yes) { _, _ ->
+        if (holding) return
+        holding = true
+        submitWaiting = false
+        // '계속 자동으로'나 바깥·뒤로 가기로 닫으면 미뤄 둔 제출을 이어서 한다.
+        val resume = {
+            holding = false
+            if (submitWaiting && step == Step.FILLING) submit()
+            submitWaiting = false
+        }
+        Sheet.show(
+            this,
+            icon = "✍️",
+            title = getString(R.string.take_over_title),
+            message = getString(R.string.take_over_confirm),
+            note = if (ad.enabled) getString(R.string.take_over_credit) else null,
+            noteIcon = "🎟️",
+            primary = getString(R.string.take_over_yes),
+            onPrimary = {
+                holding = false
                 if (step == Step.OPENING || step == Step.FILLING) takeOver()
                 else Toast.makeText(this, R.string.take_over_late, Toast.LENGTH_LONG).show()
-            }
-            .setNegativeButton(R.string.take_over_no, null)
-            .show()
+            },
+            secondary = getString(R.string.take_over_no),
+            onSecondary = resume,
+            onDismiss = resume,
+        )
     }
 
     /**
@@ -493,6 +516,8 @@ class ApplyActivity : ComponentActivity() {
     }
 
     private fun finishWith(value: Boolean?, error: String?) {
+        holding = false
+        submitWaiting = false
         timer.removeCallbacksAndMessages(null)
         poll.removeCallbacksAndMessages(null)
         step = Step.IDLE

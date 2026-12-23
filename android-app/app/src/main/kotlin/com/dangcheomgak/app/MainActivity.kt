@@ -1,7 +1,6 @@
 package com.dangcheomgak.app
 
 import android.Manifest
-import android.app.AlertDialog
 import android.provider.Settings
 import android.widget.Toast
 import android.content.Intent
@@ -172,23 +171,28 @@ class MainActivity : ComponentActivity() {
         if (isFinishing) return
         if (Updater.canInstall(this)) {
             if (fromNotice) return startUpdate(release)
-            AlertDialog.Builder(this)
-                .setTitle(getString(R.string.update_allow_title, release.versionName))
-                .setMessage(R.string.update_now_text)
-                .setPositiveButton(R.string.update_now) { _, _ -> startUpdate(release) }
-                .setNegativeButton(R.string.later, null)
-                .show()
+            Sheet.show(
+                this,
+                icon = "🎁",
+                title = getString(R.string.update_allow_title, release.versionName),
+                message = getString(R.string.update_now_text),
+                primary = getString(R.string.update_now),
+                onPrimary = { startUpdate(release) },
+                secondary = getString(R.string.later),
+            )
             return
         }
         waitingRelease = release
-        AlertDialog.Builder(this)
-            .setTitle(getString(R.string.update_allow_title, release.versionName))
-            .setMessage(R.string.update_allow_text)
-            .setPositiveButton(R.string.update_allow_button) { _, _ ->
-                startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:$packageName".toUri()))
-            }
-            .setNegativeButton(R.string.later) { _, _ -> waitingRelease = null }
-            .show()
+        Sheet.show(
+            this,
+            icon = "🎁",
+            title = getString(R.string.update_allow_title, release.versionName),
+            message = getString(R.string.update_allow_text),
+            primary = getString(R.string.update_allow_button),
+            onPrimary = { startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:$packageName".toUri())) },
+            secondary = getString(R.string.later),
+            onSecondary = { waitingRelease = null },
+        )
     }
 
     private fun startUpdate(release: Updater.Release) {
