@@ -16,7 +16,7 @@ export const openGuide = () => window.dispatchEvent(new CustomEvent(OPEN_EVENT))
 const SLIDES: { title: string; text: ReactNode; art: ReactNode }[] = [
   {
     title: "당첨각에 오신 것을 환영해요",
-    text: "공공기관과 지자체의 무료 이벤트를 한곳에 모아, 마감이 임박한 순서로 보여 드려요.",
+    text: "공공기관·지자체가 공개한 무료 이벤트를 한곳에 모아, 마감이 임박한 순서로 보여 드려요.",
     art: <WelcomeArt />,
   },
   {

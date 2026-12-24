@@ -45,7 +45,7 @@ export default function GuidePage() {
     <>
       <h1 className="text-2xl font-extrabold tracking-tight">당첨각 사용 가이드</h1>
       <p className="mt-2 leading-relaxed text-sub">
-        당첨각은 공공기관과 지자체가 여는 무료 이벤트를 모아 보여 주고, 내가 확인하고 동의한 응모만 대신 채워서 내 주는
+        당첨각은 공공기관·지자체가 공개한 무료 이벤트를 모아 보여 주고, 내가 확인하고 동의한 응모만 대신 채워서 내 주는
         안드로이드 앱이에요.
       </p>
 

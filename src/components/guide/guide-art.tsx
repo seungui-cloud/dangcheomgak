@@ -10,7 +10,7 @@ function Screen({ children, className = "" }: { children: ReactNode; className?:
   return (
     <div
       aria-hidden="true"
-      className={`mx-auto flex h-48 w-full max-w-[17rem] flex-col gap-2 overflow-hidden rounded-2xl border-4 border-ink/85 bg-ground p-2.5 text-[11px] leading-snug ${className}`}
+      className={`mx-auto flex h-52 w-full max-w-[17rem] flex-col gap-2 overflow-hidden rounded-2xl border-4 border-ink/85 bg-ground p-2.5 text-[11px] leading-snug ${className}`}
     >
       {children}
     </div>
@@ -79,7 +79,7 @@ export function ProfileArt() {
           <p className="mt-0.5 rounded-md bg-card px-2 py-1">{value}</p>
         </div>
       ))}
-      <div className="mt-auto flex justify-center pb-2">
+      <div className="mt-auto flex justify-center pb-5">
         <Tap>
           <Btn primary className="w-40">
             저장
@@ -131,7 +131,7 @@ export function ConfirmArt() {
           개인정보 수집·이용 동의 (필수)
         </p>
       </Card>
-      <div className="mt-auto flex justify-center pb-2">
+      <div className="mt-auto flex justify-center pb-5">
         <Tap>
           <Btn primary className="w-44">
             동의하고 응모하기
