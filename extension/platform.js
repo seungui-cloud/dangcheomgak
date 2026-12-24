@@ -233,4 +233,6 @@ globalThis.Platform = {
   goHome() {
     location.href = SITE_URL;
   },
+  /** '먼저 할 일'(채널 구독 등)의 페이지를 새 탭으로 연다. */
+  open: (url) => chrome.tabs.create({ url }),
 };

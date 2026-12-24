@@ -186,6 +186,33 @@ function moveToNext() {
 /** 하나씩 응모 화면의 '다음 빈칸으로' 버튼(start에서 만든다) */
 let blankGuide = null;
 
+/**
+ * 응모 전에 이벤트 페이지 밖에서 직접 해야 하는 일(채널 구독, 팔로우, 게시물 읽기 등).
+ * 이벤트의 tasks 중 주소가 있는 것만 '열기' 버튼과 함께 보여 준다. 없으면 null.
+ */
+function taskBox(event) {
+  const tasks = (event.tasks ?? []).filter((task) => typeof task === "object" && /^https?:\/\//.test(task.url ?? ""));
+  if (tasks.length === 0 || !Platform.open) return null;
+  return element(
+    "div",
+    { className: "tasks" },
+    element("p", { className: "tasks-title", textContent: "📌 응모 전에 먼저 해 주세요" }),
+    ...tasks.map((task) =>
+      element(
+        "div",
+        { className: "task" },
+        element("span", { textContent: task.text }),
+        element("button", {
+          type: "button",
+          className: "task-open",
+          textContent: "열기 ↗",
+          onclick: () => Platform.open(task.url).catch((error) => say(error.message)),
+        }),
+      ),
+    ),
+  );
+}
+
 /** 질문 칸이 비어 있는지: 보기는 아무것도 안 골랐을 때, 주관식은 글자가 없을 때. 필수가 아닌 칸은 비어 있어도 된다. */
 function isBlankQuestion(node) {
   const inputs = [...node.querySelectorAll("input[type=radio], input[type=text], textarea")];
@@ -409,9 +436,13 @@ function randomAnswers(questions) {
   return answers;
 }
 
-function render({ title, host, auto }) {
+function render(event) {
+  const { title, host, auto } = event;
   $("host").textContent = host;
   $("title").textContent = title;
+  // 채널 구독처럼 응모 전에 직접 할 일이 있으면 질문 위에 함께 보여 준다.
+  const tasks = taskBox(event);
+  if (tasks) $("questions").before(element("section", { className: "tasks-section" }, tasks));
   const hasOptions = auto.questions.some(({ options }) => options?.length > 0);
   const random = element("button", {
     type: "button",
@@ -688,7 +719,8 @@ async function startBulk() {
       element("strong", { textContent: event.title }),
       element("small", { textContent: event.prize }),
     );
-    if (inputs.length === 0) return withPending(event, element("li", { className: "bulk-item" }, row));
+    const tasks = taskBox(event);
+    if (inputs.length === 0) return withPending(event, element("li", { className: "bulk-item" }, row, ...(tasks ? [tasks] : [])));
     const skip = element("button", { type: "button", className: "bulk-skip", textContent: excluded.has(event.id) ? "다시 넣기" : "이번엔 빼기" });
     const box = element(
       "div",
@@ -697,7 +729,7 @@ async function startBulk() {
       ...inputs.map((question) => questionInput(event, question, profileAnswer(question, person.profile))),
       skip,
     );
-    const item = element("li", { className: "bulk-item has-inputs" }, row, box);
+    const item = element("li", { className: "bulk-item has-inputs" }, row, ...(tasks ? [tasks] : []), box);
     skip.onclick = () => {
       const out = !excluded.has(event.id);
       if (out) excluded.add(event.id);

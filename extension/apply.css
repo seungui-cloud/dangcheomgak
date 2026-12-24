@@ -88,3 +88,9 @@ button.next-blank { position: fixed; left: 50%; bottom: 16px; z-index: 10; width
 button.next-blank[hidden] { display: none; }
 body.has-next { padding-bottom: 96px; }
 button.next-blank:disabled { background: #8d93ab; border-color: #8d93ab; color: #fff; opacity: 1; cursor: default; }
+/* 응모 전에 먼저 할 일(채널 구독, 팔로우 등) */
+.tasks { margin: 10px 0 4px; padding: 12px 14px; border-radius: 12px; background: #fff6d6; }
+.tasks-title { margin: 0 0 6px; font-weight: 700; color: #6b4e00; }
+.task { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+.task span { flex: 1; min-width: 0; font-size: 15px; }
+button.task-open { flex: none; width: auto; min-height: 40px; padding: 0 14px; border-color: #1c2140; background: #1c2140; color: #fff; font-size: 14px; }

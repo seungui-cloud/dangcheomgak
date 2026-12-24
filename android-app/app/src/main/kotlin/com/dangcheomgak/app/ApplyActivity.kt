@@ -164,6 +164,18 @@ class ApplyActivity : ComponentActivity() {
                 } else respond(null, "이벤트 정보를 다시 불러와 주세요.")
             }
             "home" -> finish()
+            // '먼저 할 일'의 페이지를 연다. 불러온 이벤트의 할 일 주소만 연다.
+            "open" -> {
+                val url = message.optString("url")
+                val known = (bulkEvents.values + listOfNotNull(event)).any { item ->
+                    val tasks = item.optJSONArray("tasks") ?: return@any false
+                    (0 until tasks.length()).any { tasks.optJSONObject(it)?.optString("url") == url }
+                }
+                if (known && (url.startsWith("https://") || url.startsWith("http://"))) {
+                    openOutside(url.toUri())
+                    respond(true, null)
+                } else respond(null, "열 수 없는 주소예요.")
+            }
             // 자동 응모가 실패했을 때 사용자가 '문제 알리기'를 누르면 실패 기록을 사이트로 보낸다. 내 정보는 담지 않는다.
             "report" -> sendReport(message.optJSONObject("report") ?: JSONObject(), respond)
         }

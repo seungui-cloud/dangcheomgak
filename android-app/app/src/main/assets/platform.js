@@ -45,6 +45,8 @@
     // 전에 제출한 이벤트가 실제로는 접수됐다고 사용자가 확인했다. 응모 완료 탭으로 옮긴다.
     markAccepted: (event, key) => call("accepted", { eventId: event.id, key }),
     goHome: () => call("home"),
+    // '먼저 할 일'(채널 구독, 팔로우 등)의 페이지를 유튜브·인스타그램 앱이나 브라우저로 연다.
+    open: (url) => call("open", { url }),
     // 자동 응모 실패를 알린다. 앱이 단계와 열려 있던 페이지 주소를 덧붙여 사이트로 보낸다.
     report: (report) => call("report", { report }),
   };
