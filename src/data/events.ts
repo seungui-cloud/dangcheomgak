@@ -1643,10 +1643,452 @@ export const CATALOG: CatalogEvent[] = [
     deadline: "2026-12-27",
     announceDate: "",
     method: "survey",
-    fields: ["name", "phone"],
-    tasks: ["구글 폼 설문 응답 (만족도 표 문항 포함, 10분 안쪽)"],
+    fields: [
+      "name",
+      "phone"
+    ],
+    tasks: [],
     note: "로그인 없이 참여할 수 있어요. 마지막 화면에서 개인정보 수집·이용에 '동의함'을 고르고 이름과 휴대폰 번호를 적어야 추첨 대상이에요.",
-    verifiedAt: "2026-12-22",
+    verifiedAt: "2026-12-24",
+    auto: {
+      questions: [
+        {
+          id: "q1",
+          label: "원-윈도우 홈페이지 방문 목적은 무엇입니까?",
+          hint: "하나만 골라요.",
+          maxLength: 20,
+          options: [
+            "데이터 검색 및 조회",
+            "데이터 산업정책 정보 확인",
+            "연계 플랫폼 이동 및 데이터 다운로드",
+            "데이터 요청 기능 활용"
+          ]
+        },
+        {
+          id: "q2",
+          label: "원-윈도우를 얼마나 자주 방문하시나요?",
+          hint: "",
+          maxLength: 20,
+          options: [
+            "거의 매일",
+            "주 2~3회",
+            "주 1회",
+            "월 2~3회",
+            "월 1회 이하",
+            "처음 방문"
+          ]
+        },
+        {
+          id: "q3",
+          label: "원-윈도우를 방문할 때 주로 이용하는 기기는 무엇인가요?",
+          hint: "",
+          maxLength: 20,
+          options: [
+            "PC",
+            "모바일",
+            "태블릿"
+          ]
+        },
+        {
+          id: "q4",
+          label: "화면(디자인·구성) 만족도",
+          hint: "이 질문의 모든 항목에 같은 답을 골라요.",
+          maxLength: 20,
+          options: [
+            "매우 그렇지 않다",
+            "그렇지 않다",
+            "보통",
+            "그렇다",
+            "매우 그렇다"
+          ]
+        },
+        {
+          id: "q5",
+          label: "기능(검색, AI 검색, 상세 화면 등) 만족도",
+          hint: "이 질문의 모든 항목에 같은 답을 골라요.",
+          maxLength: 20,
+          options: [
+            "매우 그렇지 않다",
+            "그렇지 않다",
+            "보통",
+            "그렇다",
+            "매우 그렇다"
+          ]
+        },
+        {
+          id: "q6",
+          label: "데이터 품질 만족도",
+          hint: "이 질문의 모든 항목에 같은 답을 골라요.",
+          maxLength: 20,
+          options: [
+            "매우 불만족",
+            "불만족",
+            "보통",
+            "만족",
+            "매우 만족"
+          ]
+        },
+        {
+          id: "q7",
+          label: "이용 편의성 만족도",
+          hint: "이 질문의 모든 항목에 같은 답을 골라요.",
+          maxLength: 20,
+          options: [
+            "매우 불만족",
+            "불만족",
+            "보통",
+            "만족",
+            "매우 만족"
+          ]
+        },
+        {
+          id: "q8",
+          label: "서비스 만족도",
+          hint: "이 질문의 모든 항목에 같은 답을 골라요.",
+          maxLength: 20,
+          options: [
+            "매우 불만족",
+            "불만족",
+            "보통",
+            "만족",
+            "매우 만족"
+          ]
+        },
+        {
+          id: "q9",
+          label: "활용 만족도",
+          hint: "이 질문의 모든 항목에 같은 답을 골라요.",
+          maxLength: 20,
+          options: [
+            "매우 불만족",
+            "불만족",
+            "보통",
+            "만족",
+            "매우 만족"
+          ]
+        },
+        {
+          id: "q10",
+          label: "원-윈도우에 대한 전반적인 만족도는 어떠셨나요?",
+          hint: "",
+          maxLength: 20,
+          options: [
+            "매우 아쉽다",
+            "아쉬운 편이다",
+            "보통이다",
+            "만족하는 편이다",
+            "매우 만족한다"
+          ]
+        },
+        {
+          id: "q11",
+          label: "향후에도 원-윈도우를 다시 이용하거나 재방문할 의향이 있으십니까?",
+          hint: "",
+          maxLength: 20,
+          options: [
+            "보통이다",
+            "있는 편이다",
+            "매우 있다"
+          ]
+        },
+        {
+          id: "q13",
+          label: "원-윈도우에서 만족스러운 점은 무엇입니까?",
+          hint: "꼭 적어야 하는 칸이에요.",
+          maxLength: 500,
+          multiline: true
+        },
+        {
+          id: "q14",
+          label: "원-윈도우와 연계되었으면 하는 데이터 플랫폼이 있다면 플랫폼 이름과 그 이유를 자유롭게 작성해 주세요.",
+          hint: "꼭 적어야 하는 칸이에요. 예) ○○○ 플랫폼 / 함께 검색·활용하고 싶은 데이터가 있어서",
+          maxLength: 500,
+          multiline: true
+        },
+        {
+          id: "q15",
+          label: "그 밖에 원-윈도우에 바라는 점이나 개선 의견이 있다면 자유롭게 작성해 주세요.",
+          hint: "꼭 적어야 하는 칸이에요.",
+          maxLength: 500,
+          multiline: true
+        },
+        {
+          id: "q19",
+          label: "귀하의 성별은 무엇입니까?",
+          hint: "",
+          maxLength: 20,
+          options: [
+            "남성",
+            "여성"
+          ],
+          personal: true
+        },
+        {
+          id: "q20",
+          label: "귀하의 연령대는 어떻게 되십니까?",
+          hint: "",
+          maxLength: 20,
+          options: [
+            "10대",
+            "20대",
+            "30대",
+            "40대",
+            "50대",
+            "60대 이상"
+          ],
+          personal: true
+        },
+        {
+          id: "q21",
+          label: "귀하의 직업군은 무엇입니까?",
+          hint: "",
+          maxLength: 20,
+          options: [
+            "공무원/공공기관 종사자",
+            "직장인(민간기업)",
+            "자영업자 / 프리랜서",
+            "학생(대학원생 포함)",
+            "기타"
+          ],
+          personal: true
+        }
+      ],
+      consents: [
+        {
+          label: "한국지능정보사회진흥원(원-윈도우)의 개인정보 수집·이용에 동의해요",
+          detail: "폼의 동의 질문에 '동의함'으로 답해요. 목적: 설문 중복 참여 확인과 경품(편의점 상품권) 발송. 항목: 성명, 휴대폰 번호. 보관: 설문 기간이 끝난 날부터 1개월 뒤 파기. 동의하지 않으면 경품 추첨에서 빠져요."
+        }
+      ],
+      recipe: {
+        url: "https://docs.google.com/forms/d/e/1FAIpQLScRb7gTeoVK-5d10OwS96I7W-TPrBMXVC0_FqEi05XZP7iPaQ/viewform",
+        pages: [
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "#mG61Hd",
+                text: "설문 기간 : 2026년 12월 9일(수) ~ 12월 27일(일)"
+              },
+              {
+                selector: "[role=listitem]",
+                text: "Q1. 원-윈도우 홈페이지 방문 목적은 무엇입니까?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[2089369789,\"]",
+                value: "answer.q1"
+              },
+              {
+                selector: "[data-params*=\"[1437684000,\"]",
+                value: "answer.q2"
+              },
+              {
+                selector: "[data-params*=\"[173227872,\"]",
+                value: "answer.q3"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "#mG61Hd",
+                text: "원-윈도우 화면·기능·데이터 품질 만족도"
+              },
+              {
+                selector: "[role=listitem]",
+                text: "Q4. 다음은 화면(디자인 및 구성) 만족도에 대한 질문입니다."
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[181320845,\"]",
+                value: "answer.q4",
+                grid: true
+              },
+              {
+                selector: "[data-params*=\"[590155924,\"]",
+                value: "answer.q5",
+                grid: true
+              },
+              {
+                selector: "[data-params*=\"[1896305770,\"]",
+                value: "answer.q6",
+                grid: true
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "#mG61Hd",
+                text: "원-윈도우 이용 편의성"
+              },
+              {
+                selector: "[role=listitem]",
+                text: "Q7. 다음은 이용 편의성에 대한 질문입니다."
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[7042225,\"]",
+                value: "answer.q7",
+                grid: true
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "#mG61Hd",
+                text: "원-윈도우 서비스·활용 만족도"
+              },
+              {
+                selector: "[role=listitem]",
+                text: "Q8. 다음은 서비스 만족도에 대한 질문입니다."
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[1000916320,\"]",
+                value: "answer.q8",
+                grid: true
+              },
+              {
+                selector: "[data-params*=\"[558262322,\"]",
+                value: "answer.q9",
+                grid: true
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "Q10. 원-윈도우에 대한 전반적인 만족도는 어떠셨나요?"
+              },
+              {
+                selector: "[role=listitem]",
+                text: "Q11. 향후에도 원-윈도우를 다시 이용하거나 재방문할 의향이 있으십니까"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[853959049,\"]",
+                value: "answer.q10"
+              },
+              {
+                selector: "[data-params*=\"[2005519713,\"]",
+                value: "answer.q11"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "Q13. 원-윈도우에서 만족스러운 점은 무엇입니까?"
+              },
+              {
+                selector: "[role=listitem]",
+                text: "Q14. 원-윈도우와 연계되었으면 하는 데이터 플랫폼이 있다면 플랫폼 이"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[69550286,\"]",
+                value: "answer.q13"
+              },
+              {
+                selector: "[data-params*=\"[1916887813,\"]",
+                value: "answer.q14"
+              },
+              {
+                selector: "[data-params*=\"[1738821436,\"]",
+                value: "answer.q15"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          }
+        ],
+        form: "#mG61Hd",
+        expect: [
+          {
+            selector: "#mG61Hd",
+            text: "수집 항목 : 성명, 휴대폰 번호"
+          },
+          {
+            selector: "[role=listitem]",
+            text: "개인정보 수집 및 이용에 동의하십니까?"
+          }
+        ],
+        fields: [
+          {
+            selector: "[data-params*=\"[1323443907,\"]",
+            value: "text:동의함"
+          },
+          {
+            selector: "[data-params*=\"[771945965,\"]",
+            value: "profile.name"
+          },
+          {
+            selector: "[data-params*=\"[2128737836,\"]",
+            value: "profile.phone"
+          },
+          {
+            selector: "[data-params*=\"[1043510044,\"]",
+            value: "answer.q19"
+          },
+          {
+            selector: "[data-params*=\"[1344653914,\"]",
+            value: "answer.q20"
+          },
+          {
+            selector: "[data-params*=\"[200675741,\"]",
+            value: "answer.q21"
+          }
+        ],
+        checks: [],
+        submit: {
+          selector: "[role=button]",
+          text: "제출"
+        }
+      }
+    }
   },
   {
     id: "iurc-2026-homepage-survey",
@@ -1657,10 +2099,382 @@ export const CATALOG: CatalogEvent[] = [
     deadline: "2026-12-26",
     announceDate: "",
     method: "survey",
-    fields: ["phone"],
-    tasks: ["구글 폼 설문 응답 (12문항, 약 3분)"],
+    fields: [
+      "phone"
+    ],
+    tasks: [],
     note: "로그인 없이 참여할 수 있어요. 기프티콘을 받을 휴대폰 번호만 적어요. 번호를 비워도 설문은 낼 수 있지만 그러면 기프티콘을 못 받아요.",
-    verifiedAt: "2026-12-22",
+    verifiedAt: "2026-12-24",
+    auto: {
+      questions: [
+        {
+          id: "q1",
+          label: "최근 1년 동안 홈페이지를 얼마나 자주 이용하셨습니까?",
+          hint: "",
+          maxLength: 50,
+          options: [
+            "주 1회 이상",
+            "월 1~3회",
+            "2~3개월에 1회 정도",
+            "최근 1년 동안 2~3회",
+            "최근 1년 동안 1회",
+            "이용한 적 없음"
+          ]
+        },
+        {
+          id: "q2",
+          label: "홈페이지를 이용하는 주된 목적은 무엇입니까?",
+          hint: "하나만 골라요.",
+          maxLength: 50,
+          options: [
+            "도시재생 사업 정보 확인",
+            "공지사항 및 자료 열람",
+            "교육·행사 정보 확인",
+            "사업 공모·지원사업 신청 관련 정보 확인",
+            "센터 소개 및 역할 확인",
+            "연락처 또는 오시는 길 확인"
+          ]
+        },
+        {
+          id: "q3",
+          label: "홈페이지에 접속할 때 주로 사용하는 기기는 무엇입니까?",
+          hint: "",
+          maxLength: 50,
+          options: [
+            "PC 또는 노트북",
+            "스마트폰",
+            "태블릿"
+          ]
+        },
+        {
+          id: "q4",
+          label: "가장 최근에 홈페이지를 방문했을 때, 원하던 정보나 서비스를 찾으셨습니까?",
+          hint: "",
+          maxLength: 50,
+          options: [
+            "모두 찾았다",
+            "일부만 찾았다",
+            "찾지 못했다",
+            "특정 정보나 서비스를 찾으려는 목적이 없었다"
+          ]
+        },
+        {
+          id: "q5",
+          label: "찾기 어려웠던 정보나 서비스가 무엇인지 적어주세요.",
+          hint: "없으면 비워 둬도 돼요.",
+          maxLength: 500,
+          multiline: true,
+          optional: true
+        },
+        {
+          id: "q6",
+          label: "홈페이지에 대해 전반적으로 얼마나 만족하십니까?",
+          hint: "1은 매우 불만족, 5는 매우 만족이에요.",
+          maxLength: 50,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          id: "q7",
+          label: "항목별 만족도 (정보 이해, 최신성, 메뉴, 찾기 쉬움, 디자인, 모바일 편의성)",
+          hint: "모든 항목에 같은 답을 골라요.",
+          maxLength: 20,
+          options: [
+            "매우 불만족",
+            "불만족",
+            "보통",
+            "만족",
+            "매우 만족"
+          ]
+        },
+        {
+          id: "q8",
+          label: "홈페이지 이용 시 불편했던 점은 무엇입니까?",
+          hint: "하나만 골라요.",
+          maxLength: 50,
+          options: [
+            "원하는 정보를 찾기 어려움",
+            "필요한 정보가 부족함",
+            "정보가 최신이 아님",
+            "메뉴 구조가 복잡함",
+            "디자인 또는 글자의 가독성이 떨어짐",
+            "모바일 이용이 불편함",
+            "페이지가 느리거나 오류가 발생함",
+            "첨부파일을 확인하거나 내려받기 어려움",
+            "특별히 불편한 점 없음"
+          ]
+        },
+        {
+          id: "q9",
+          label: "앞으로 홈페이지에서 강화되었으면 하는 콘텐츠는 무엇입니까?",
+          hint: "하나만 골라요.",
+          maxLength: 50,
+          options: [
+            "도시재생 사업 소개 및 추진 현황",
+            "공모·지원사업 정보",
+            "교육·행사 일정 및 참여 안내",
+            "도시재생 정책·제도 관련 정보",
+            "주민 활동 및 우수사례 소개",
+            "사업 결과보고서 등 자료실 콘텐츠",
+            "사진·영상 등 시각자료"
+          ]
+        },
+        {
+          id: "q10",
+          label: "홈페이지에서 가장 우선적으로 개선해야 할 부분은 무엇이라고 생각하십니까?",
+          hint: "",
+          maxLength: 50,
+          options: [
+            "필요한 정보의 양과 내용",
+            "정보의 최신성",
+            "메뉴 구성과 정보 찾기",
+            "디자인 및 가독성",
+            "모바일 이용 편의성",
+            "페이지 속도 및 오류"
+          ]
+        },
+        {
+          id: "q11",
+          label: "홈페이지 개선을 위해 제안하고 싶은 내용이 있다면 자유롭게 작성해 주세요.",
+          hint: "없으면 비워 둬도 돼요.",
+          maxLength: 500,
+          multiline: true,
+          optional: true
+        },
+        {
+          id: "q12",
+          label: "귀하의 연령대는 어떻게 되십니까?",
+          hint: "",
+          maxLength: 50,
+          options: [
+            "20세 미만",
+            "20대",
+            "30대",
+            "40대",
+            "50대",
+            "60대 이상"
+          ],
+          personal: true
+        },
+        {
+          id: "q13",
+          label: "귀하의 이용자 유형은 무엇입니까?",
+          hint: "",
+          maxLength: 50,
+          options: [
+            "일반 시민",
+            "도시재생 관련 종사자",
+            "주민협의체·주민조직 관계자",
+            "공공기관·지자체 관계자",
+            "학생·연구자"
+          ],
+          personal: true
+        }
+      ],
+      consents: [
+        {
+          label: "인천광역시 도시재생지원센터의 개인정보 수집·이용에 동의해요",
+          detail: "목적: 설문 참여자 기프티콘 발송과 발송 확인. 항목: 휴대전화번호. 보관: 기프티콘을 보내고 확인한 뒤 바로 파기해요."
+        }
+      ],
+      recipe: {
+        url: "https://docs.google.com/forms/d/e/1FAIpQLSdzwkwUrIJh2NfisZKHkHhlDrXH4zSYcRmJUzfjItnSk8-xfQ/viewform",
+        pages: [
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "#mG61Hd",
+                text: "조사 기간: 2026년 12월 12일(토) ~ 12월 26일(토)"
+              }
+            ],
+            fields: [],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "#mG61Hd",
+                text: "Ⅰ. 홈페이지 이용 경험"
+              },
+              {
+                selector: "[role=listitem]",
+                text: "1. 최근 1년 동안 홈페이지를 얼마나 자주 이용하셨습니까?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[951085697,\"]",
+                value: "answer.q1"
+              },
+              {
+                selector: "[data-params*=\"[1083936367,\"]",
+                value: "answer.q2"
+              },
+              {
+                selector: "[data-params*=\"[1799529608,\"]",
+                value: "answer.q3"
+              },
+              {
+                selector: "[data-params*=\"[579403084,\"]",
+                value: "answer.q4"
+              },
+              {
+                selector: "[data-params*=\"[1973345423,\"]",
+                value: "answer.q5",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "#mG61Hd",
+                text: "Ⅱ. 홈페이지 만족도"
+              },
+              {
+                selector: "[role=listitem]",
+                text: "5. 홈페이지에 대해 전반적으로 얼마나 만족하십니까?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[221940411,\"]",
+                value: "answer.q6"
+              },
+              {
+                selector: "[data-params*=\"[1976469436,\"]",
+                value: "answer.q7",
+                grid: true
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "#mG61Hd",
+                text: "Ⅲ. 불편 사항 및 개선 의견"
+              },
+              {
+                selector: "[role=listitem]",
+                text: "7. 홈페이지 이용 시 불편했던 점은 무엇입니까?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[1416918730,\"]",
+                value: "answer.q8"
+              },
+              {
+                selector: "[data-params*=\"[470852213,\"]",
+                value: "answer.q9"
+              },
+              {
+                selector: "[data-params*=\"[1898357519,\"]",
+                value: "answer.q10"
+              },
+              {
+                selector: "[data-params*=\"[1269930669,\"]",
+                value: "answer.q11",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "#mG61Hd",
+                text: "Ⅳ. 응답자 기본 정보"
+              },
+              {
+                selector: "[role=listitem]",
+                text: "11. 귀하의 연령대는 어떻게 되십니까?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[1954651530,\"]",
+                value: "answer.q12"
+              },
+              {
+                selector: "[data-params*=\"[1662247548,\"]",
+                value: "answer.q13"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "#mG61Hd",
+                text: "수집 항목 : 휴대전화번호"
+              },
+              {
+                selector: "[role=listitem]",
+                text: "기프티콘을 받으실 휴대전화번호를 입력해 주세요."
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[377223550,\"]",
+                value: "profile.phone"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          }
+        ],
+        form: "#mG61Hd",
+        expect: [
+          {
+            selector: "#mG61Hd",
+            text: "설문 완료 안내"
+          }
+        ],
+        fields: [],
+        checks: [],
+        submit: {
+          selector: "[role=button]",
+          text: "제출"
+        }
+      }
+    }
   },
   {
     id: "gfac-2026-12-pr-survey",
@@ -1672,10 +2486,366 @@ export const CATALOG: CatalogEvent[] = [
     deadlineTime: "23:30",
     announceDate: "2026-12-28",
     method: "survey",
-    fields: ["name", "phone"],
-    tasks: ["네이버 폼 설문 응답 (만족도 표·별점 문항 포함, 약 3분)"],
+    fields: [
+      "name",
+      "phone"
+    ],
+    tasks: [],
+    auto: {
+      questions: [
+        {
+          id: "q54_1",
+          label: "강남문화재단 공연·전시·행사 소식을 주로 접하는 경로 (3개까지)",
+          hint: "3개까지, 서로 다르게 골라요.",
+          maxLength: 23,
+          options: [
+            "재단 공식 홈페이지",
+            "재단 소식지 「문화올림#」",
+            "강남문화재단 공식 인스타그램",
+            "강남문화재단 공식 블로그",
+            "강남문화재단 카카오톡 채널",
+            "오프라인 홍보물(현수막, 포스터, 리플릿)",
+            "지인 추천 및 입소문"
+          ]
+        },
+        {
+          id: "q54_2",
+          label: "귀하께서는 강남문화재단의 공연·전시·행사 소식을 주로  2",
+          hint: "",
+          maxLength: 23,
+          options: [
+            "재단 공식 홈페이지",
+            "재단 소식지 「문화올림#」",
+            "강남문화재단 공식 인스타그램",
+            "강남문화재단 공식 블로그",
+            "강남문화재단 카카오톡 채널",
+            "오프라인 홍보물(현수막, 포스터, 리플릿)",
+            "지인 추천 및 입소문"
+          ],
+          optional: true
+        },
+        {
+          id: "q54_3",
+          label: "귀하께서는 강남문화재단의 공연·전시·행사 소식을 주로  3",
+          hint: "",
+          maxLength: 23,
+          options: [
+            "재단 공식 홈페이지",
+            "재단 소식지 「문화올림#」",
+            "강남문화재단 공식 인스타그램",
+            "강남문화재단 공식 블로그",
+            "강남문화재단 카카오톡 채널",
+            "오프라인 홍보물(현수막, 포스터, 리플릿)",
+            "지인 추천 및 입소문"
+          ],
+          optional: true
+        },
+        {
+          id: "q74",
+          label: "강남문화재단 홍보매체 중 가장 자주 이용하거나 신뢰하는 주력 채널 1가지는 무엇입니까?",
+          hint: "",
+          maxLength: 7,
+          options: [
+            "홈페이지",
+            "「문화올림#」",
+            "인스타그램",
+            "네이버 블로그",
+            "카카오톡 채널"
+          ]
+        },
+        {
+          id: "q75",
+          label: "강남문화재단 홈페이지 이용 만족도를 평가해 주세요.",
+          hint: "모든 항목에 같은 답을 골라요.",
+          maxLength: 20,
+          options: [
+            "매우 만족",
+            "만족",
+            "보통",
+            "불만족",
+            "매우 불만족",
+            "이용경험없음"
+          ]
+        },
+        {
+          id: "q79",
+          label: "소식지 「문화올림#」 구독 및 열람 만족도를 평가해 주세요.",
+          hint: "모든 항목에 같은 답을 골라요.",
+          maxLength: 20,
+          options: [
+            "매우 만족",
+            "만족",
+            "보통",
+            "불만족",
+            "매우 불만족",
+            "이용경험없음"
+          ]
+        },
+        {
+          id: "q80",
+          label: "SNS 채널(인스타그램·블로그·카카오톡) 만족도를 평가해 주세요.",
+          hint: "모든 항목에 같은 답을 골라요.",
+          maxLength: 20,
+          options: [
+            "매우 만족",
+            "만족",
+            "보통",
+            "불만족",
+            "매우 불만족",
+            "이용경험없음"
+          ]
+        },
+        {
+          id: "q81",
+          label: "강남문화재단의 홍보 채널이 공연·전시·행사 등의 정보 제공에 도움이 된다고 생각하십니까?",
+          hint: "별점이에요. 5점이 가장 높아요.",
+          maxLength: 4,
+          options: [
+            "1점",
+            "2점",
+            "3점",
+            "4점",
+            "5점"
+          ]
+        },
+        {
+          id: "q82_1",
+          label: "홍보 채널에서 더 보고 싶은 콘텐츠 (2개까지)",
+          hint: "2개까지, 서로 다르게 골라요.",
+          maxLength: 27,
+          options: [
+            "공연·전시·행사 일정 및 티켓 오픈 사전 안내",
+            "아티스트 인터뷰, 작품 해설 등 심층 기획 콘텐츠",
+            "연습 현장, 무대 뒤 비하인드 스토리",
+            "시민 참여 이벤트 및 할인·초대권 프로모션"
+          ]
+        },
+        {
+          id: "q82_2",
+          label: "향후 강남문화재단 홍보 채널에서 더 많이 보고 싶은 콘 2",
+          hint: "",
+          maxLength: 27,
+          options: [
+            "공연·전시·행사 일정 및 티켓 오픈 사전 안내",
+            "아티스트 인터뷰, 작품 해설 등 심층 기획 콘텐츠",
+            "연습 현장, 무대 뒤 비하인드 스토리",
+            "시민 참여 이벤트 및 할인·초대권 프로모션"
+          ],
+          optional: true
+        },
+        {
+          id: "q83",
+          label: "재단의 홍보가 실제 공연 관람이나 행사 참여 결정에 얼마나 도움이 되었습니까?",
+          hint: "별점이에요. 5점이 가장 높아요.",
+          maxLength: 4,
+          options: [
+            "1점",
+            "2점",
+            "3점",
+            "4점",
+            "5점"
+          ]
+        },
+        {
+          id: "q84",
+          label: "강남문화재단 홍보 채널의 발전을 위해 개선할 점이나 바라는 점이 있다면 자유롭게 적어주세요.",
+          hint: "",
+          maxLength: 200,
+          optional: true
+        },
+        {
+          id: "q85",
+          label: "귀하의 연령대는 어떻게 되십니까?",
+          hint: "",
+          maxLength: 6,
+          options: [
+            "10대 이하",
+            "20대",
+            "30대",
+            "40대",
+            "50대",
+            "60대 이상"
+          ],
+          personal: true
+        },
+        {
+          id: "q86",
+          label: "귀하의 거주지(생활권)는 어디입니까?",
+          hint: "",
+          maxLength: 20,
+          options: [
+            "강남구 거주자",
+            "강남구 소재 직장인, 학생(생활권자)",
+            "서울시 타 자치구 거주자",
+            "서울 외 타 지역 거주자"
+          ],
+          personal: true
+        },
+        {
+          id: "q88",
+          label: "경품 받을 성함과 휴대전화번호",
+          hint: "폼 예시처럼 '이름 / 010-0000-0000'으로 적어요.",
+          maxLength: 100,
+          prefill: "{profile.name} / {phone.1}-{phone.2}-{phone.3}"
+        }
+      ],
+      consents: [
+        {
+          label: "강남문화재단의 경품 추첨용 개인정보 수집·이용에 동의해요",
+          detail: "폼의 동의 질문에 '동의함'으로 답해요. 항목: 성명, 휴대전화번호. 목적: 설문 참여 경품 발송과 본인 확인. 보관: 경품을 보낸 뒤 1개월 안에 파기. 동의하지 않으면 경품 추첨에서 빠져요."
+        }
+      ],
+      recipe: {
+        url: "https://form.naver.com/response/JWE3vkc5d1B",
+        pages: [
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "1/4"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              }
+            ],
+            fields: [
+              {
+                question: "귀하께서는 강남문화재단의 공연·전시·행사 소식을 주로 어떤 경로로 접하십니까? (중복 선택 가능)",
+                value: "answer.q54_1"
+              },
+              {
+                question: "귀하께서는 강남문화재단의 공연·전시·행사 소식을 주로 어떤 경로로 접하십니까? (중복 선택 가능)",
+                value: "answer.q54_2",
+                optional: true
+              },
+              {
+                question: "귀하께서는 강남문화재단의 공연·전시·행사 소식을 주로 어떤 경로로 접하십니까? (중복 선택 가능)",
+                value: "answer.q54_3",
+                optional: true
+              },
+              {
+                question: "강남문화재단 홍보매체 중 가장 자주 이용하거나 신뢰하는 주력 채널 1가지는 무엇입니까?",
+                value: "answer.q74"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "2/4"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              }
+            ],
+            fields: [
+              {
+                question: "강남문화재단 홈페이지 이용 만족도를 평가해 주세요.",
+                value: "answer.q75",
+                grid: true
+              },
+              {
+                question: "소식지 「문화올림#」 구독 및 열람 만족도를 평가해 주세요.",
+                value: "answer.q79",
+                grid: true
+              },
+              {
+                question: "SNS 채널(인스타그램·블로그·카카오톡) 만족도를 평가해 주세요.",
+                value: "answer.q80",
+                grid: true
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "3/4"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              }
+            ],
+            fields: [
+              {
+                question: "강남문화재단의 홍보 채널이 공연·전시·행사 등의 정보 제공에 도움이 된다고 생각하십니까?",
+                value: "answer.q81",
+                star: true
+              },
+              {
+                question: "향후 강남문화재단 홍보 채널에서 더 많이 보고 싶은 콘텐츠는 무엇입니까? (최대 2개 선택)",
+                value: "answer.q82_1"
+              },
+              {
+                question: "향후 강남문화재단 홍보 채널에서 더 많이 보고 싶은 콘텐츠는 무엇입니까? (최대 2개 선택)",
+                value: "answer.q82_2",
+                optional: true
+              },
+              {
+                question: "재단의 홍보가 실제 공연 관람이나 행사 참여 결정에 얼마나 도움이 되었습니까?",
+                value: "answer.q83",
+                star: true
+              },
+              {
+                question: "강남문화재단 홍보 채널의 발전을 위해 개선할 점이나 바라는 점이 있다면 자유롭게 적어주세요.",
+                value: "answer.q84",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          }
+        ],
+        form: "form.nsv_survey_reply",
+        expect: [
+          {
+            selector: ".nsv_survey_reply_progress_bar_text",
+            text: "4/4"
+          },
+          {
+            selector: "#nsv_page_control_submit",
+            text: "제출"
+          }
+        ],
+        fields: [
+          {
+            question: "귀하의 연령대는 어떻게 되십니까?",
+            value: "answer.q85"
+          },
+          {
+            question: "귀하의 거주지(생활권)는 어디입니까?",
+            value: "answer.q86"
+          },
+          {
+            question: "[선택] 설문 참여 경품(모바일 기프티콘) 추첨을 위한 개인정보 수집·이용에 동의하십니까?",
+            value: "text:동의함"
+          },
+          {
+            question: "[선택] 경품을 수령하실 성함과 휴대전화번호를 입력해 주세요.",
+            value: "answer.q88"
+          }
+        ],
+        checks: [],
+        submit: "#nsv_page_control_submit",
+        done: {
+          selector: "body",
+          text: "답변이 제출되었습니다"
+        }
+      }
+    },
     note: "27일 오후 11시 30분까지. 경품 추첨 동의에 '동의함'을 고르고, 이름과 휴대폰 번호를 한 칸에 '이름 / 010-0000-0000'처럼 적어요. 당첨자에게는 28일 DM이나 문자로 연락해요.",
-    verifiedAt: "2026-12-22",
+    verifiedAt: "2026-12-24"
   },
   {
     id: "ijto-2026-12-data-quiz",
