@@ -39,6 +39,8 @@ class ApplyActivity : ComponentActivity() {
     private val timer = Handler(Looper.getMainLooper())
     /** 화면이 바뀌기를 기다리는 확인. 시간 제한(timer)과 따로 지운다. */
     private val poll = Handler(Looper.getMainLooper())
+    /** 제출 전 기다리는 동안 남은 초를 1초마다 바꿔 보여 준다. */
+    private val countdown = Handler(Looper.getMainLooper())
     /** 이벤트 페이지가 열려 채우기 시작한 때(elapsedRealtime). 너무 빨리 제출하지 않는 데 쓴다. */
     private var fillStartedAt = 0L
     /** 이 이벤트에서 거절당해 다시 낸 횟수(RETRIES까지) */
@@ -107,6 +109,7 @@ class ApplyActivity : ComponentActivity() {
     override fun onDestroy() {
         timer.removeCallbacksAndMessages(null)
         poll.removeCallbacksAndMessages(null)
+        countdown.removeCallbacksAndMessages(null)
         super.onDestroy()
     }
 
@@ -462,7 +465,9 @@ class ApplyActivity : ComponentActivity() {
                 } else if (screen == last) {
                     // 페이지가 열린 지 몇 초 안에 내면 거절하는 폼이 있다(네이버 폼: "설문 상태가 변경되어"). 문항 수만큼 기다린다.
                     val waited = android.os.SystemClock.elapsedRealtime() - fillStartedAt
-                    poll.postDelayed({ if (step == Step.FILLING) submitWhenFree() }, maxOf(500L, minSubmitMillis() - waited))
+                    val delay = maxOf(500L, minSubmitMillis() - waited)
+                    showSubmitWait(delay)
+                    poll.postDelayed({ if (step == Step.FILLING) submitWhenFree() }, delay)
                 } else {
                     poll.postDelayed({ pressNext(screen) }, 500)
                 }
@@ -521,7 +526,24 @@ class ApplyActivity : ComponentActivity() {
         }
     }
 
+    /** 마지막 화면을 채우고 제출을 기다리는 동안 남은 초를 보여 준다. 멈춘 것처럼 보이지 않게, 2초 넘게 기다릴 때만. */
+    private fun showSubmitWait(millis: Long) {
+        countdown.removeCallbacksAndMessages(null)
+        if (millis < 2_000) return
+        val until = android.os.SystemClock.elapsedRealtime() + millis
+        fun tick() {
+            if (step != Step.FILLING) return
+            val left = ((until - android.os.SystemClock.elapsedRealtime() + 999) / 1_000).toInt()
+            if (left <= 0) return views.page.status.setText(R.string.working)
+            views.page.status.text = getString(R.string.submit_wait, left)
+            countdown.postDelayed({ tick() }, 1_000)
+        }
+        tick()
+    }
+
     private fun submit() {
+        countdown.removeCallbacksAndMessages(null)
+        views.page.status.setText(R.string.working)
         // 제출을 시도한 순간부터는 중복 응모를 막기 위해 기록해 둔다.
         store.markSubmitted(personKey)
         step = Step.SUBMITTING

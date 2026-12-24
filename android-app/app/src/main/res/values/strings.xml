@@ -13,6 +13,7 @@
     <string name="nothing_to_fill">채울 수 있는 칸이 없어요. 응모 폼이 보이는 화면에서 눌러 주세요.</string>
     <string name="filled">%1$s 항목을 채웠어요. 빨간 테두리 칸을 확인하고 직접 제출해 주세요.</string>
     <string name="working">당첨각이 응모하고 있어요.</string>
+    <string name="submit_wait">다 채웠어요. 너무 빨리 내면 거절하는 폼이 있어서 %1$d초 뒤에 제출해요.</string>
     <string name="ask_result">당첨각이 응모를 제출했어요. 접수됐다는 안내가 보였나요?</string>
     <string name="accepted">네, 접수됐어요</string>
     <string name="manual_opening">로그인 화면이 나오면 먼저 로그인해 주세요. 응모 폼이 보이면 아는 칸을 채워요.</string>
