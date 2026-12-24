@@ -84,3 +84,7 @@ fieldset.question.todo > small::before { content: "골라 주세요"; display: b
 button.bulk-skip { width: 100%; min-height: 44px; margin-top: 12px; border: 1.5px solid #c5cbdb; background: #fff; color: #565d78; font-size: 14px; }
 body.running .bulk-inputs, body.running .bulk-note { display: none; }
 .profile-note { display: block; color: #2f6b3a; font-weight: 600; }
+/* 한 번에 응모: 빈칸이 여러 개일 때 화면 아래에 떠 있는 '다음 빈칸으로' 버튼 */
+button.next-blank { position: fixed; left: 50%; bottom: 16px; z-index: 10; width: calc(100% - 32px); max-width: 528px; transform: translateX(-50%); background: #1c2140; border-color: #1c2140; color: #fff; box-shadow: 0 6px 20px rgb(28 33 64 / 30%); }
+button.next-blank[hidden] { display: none; }
+body.has-next { padding-bottom: 96px; }
