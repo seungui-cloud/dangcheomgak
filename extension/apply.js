@@ -441,14 +441,11 @@ async function startBulk() {
   if (!person) throw new Error("내 정보에서 먼저 저장해 주세요.");
   const keyOf = (event) => (person === me ? event.id : `${event.id}:${person.key}`);
   // 사이트가 고른 목록을 한 번 더 확인한다: 마감, 정보 부족, 이미 제출, 묶음에 넣을 수 없는 이벤트는 뺀다.
-  const events = loaded.filter(
-    (event) =>
-      canBulk(event.auto) &&
-      !isClosed(event) &&
-      missingOf(event, person).length === 0 &&
-      !submitted.includes(keyOf(event)),
-  );
+  const events = loaded.filter((event) => canBulk(event.auto) && !isClosed(event) && missingOf(event, person).length === 0);
   if (events.length === 0) throw new Error("한 번에 응모할 수 있는 이벤트가 없어요. 이미 응모했거나 마감됐을 수 있어요.");
+  // 전에 제출까지 했지만 접수를 확인하지 못한 이벤트. 사이트에는 미응모로 남아 있으니 조용히 빼지 말고,
+  // 빼 둔 채로 보여 주고 '접수됐어요'(응모 완료로 옮기기)나 '다시 응모하기'를 고르게 한다.
+  const pending = new Set(events.filter((event) => submitted.includes(keyOf(event))).map((event) => event.id));
 
   // 한 번에 응모할 때는 기본 번호로 낸다.
   const base = collectValues(profileOf(person), {});
@@ -471,7 +468,7 @@ async function startBulk() {
   const fields = [...new Set(events.flatMap((event) => event.fields))];
   const status = new Map();
   // 직접 답할 칸이 있는 이벤트는 '이번엔 빼기'로 뺄 수 있다.
-  const excluded = new Set();
+  const excluded = new Set(pending);
   const included = () => events.filter((event) => !excluded.has(event.id));
 
   document.body.classList.add("bulk");
@@ -491,8 +488,8 @@ async function startBulk() {
       element("strong", { textContent: event.title }),
       element("small", { textContent: event.prize }),
     );
-    if (inputs.length === 0) return element("li", { className: "bulk-item" }, row);
-    const skip = element("button", { type: "button", className: "bulk-skip", textContent: "이번엔 빼기" });
+    if (inputs.length === 0) return withPending(event, element("li", { className: "bulk-item" }, row));
+    const skip = element("button", { type: "button", className: "bulk-skip", textContent: excluded.has(event.id) ? "다시 넣기" : "이번엔 빼기" });
     const box = element(
       "div",
       { className: "bulk-inputs" },
@@ -507,10 +504,48 @@ async function startBulk() {
       else excluded.delete(event.id);
       item.classList.toggle("out", out);
       skip.textContent = out ? "다시 넣기" : "이번엔 빼기";
+      if (!out) item.querySelector(".bulk-pending")?.remove();
       refresh();
     };
-    return item;
+    return withPending(event, item);
   });
+
+  /** 접수를 확인하지 못한 이벤트면 빼 둔 채로 안내와 '접수됐어요', '다시 응모하기'를 붙인다. */
+  function withPending(event, item) {
+    if (!pending.has(event.id)) return item;
+    item.classList.add("out");
+    const done = element("button", { type: "button", className: "pending-done", textContent: "접수됐어요" });
+    const again = element("button", { type: "button", className: "pending-again", textContent: "다시 응모하기" });
+    const box = element(
+      "div",
+      { className: "bulk-pending" },
+      element("p", { textContent: "전에 제출까지 했는데 접수를 확인하지 못했어요. 이벤트 페이지에서 접수됐다면 '접수됐어요'를, 아니면 '다시 응모하기'를 눌러 주세요." }),
+      element("div", { className: "pending-actions" }, done, again),
+    );
+    item.querySelector(".bulk-event").after(box);
+    again.onclick = () => {
+      excluded.delete(event.id);
+      item.classList.remove("out");
+      const skip = item.querySelector(".bulk-skip");
+      if (skip) skip.textContent = "이번엔 빼기";
+      box.remove();
+      refresh();
+    };
+    done.onclick = async () => {
+      done.disabled = again.disabled = true;
+      try {
+        await Platform.markAccepted(event, keyOf(event));
+      } catch (error) {
+        done.disabled = again.disabled = false;
+        return say(error.message);
+      }
+      pending.delete(event.id);
+      marks.get(event.id).textContent = "✅";
+      item.querySelector(".bulk-inputs")?.remove();
+      box.replaceChildren(element("p", { className: "pending-moved", textContent: "응모 완료 탭으로 옮겼어요." }));
+    };
+    return item;
+  }
   const inputCount = events.filter((event) => plans.get(event.id).inputs.length > 0).length;
   $("questions").replaceChildren(
     element("h2", { textContent: "응모할 이벤트" }),
@@ -558,7 +593,7 @@ async function startBulk() {
       element("label", { className: "consent all" }, agree, element("span", { textContent: `${list.length}건의 필수 동의에 모두 동의해요` })),
       details,
     );
-    $("primary").textContent = `동의하고 ${list.length}건 응모하기`;
+    $("primary").textContent = list.length > 0 ? `동의하고 ${list.length}건 응모하기` : "응모할 이벤트를 넣어 주세요";
     $("primary").disabled = list.length === 0;
     showAdNotice(list.length);
   }

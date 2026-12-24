@@ -71,5 +71,14 @@ button.report.sent { border-color: transparent; background: #dff3e4; color: #145
 .bulk-inputs input[type="text"], .bulk-inputs textarea { background: #fff; border-color: #e3e7f0; }
 .bulk-inputs .question.todo input[type="text"], .bulk-inputs .question.todo textarea { border-color: #e8590c; background: #fff4e6; }
 fieldset.question.todo > small::before { content: "골라 주세요"; display: block; color: #c2410c; font-weight: 700; }
+/* 한 번에 응모: 전에 제출했지만 접수를 확인하지 못한 이벤트. 빼 둔 채로 흐리게 두되 안내와 버튼은 또렷하게 */
+.bulk-item.out:has(.bulk-pending) { opacity: 1; }
+.bulk-item.out:has(.bulk-pending) .bulk-event { opacity: .55; }
+.bulk-pending { padding: 0 14px 14px; }
+.bulk-pending p { padding: 10px 12px; border-radius: 10px; background: #fff4e6; color: #7c3a0b; font-size: 14px; line-height: 1.5; }
+.bulk-pending p.pending-moved { background: #dff3e4; color: #145c2c; font-weight: 700; }
+.pending-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.pending-actions button { min-height: 44px; border: 1.5px solid #c5cbdb; background: #fff; color: #1c2140; font-size: 14px; font-weight: 700; }
+.pending-actions button.pending-done { border-color: transparent; background: #1c2140; color: #fff; }
 button.bulk-skip { width: 100%; min-height: 44px; margin-top: 12px; border: 1.5px solid #c5cbdb; background: #fff; color: #565d78; font-size: 14px; }
 body.running .bulk-inputs, body.running .bulk-note { display: none; }

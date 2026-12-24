@@ -42,6 +42,8 @@
       return { title, detail: `${offer}${used} 광고 수익은 당첨각 운영에 쓰여요.` };
     },
     apply: (event, values, key) => call("apply", { eventId: event.id, values, key }),
+    // 전에 제출한 이벤트가 실제로는 접수됐다고 사용자가 확인했다. 응모 완료 탭으로 옮긴다.
+    markAccepted: (event, key) => call("accepted", { eventId: event.id, key }),
     goHome: () => call("home"),
     // 자동 응모 실패를 알린다. 앱이 단계와 열려 있던 페이지 주소를 덧붙여 사이트로 보낸다.
     report: (report) => call("report", { report }),

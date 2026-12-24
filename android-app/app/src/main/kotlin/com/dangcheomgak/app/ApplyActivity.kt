@@ -151,6 +151,16 @@ class ApplyActivity : ComponentActivity() {
                 }
                 apply(message.getJSONObject("values"), message.optString("key"), respond)
             }
+            // 한 번에 응모: 전에 제출했지만 접수를 확인하지 못한 이벤트를 사용자가 '접수됐어요'로 확인했다.
+            // 이 묶음에서 불러온 이벤트이고, 그 사람으로 제출한 기록이 있을 때만 응모함으로 옮긴다.
+            "accepted" -> {
+                val id = message.optString("eventId")
+                val key = message.optString("key")
+                if (step == Step.IDLE && bulkEvents.containsKey(id) && key in store.submittedFor(id)) {
+                    store.addApplied(key)
+                    respond(true, null)
+                } else respond(null, "이벤트 정보를 다시 불러와 주세요.")
+            }
             "home" -> finish()
             // 자동 응모가 실패했을 때 사용자가 '문제 알리기'를 누르면 실패 기록을 사이트로 보낸다. 내 정보는 담지 않는다.
             "report" -> sendReport(message.optJSONObject("report") ?: JSONObject(), respond)
