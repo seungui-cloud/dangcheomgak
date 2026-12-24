@@ -171,11 +171,87 @@ function moveToNext() {
   for (const label of $("questions").querySelectorAll("label.question")) {
     label.classList.toggle("todo", blanks.some((input) => label.contains(input)));
   }
+  if (blankGuide) return blankGuide.move({ fromStart: true });
   const blank = blanks[0];
   const consentLeft = consentBoxes.some((box) => box.required && !box.checked);
   const target = blank ?? (consentLeft ? $("consents").closest("section") : $("primary"));
   target.scrollIntoView({ behavior: "smooth", block: "center" });
   if (blank) blank.focus({ preventScroll: true });
+}
+
+/** 하나씩 응모 화면의 '다음 빈칸으로' 버튼(start에서 만든다) */
+let blankGuide = null;
+
+/** 질문 칸이 비어 있는지: 보기는 아무것도 안 골랐을 때, 주관식은 글자가 없을 때. 필수가 아닌 칸은 비어 있어도 된다. */
+function isBlankQuestion(node) {
+  const inputs = [...node.querySelectorAll("input[type=radio], input[type=text], textarea")];
+  if (inputs.length === 0 || !inputs.some((input) => input.required)) return false;
+  return inputs[0].type === "radio" ? !inputs.some((input) => input.checked) : !inputs[0].value.trim();
+}
+
+/**
+ * 빈칸이 둘 이상인 화면 아래에 띄우는 '다음 빈칸으로 (남은 N개)' 버튼.
+ * 지금 칸을 채워야 다음 빈칸으로 간다(채우기 전에는 버튼이 '이 칸을 채우면 다음으로'로 잠긴다).
+ * 다 채우면 '응모하러 가기'로 동의·응모 버튼에 데려가고, 응모 버튼이 화면에 보이면 숨는다.
+ * 누를 때 포커스를 빼앗지 않아 글자 쓰던 칸의 키보드가 닫히지 않는다. 한 줄 칸의 키보드 '다음'(Enter)도 같다.
+ * blanks: 비어 있는 질문 칸들(화면 순서), finish: 다 채웠을 때 갈 곳
+ */
+function nextBlankGuide({ blanks, finish }) {
+  let current = null;
+  let primaryInView = false;
+  const button = element("button", { type: "button", className: "next-blank", hidden: true, onclick: () => move() });
+  button.addEventListener("pointerdown", (pointer) => pointer.preventDefault());
+  document.body.append(button);
+  // 처음에 빈칸이 둘 이상일 때만 띄운다.
+  const shown = blanks().length > 1;
+
+  function update() {
+    const list = blanks();
+    const waiting = current !== null && list.includes(current);
+    button.disabled = waiting;
+    button.textContent = waiting
+      ? `이 칸을 채우면 다음으로 (남은 ${list.length}개)`
+      : list.length > 0
+        ? `다음 빈칸으로 ↓ (남은 ${list.length}개)`
+        : "다 채웠어요 · 응모하러 가기 ↓";
+    button.hidden = !shown || (list.length === 0 && primaryInView) || document.body.classList.contains("running");
+    document.body.classList.toggle("has-next", !button.hidden);
+  }
+
+  /** 지금 칸 다음의 빈칸으로(끝이면 처음 빈칸으로) 옮긴다. 지금 칸이 비어 있으면 그 칸에 머문다. 남은 빈칸 수를 돌려준다. */
+  function move({ fromStart = false } = {}) {
+    if (fromStart) current = null;
+    const list = blanks();
+    const following = (node) => current !== null && current.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING;
+    const next = current !== null && list.includes(current) ? current : (list.find(following) ?? list[0]);
+    (next ?? finish()).scrollIntoView({ behavior: "smooth", block: "center" });
+    if (next) {
+      current = next;
+      next.querySelector("input[type=text], textarea")?.focus({ preventScroll: true });
+    }
+    update();
+    return list.length;
+  }
+
+  const scope = $("questions");
+  const follow = ({ target }) => {
+    current = target.closest?.(".question") ?? current;
+    update();
+  };
+  scope.addEventListener("input", update);
+  scope.addEventListener("change", follow);
+  scope.addEventListener("focusin", follow);
+  scope.addEventListener("keydown", (key) => {
+    if (key.key !== "Enter" || key.isComposing || !key.target.matches(".question input[type=text]")) return;
+    key.preventDefault();
+    if (key.target.value.trim()) move();
+  });
+  new IntersectionObserver(([entry]) => {
+    primaryInView = entry.isIntersecting;
+    update();
+  }).observe($("primary"));
+  update();
+  return { move, update };
 }
 
 /**
@@ -436,11 +512,16 @@ async function start() {
     renderProfile(event.fields, personOf());
     fillPrefills(personOf().profile);
     fillProfileAnswers(event.auto.questions, personOf().profile);
+    blankGuide?.update();
     say(submitted.includes(key) ? "이 사람으로 이미 한 번 제출한 이벤트예요. 1인 1회라면 다시 응모하지 마세요." : "");
   }
   render(event);
   pick(selected);
   showAdNotice(1);
+  blankGuide = nextBlankGuide({
+    blanks: () => [...$("questions").querySelectorAll(".question")].filter(isBlankQuestion),
+    finish: () => (consentBoxes.some((box) => box.required && !box.checked) ? $("consents").closest("section") : $("primary")),
+  });
   // 번호를 바꾸면 그 번호를 넣은 칸도 바꾼다.
   $("profile").onchange = () => fillPrefills(personOf().profile);
 
@@ -669,8 +750,7 @@ async function startBulk() {
         $("questions").querySelector(`.question[data-name="${CSS.escape(name)}"]`)?.classList.remove("todo");
       }
     }
-    lastQuestion = null;
-    const left = moveToBulkNext();
+    const left = guide.move({ fromStart: true });
     say(
       left > 0
         ? `보기를 무작위로 골랐어요. 직접 적을 칸 ${left}개가 남아서 그리로 옮겼어요. 다시 누르면 보기를 새로 골라요.`
@@ -692,40 +772,6 @@ async function startBulk() {
     );
   }
 
-  /**
-   * 마지막으로 쓰던 칸 다음의 빈 칸으로 화면을 옮기고 그 칸에 글자를 쓰게 한다(끝이면 처음 빈 칸으로).
-   * 빈 칸이 없으면 필수 동의로, 동의도 했으면 응모 버튼으로 옮긴다. 비어 있는 칸 수를 돌려준다.
-   */
-  function moveToBulkNext() {
-    const blanks = bulkBlanks();
-    const after = (node) => lastQuestion && node !== lastQuestion && lastQuestion.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING;
-    const next = blanks.find(after) ?? blanks[0];
-    const target = next ?? (agree.checked ? $("primary") : $("consents"));
-    target.scrollIntoView({ behavior: "smooth", block: "center" });
-    if (next) {
-      lastQuestion = next;
-      next.querySelector("input[type=text], textarea")?.focus({ preventScroll: true });
-    }
-    updateNextButton();
-    return blanks.length;
-  }
-
-  // 빈 칸이 여러 개면 화면 아래에 '다음 빈칸으로' 버튼을 띄운다. 다 채우면 동의·응모 버튼으로 가는 버튼이 되고,
-  // 다 채운 뒤 응모 버튼이 화면에 보이면 숨긴다. 누를 때 글자 쓰던 칸의 키보드가 닫히지 않게 포커스를 빼앗지 않는다.
-  let lastQuestion = null;
-  let primaryInView = false;
-  let hadBlanks = false;
-  let nextReady = false;
-  const nextButton = element("button", { type: "button", className: "next-blank", hidden: true, onclick: () => moveToBulkNext() });
-  nextButton.addEventListener("pointerdown", (pointer) => pointer.preventDefault());
-  document.body.append(nextButton);
-  function updateNextButton() {
-    const left = bulkBlanks().length;
-    nextButton.textContent = left > 0 ? `다음 빈칸으로 ↓ (남은 ${left}개)` : "다 채웠어요 · 응모하러 가기 ↓";
-    nextButton.hidden = !hadBlanks || (left === 0 && primaryInView) || document.body.classList.contains("running");
-    document.body.classList.toggle("has-next", !nextButton.hidden);
-  }
-
   const inputCount = events.filter((event) => plans.get(event.id).inputs.length > 0).length;
   const choosing = events.filter((event) => plans.get(event.id).inputs.some((question) => question.options?.length > 0));
   $("questions").replaceChildren(
@@ -743,22 +789,10 @@ async function startBulk() {
   // 답을 적으면 '직접 적어 주세요' 표시를 지운다.
   $("questions").oninput = ({ target }) => {
     if (target.value?.trim()) target.closest(".question")?.classList.remove("todo");
-    updateNextButton();
   };
   $("questions").onchange = ({ target }) => {
     if (target.type === "radio") target.closest(".question")?.classList.remove("todo");
-    lastQuestion = target.closest(".question") ?? lastQuestion;
-    updateNextButton();
   };
-  $("questions").addEventListener("focusin", ({ target }) => {
-    lastQuestion = target.closest(".bulk-inputs .question") ?? lastQuestion;
-  });
-  // 한 줄 칸에서 키보드의 '다음'(Enter)을 누르면 다음 빈칸으로 간다.
-  $("questions").addEventListener("keydown", (key) => {
-    if (key.key !== "Enter" || key.isComposing || !key.target.matches(".bulk-inputs input[type=text]")) return;
-    key.preventDefault();
-    moveToBulkNext();
-  });
 
   const agree = element("input", { type: "checkbox", required: true });
   /** 뺀 이벤트를 반영해 제목, 동의, 버튼, 광고 안내를 다시 그린다. */
@@ -793,16 +827,11 @@ async function startBulk() {
     $("primary").textContent = list.length > 0 ? `동의하고 ${list.length}건 응모하기` : "응모할 이벤트를 넣어 주세요";
     $("primary").disabled = list.length === 0;
     showAdNotice(list.length);
-    if (nextReady) updateNextButton();
+    guide?.update();
   }
+  let guide = null;
   refresh();
-  // 처음에 빈 칸이 둘 이상인 경우에만 버튼을 띄운다.
-  hadBlanks = bulkBlanks().length > 1;
-  nextReady = true;
-  new IntersectionObserver(([entry]) => {
-    primaryInView = entry.isIntersecting;
-    updateNextButton();
-  }).observe($("primary"));
+  guide = nextBlankGuide({ blanks: bulkBlanks, finish: () => (agree.checked ? $("primary") : $("consents")) });
   $("hint").hidden = true;
   $("form").hidden = false;
 
@@ -853,7 +882,7 @@ async function startBulk() {
       return;
     }
     document.body.classList.add("running");
-    updateNextButton();
+    guide.update();
     $("consents").closest("section").hidden = true;
     $("primary").hidden = true;
     $("hint").hidden = true;

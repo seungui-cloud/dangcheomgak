@@ -88,3 +88,4 @@ body.running .bulk-inputs, body.running .bulk-note { display: none; }
 button.next-blank { position: fixed; left: 50%; bottom: 16px; z-index: 10; width: calc(100% - 32px); max-width: 528px; transform: translateX(-50%); background: #1c2140; border-color: #1c2140; color: #fff; box-shadow: 0 6px 20px rgb(28 33 64 / 30%); }
 button.next-blank[hidden] { display: none; }
 body.has-next { padding-bottom: 96px; }
+button.next-blank:disabled { background: #8d93ab; border-color: #8d93ab; color: #fff; opacity: 1; cursor: default; }
