@@ -8,6 +8,7 @@ const BULK = "_bulk";
 const LABELS = {
   name: "이름", phone: "휴대폰 번호", email: "이메일", birth: "생년월일", gender: "성별",
   zip: "우편번호", address: "주소", addressDetail: "상세주소", instagram: "인스타그램 아이디",
+  youtube: "유튜브 채널명",
 };
 const SHOWN = { gender: { female: "여성", male: "남성" } };
 

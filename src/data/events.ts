@@ -13585,7 +13585,8 @@ export const CATALOG: CatalogEvent[] = [
           id: "account",
           label: "구독 확인용 구글 이메일 또는 유튜브 닉네임(채널명)",
           hint: "구독한 계정의 구글 이메일이나 유튜브 채널명(@...)을 적어 주세요. 구독 확인에만 써요.",
-          maxLength: 100
+          maxLength: 100,
+          prefill: "{profile.youtube}"
         },
         {
           id: "favorite",

@@ -8,7 +8,7 @@ import { PROFILE_LABELS, type CatalogEvent, type Companion, type Profile } from 
 import { AddressSearch } from "./address-search";
 
 const EMPTY: Profile = {
-  name: "", phone: "", otherPhones: "", email: "", birth: "", gender: "", zip: "", address: "", addressDetail: "", instagram: "",
+  name: "", phone: "", otherPhones: "", email: "", birth: "", gender: "", zip: "", address: "", addressDetail: "", instagram: "", youtube: "",
 };
 
 const GENDERS = [
@@ -354,8 +354,9 @@ function ProfileEditor({
         {field("addressDetail", { autoComplete: "address-line2", placeholder: "동, 호수", className: "sm:col-span-2" })}
       </Section>
 
-      <Section title="SNS" hint="댓글이나 팔로우 이벤트에서 아이디를 물어볼 때 써요.">
+      <Section title="SNS" hint="댓글, 팔로우, 채널 구독 이벤트에서 아이디나 채널명을 물어볼 때 써요.">
         {field("instagram", { placeholder: "@ 없이 입력", autoCapitalize: "none", className: "sm:col-span-2" })}
+        {field("youtube", { placeholder: "구독할 때 쓰는 계정의 채널명. 예: @mychannel", autoCapitalize: "none", className: "sm:col-span-2" })}
       </Section>
 
       {companion && (

@@ -30,6 +30,8 @@ export type Profile = {
   address: string;
   addressDetail: string;
   instagram: string;
+  /** 유튜브 채널명(@핸들 등). 구독 이벤트에서 구독한 계정을 확인할 때 쓴다. */
+  youtube: string;
 };
 
 /**
@@ -49,6 +51,7 @@ export const PROFILE_LABELS: Record<keyof Profile, string> = {
   address: "주소",
   addressDetail: "상세주소",
   instagram: "인스타그램 아이디",
+  youtube: "유튜브 채널명",
 };
 
 /**

@@ -212,6 +212,7 @@ class EventActivity : ComponentActivity() {
                 "address" to "주소",
                 "addressDetail" to "상세",
                 "instagram" to "id",
+                "youtube" to "@channel",
             ),
         )
     }

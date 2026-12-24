@@ -13,6 +13,7 @@ const PROFILE_KEYS = {
   address: true,
   addressDetail: true,
   instagram: true,
+  youtube: true,
 } satisfies Record<keyof Profile, true>;
 
 const METHOD_KEYS = { quiz: true, survey: true, vote: true, comment: true, signup: true } satisfies Record<Method, true>;

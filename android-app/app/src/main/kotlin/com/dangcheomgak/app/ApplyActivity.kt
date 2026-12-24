@@ -431,6 +431,7 @@ class ApplyActivity : ComponentActivity() {
             .put("phone.1", "010").put("phone.2", "1234").put("phone.3", "5678")
             .put("profile.email", "test@example.com").put("profile.address", "서울특별시 중구 세종대로 110")
             .put("profile.addressDetail", "1층").put("profile.instagram", "test_account")
+            .put("profile.youtube", "@test_channel")
         val auto = event.getJSONObject("auto")
         auto.optJSONArray("questions")?.let { questions ->
             for (i in 0 until questions.length()) {
