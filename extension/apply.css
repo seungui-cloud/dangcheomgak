@@ -29,8 +29,7 @@ label.consent.all { margin-bottom: 6px; padding: 12px 14px; border-radius: 10px;
 #message.done { background: #dff3e4; color: #145c2c; font-size: 17px; }
 button { min-height: 52px; }
 button.random { width: 100%; margin-bottom: 18px; background: #fff; border: 1.5px solid #c5cbdb; color: #1c2140; }
-button.bulk-random { margin: 4px 0 10px; }
-#back { margin-top: 12px; }
+#back { margin: 12px 0 4px; }
 .phones { display: grid; gap: 6px; font-weight: 400; }
 .phones label.option { margin-top: 0; }
 /* 한 번에 응모: 제목·경품 한 줄씩인 목록, 접어 둔 동의 내용 */

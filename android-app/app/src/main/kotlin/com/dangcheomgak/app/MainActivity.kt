@@ -50,7 +50,7 @@ class MainActivity : ComponentActivity() {
         val supported = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER) &&
             WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
         if (!supported) {
-            showProblem(getString(R.string.webview_old))
+            showProblem("🧩", getString(R.string.webview_old_title), getString(R.string.webview_old))
             views.updateRequiredButton.setOnClickListener { checkUpdate(asked = true) }
         views.updateRequiredLater.setOnClickListener { views.updateRequired.visibility = View.GONE }
         views.retry.setOnClickListener { recreate() }
@@ -410,7 +410,10 @@ class MainActivity : ComponentActivity() {
         return true
     }
 
-    private fun showProblem(text: String) {
+    /** 사이트를 띄우지 못할 때 화면 가운데에 그림 글자, 제목, 설명, '다시 시도'를 보여 준다. */
+    private fun showProblem(icon: String, title: String, text: String) {
+        views.problemIcon.text = icon
+        views.problemTitle.text = title
         views.problemText.text = text
         views.problem.visibility = View.VISIBLE
     }
@@ -443,7 +446,7 @@ class MainActivity : ComponentActivity() {
         }
 
         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
-            if (request.isForMainFrame) showProblem(getString(R.string.offline))
+            if (request.isForMainFrame) showProblem("📡", getString(R.string.offline_title), getString(R.string.offline))
         }
     }
 

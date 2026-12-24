@@ -58,6 +58,8 @@ class ApplyActivity : ComponentActivity() {
     private var step = Step.IDLE
     /** '직접 입력할게요' 확인 창을 보는 동안은 제출하지 않는다. 그동안 제출할 차례가 되면 표시해 둔다. */
     private var holding = false
+    /** 마지막 화면을 다 채우고 제출을 기다리는 중. 이때 아래 버튼은 '바로 제출하기'다. */
+    private var waitingToSubmit = false
     private var submitWaiting = false
     /**
      * 사용자가 이벤트 페이지에서 직접 제출해야 하는 상태(채우고 멈추기, 직접 입력으로 바꿈).
@@ -243,7 +245,14 @@ class ApplyActivity : ComponentActivity() {
         page.browser.setOnClickListener { web.url?.let { openOutside(it.toUri()) } }
         page.primary.setText(R.string.accepted)
         page.secondary.setText(R.string.not_accepted)
-        page.primary.setOnClickListener { if (userSubmits) confirmUserSubmitted() else recordAccepted() }
+        page.primary.setOnClickListener {
+            when {
+                // 제출 전에 기다리는 동안에는 '바로 제출하기'
+                waitingToSubmit && step == Step.FILLING -> confirmSubmitNow()
+                userSubmits -> confirmUserSubmitted()
+                else -> recordAccepted()
+            }
+        }
         // 자동으로 채우는 동안에는 '직접 입력할게요', 그 뒤에는 '아니요/그만할게요'
         page.secondary.setOnClickListener {
             if (step == Step.OPENING || step == Step.FILLING) confirmTakeOver() else finishWith(false, null)
@@ -541,18 +550,68 @@ class ApplyActivity : ComponentActivity() {
         countdown.removeCallbacksAndMessages(null)
         if (millis < 2_000) return
         val until = android.os.SystemClock.elapsedRealtime() + millis
+        // 기다리지 않고 바로 낼 수도 있다(거절될 수 있다고 확인받은 뒤).
+        waitingToSubmit = true
+        views.page.primary.setText(R.string.submit_now)
+        views.page.primary.visibility = View.VISIBLE
         fun tick() {
-            if (step != Step.FILLING) return
+            // 그 사이 직접 입력 등으로 바뀌었으면 아래 버튼은 그쪽이 쓰니 건드리지 않는다.
+            if (step != Step.FILLING) {
+                waitingToSubmit = false
+                return
+            }
             val left = ((until - android.os.SystemClock.elapsedRealtime() + 999) / 1_000).toInt()
-            if (left <= 0) return views.page.status.setText(R.string.working)
+            if (left <= 0) {
+                hideSubmitNow()
+                return views.page.status.setText(R.string.working)
+            }
             views.page.status.text = getString(R.string.submit_wait, left)
             countdown.postDelayed({ tick() }, 1_000)
         }
         tick()
     }
 
+    private fun hideSubmitNow() {
+        if (!waitingToSubmit) return
+        waitingToSubmit = false
+        views.page.primary.visibility = View.GONE
+    }
+
+    /**
+     * 기다리지 않고 바로 제출할지 확인받는다. 빨리 내면 거절하는 폼이 있다고 알린다.
+     * 묻는 동안 기다림이 끝나도 제출하지 않고, '기다릴게요'나 바깥·뒤로 가기로 닫으면 미뤄 둔 제출을 이어서 한다.
+     */
+    private fun confirmSubmitNow() {
+        if (holding) return
+        holding = true
+        submitWaiting = false
+        val resume = {
+            holding = false
+            if (submitWaiting && step == Step.FILLING) submit()
+            submitWaiting = false
+        }
+        Sheet.show(
+            this,
+            icon = "⚡",
+            title = getString(R.string.submit_now_title),
+            message = getString(R.string.submit_now_confirm),
+            note = getString(R.string.submit_now_note),
+            noteIcon = "⚠️",
+            primary = getString(R.string.submit_now),
+            onPrimary = {
+                holding = false
+                submitWaiting = false
+                if (step == Step.FILLING) submit()
+            },
+            secondary = getString(R.string.submit_now_no),
+            onSecondary = resume,
+            onDismiss = resume,
+        )
+    }
+
     private fun submit() {
         countdown.removeCallbacksAndMessages(null)
+        hideSubmitNow()
         views.page.status.setText(R.string.working)
         // 제출을 시도한 순간부터는 중복 응모를 막기 위해 기록해 둔다.
         store.markSubmitted(personKey)

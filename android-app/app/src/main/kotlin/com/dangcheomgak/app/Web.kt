@@ -40,6 +40,8 @@ fun Context.readAsset(name: String) = assets.open(name).bufferedReader().use { i
 
 @SuppressLint("SetJavaScriptEnabled")
 fun WebView.setUp() {
+    // 시험용 빌드(-PwebDebug=on)에서만 컴퓨터 크롬으로 화면을 살펴볼 수 있다. 배포 빌드는 꺼져 있다.
+    if (BuildConfig.WEB_DEBUG) WebView.setWebContentsDebuggingEnabled(true)
     settings.javaScriptEnabled = true
     settings.domStorageEnabled = true
     settings.allowFileAccess = false

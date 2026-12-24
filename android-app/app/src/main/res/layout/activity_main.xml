@@ -19,19 +19,38 @@
         android:visibility="gone">
 
         <TextView
+            android:id="@+id/problem_icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="📡"
+            android:textSize="56sp" />
+
+        <TextView
+            android:id="@+id/problem_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:textColor="@color/ink"
+            android:textSize="21sp"
+            android:textStyle="bold" />
+
+        <TextView
             android:id="@+id/problem_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
             android:gravity="center"
-            android:textColor="@color/ink"
-            android:textSize="17sp" />
+            android:lineSpacingExtra="4dp"
+            android:textColor="#565D78"
+            android:textSize="16sp" />
 
         <Button
             android:id="@+id/retry"
             style="@style/PrimaryButton"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="28dp"
             android:text="@string/retry" />
     </LinearLayout>
 

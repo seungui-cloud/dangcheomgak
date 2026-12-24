@@ -19,11 +19,13 @@ android {
         applicationId = "com.dangcheomgak.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 22
-        versionName = "0.8.8"
+        versionCode = 23
+        versionName = "0.8.9"
         // 개발 서버로 시험할 때: ./gradlew assembleDebug -PsiteUrl=http://localhost:3210
         val siteUrl = providers.gradleProperty("siteUrl").getOrElse("https://dangcheomgak.vercel.app")
         buildConfigField("String", "SITE_URL", "\"$siteUrl\"")
+        // 시험용으로 WebView 디버깅을 켤 때만 -PwebDebug=on. 배포 빌드에는 넣지 않는다.
+        buildConfigField("boolean", "WEB_DEBUG", "${providers.gradleProperty("webDebug").getOrElse("off") == "on"}")
         // 카카오 디벨로퍼스의 네이티브 앱 키. local.properties에 kakao.nativeKey=... 로 넣는다.
         // 없으면 카카오톡 로그인 대신 웹 로그인 화면을 쓴다.
         val localProperties = Properties().apply {
@@ -34,8 +36,10 @@ android {
         buildConfigField("String", "KAKAO_NATIVE_KEY", "\"$kakaoKey\"")
         // AdMob 앱 ID와 자동 응모 전 보상형 광고 단위 ID. local.properties에 admob.appId=..., admob.rewardedId=... 로 넣는다.
         // 없으면 Google 시험용 광고가 나온다. 디버그 빌드는 언제나 시험용 광고를 쓴다(내 광고를 직접 보면 계정이 정지될 수 있다).
-        val admobAppId = localProperties.getProperty("admob.appId", ADMOB_TEST_APP_ID)
-        val admobRewardedId = localProperties.getProperty("admob.rewardedId", ADMOB_TEST_REWARDED_ID)
+        // 운영자 폰에서 광고 흐름을 시험할 때는 -PtestAds=on으로 시험용 광고를 쓴다.
+        val testAds = providers.gradleProperty("testAds").getOrElse("off") == "on"
+        val admobAppId = if (testAds) ADMOB_TEST_APP_ID else localProperties.getProperty("admob.appId", ADMOB_TEST_APP_ID)
+        val admobRewardedId = if (testAds) ADMOB_TEST_REWARDED_ID else localProperties.getProperty("admob.rewardedId", ADMOB_TEST_REWARDED_ID)
         require(admobAppId.matches(Regex("ca-app-pub-[0-9]+~[0-9]+"))) { "admob.appId 형식이 맞지 않습니다." }
         require(admobRewardedId.matches(Regex("ca-app-pub-[0-9]+/[0-9]+"))) { "admob.rewardedId 형식이 맞지 않습니다." }
         // 지인 테스트용 광고 없는 빌드: ./gradlew bundlePlayRelease -Pads=off

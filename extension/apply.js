@@ -22,7 +22,11 @@ function say(text, { done = false, top = false } = {}) {
   $("message").textContent = text;
   $("message").hidden = !text;
   $("message").classList.toggle("done", done);
-  if (top) window.scrollTo({ top: 0, behavior: "smooth" });
+  if (top) {
+    // 결과를 보여 줄 때는 '당첨각으로 돌아가기'를 맨 아래 대신 안내 바로 밑에 둔다(긴 목록 끝까지 내리지 않게).
+    $("message").after($("back"));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 }
 
 /**
@@ -214,7 +218,9 @@ function nextBlankGuide({ blanks, finish }) {
       : list.length > 0
         ? `다음 빈칸으로 ↓ (남은 ${list.length}개)`
         : "다 채웠어요 · 응모하러 가기 ↓";
-    button.hidden = !shown || (list.length === 0 && primaryInView) || document.body.classList.contains("running");
+    // 응모하는 중(응모 버튼이 잠김)이거나 응모를 마쳐 폼을 닫았으면 숨긴다.
+    const over = document.body.classList.contains("running") || $("form").hidden || $("primary").disabled;
+    button.hidden = !shown || (list.length === 0 && primaryInView) || over;
     document.body.classList.toggle("has-next", !button.hidden);
   }
 
@@ -250,6 +256,17 @@ function nextBlankGuide({ blanks, finish }) {
     primaryInView = entry.isIntersecting;
     update();
   }).observe($("primary"));
+  // 응모 버튼이 잠기거나 풀릴 때, 폼이 닫힐 때도 다시 그린다.
+  const watch = new MutationObserver(update);
+  watch.observe($("primary"), { attributes: true, attributeFilter: ["disabled"] });
+  watch.observe($("form"), { attributes: true, attributeFilter: ["hidden"] });
+  // 키보드가 올라와 화면이 줄면 쓰던 칸이 아래 버튼에 가려진다. 그 칸을 다시 가운데로 올린다.
+  window.addEventListener("resize", () => {
+    const active = document.activeElement;
+    if (active?.matches("input[type=text], textarea") && scope.contains(active)) {
+      active.closest(".question")?.scrollIntoView({ block: "center" });
+    }
+  });
   update();
   return { move, update };
 }
@@ -673,15 +690,10 @@ async function startBulk() {
     );
     if (inputs.length === 0) return withPending(event, element("li", { className: "bulk-item" }, row));
     const skip = element("button", { type: "button", className: "bulk-skip", textContent: excluded.has(event.id) ? "다시 넣기" : "이번엔 빼기" });
-    // 보기가 있는 질문이 있으면 그 이벤트의 보기를 무작위로 고르는 버튼을 둔다.
-    const random = inputs.some((question) => question.options?.length > 0)
-      ? [element("button", { type: "button", className: "random bulk-random", textContent: "🎲 보기 무작위로 고르기", onclick: () => pickBulkRandomly([event]) })]
-      : [];
     const box = element(
       "div",
       { className: "bulk-inputs" },
       element("p", { className: "bulk-inputs-title", textContent: `✍️ 직접 답해 주세요 (${inputs.length}개)` }),
-      ...random,
       ...inputs.map((question) => questionInput(event, question, profileAnswer(question, person.profile))),
       skip,
     );
@@ -779,9 +791,9 @@ async function startBulk() {
     ...(inputCount > 0
       ? [element("p", { className: "hint bulk-note", textContent: `✍️ 표시한 ${inputCount}건은 직접 답할 칸이 있어요. 답을 적거나 '이번엔 빼기'를 눌러 주세요.` })]
       : []),
-    // 보기를 골라야 하는 이벤트가 둘 이상이면 한 번에 모두 무작위로 고르는 버튼도 둔다(뺀 이벤트는 빼고).
-    ...(choosing.length > 1
-      ? [element("button", { type: "button", className: "random", textContent: "🎲 모든 이벤트의 보기 무작위로 고르기", onclick: () => pickBulkRandomly(choosing.filter((event) => !excluded.has(event.id))) })]
+    // 보기를 골라야 하는 이벤트가 있으면 위에 버튼 하나만 두고, 누르면 모든 이벤트의 보기를 무작위로 고른다(뺀 이벤트는 빼고).
+    ...(choosing.length > 0
+      ? [element("button", { type: "button", className: "random", textContent: choosing.length > 1 ? "🎲 모든 이벤트의 보기 무작위로 고르기" : "🎲 보기 무작위로 고르기", onclick: () => pickBulkRandomly(choosing.filter((event) => !excluded.has(event.id))) })]
       : []),
     element("ol", { className: "bulk-list" }, ...items),
   );
