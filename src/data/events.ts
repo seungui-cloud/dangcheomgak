@@ -12892,22 +12892,77 @@ export const CATALOG: CatalogEvent[] = [
       "name",
       "phone"
     ],
-    tasks: [
-      "이벤트 페이지 아래 댓글 칸에 이름·전화번호를 적고 필수 동의 2개(만 14세 이상, 개인정보 수집·이용)에 체크",
-      "가사 빈칸 정답과 응원 한마디를 함께 댓글로 남기기 ('글쓰기')"
-    ],
-    answers: [
-      {
-        label: "가사 빈칸 정답 (ㅎㄹ)",
-        text: "홈런"
-      },
-      {
-        label: "댓글 예시",
-        text: "정답은 홈런! 오늘보다 더 멀리, 내일도 홈런! 초등 친구들 모두 씩씩하게 자라길 응원해요."
+    tasks: [],
+    auto: {
+      questions: [
+        {
+          id: "comment",
+          label: "가사 빈칸 정답과 응원 한마디",
+          hint: "빈칸 정답은 '홈런'이에요. 정답과 응원 한마디를 함께 적어요. 이름 일부를 가린 채 이벤트 페이지 댓글로 보여요.",
+          multiline: true,
+          maxLength: 300
+        }
+      ],
+      consents: [
+        {
+          label: "만 14세 이상이에요",
+          detail: "만 14세 미만은 보호자가 참여해야 해요."
+        },
+        {
+          label: "아이스크림에듀의 개인정보 수집·이용에 동의해요",
+          detail: "목적: 이벤트 참여자 확인, 당첨자 선정과 당첨 안내. 항목: 이름, 연락처. 보관: 이벤트가 끝난 날부터 30일까지. 동의하지 않으면 응모할 수 없어요."
+        }
+      ],
+      recipe: {
+        form: "#memoForm",
+        expect: [
+          {
+            selector: "#memoForm label",
+            text: "만 14세 이상입니다"
+          },
+          {
+            selector: "#memoForm label",
+            text: "개인정보 수집 및 이용동의"
+          },
+          {
+            selector: "#memoForm",
+            text: "이벤트 참여자 확인, 당첨자 선정 및 당첨 안내"
+          },
+          {
+            selector: "#memoForm button",
+            text: "글쓰기"
+          }
+        ],
+        fields: [
+          {
+            selector: "#outer_nm",
+            value: "profile.name"
+          },
+          {
+            selector: "#outer_cell",
+            value: "profile.phone"
+          },
+          {
+            selector: "#memoTitle",
+            value: "answer.comment"
+          }
+        ],
+        checks: [
+          {
+            selector: "#board_child_prv"
+          },
+          {
+            selector: "#board_chk_val_prv"
+          }
+        ],
+        submit: {
+          selector: "button",
+          text: "글쓰기"
+        }
       }
-    ],
+    },
     note: "2027년 1월 31일(일)까지. 가사 빈칸 정답과 응원 댓글을 남기면 추첨으로 신세계상품권 5만 원(5명), 배달의민족 2만 원권(15명), 치킨(10명), 다이소 5천 원권(100명), 홈런볼(200명)을 줘요. 당첨자는 2월 11일(목)에 이벤트 페이지에 올라오고, 모바일 경품은 적은 번호로 보내요. 한 사람당 댓글 하나만 인정돼요. 같은 페이지의 무료체험 신청 경품은 체험 신청이 조건이라 따로예요.",
-    verifiedAt: "2026-12-23"
+    verifiedAt: "2026-12-24"
   },
   {
     id: "samchully-together-2026-12-event",
