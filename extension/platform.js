@@ -58,7 +58,8 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const minSubmitMs = (recipe) =>
   Math.min(30_000, Math.max(5_000, [...(recipe.pages ?? []), recipe].reduce((sum, screen) => sum + screen.fields.length, 0) * 1_500));
 /** 다시 낼 수 있는 거절(네이버 폼 INVALID_PARAM)을 받았을 때 다시 내 보는 횟수. n번째는 5×n초 더 기다린다. */
-const RETRIES = 2;
+// 너무 빨리 낸 응답을 거르는 거절(네이버 INVALID_PARAM)은 다시 내지 않고 사용자가 직접 내게 한다. 앱의 ApplyActivity.RETRIES와 같다.
+const RETRIES = 0;
 const REJECTED_MESSAGE = "이벤트 페이지가 제출을 거절했어요. 이벤트 페이지에서 다시 제출해 보거나 접수됐는지 직접 확인해 주세요.";
 const formUrl = (event) => event.auto.recipe.url ?? event.url;
 

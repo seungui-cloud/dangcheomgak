@@ -788,7 +788,8 @@ class ApplyActivity : ComponentActivity() {
         const val BULK_PERSON = "bulkPerson"
         private const val BULK_HASH = "_bulk"
         /** 다시 낼 수 있는 거절을 받았을 때 다시 내 보는 횟수 */
-        private const val RETRIES = 2
+        // 너무 빨리 낸 응답을 거르는 거절(네이버 INVALID_PARAM)은 다시 내지 않고 사용자가 직접 내게 한다. 자동 응모를 걸러내는 장치를 넘으려 하지 않는다.
+        private const val RETRIES = 0
         /** 제출을 거절했다는 안내 문구(recipe-runner.js의 REJECTED와 같다) */
         /** 사용자가 이벤트 페이지의 제출 버튼을 눌렀는지 표시해 두는 스크립트. 글자로 제출 버튼인지 알아본다. */
         private const val WATCH_SUBMIT = """(() => {
