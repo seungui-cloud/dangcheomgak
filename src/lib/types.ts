@@ -75,6 +75,10 @@ export type RecipeField = ({ selector: string } | { question: string }) & {
   optional?: boolean;
   /** 목록에서 고르는 칸(네이버 폼 드롭다운 등, role=listbox 안의 role=option). 실행기 DROPDOWN_VERSION부터 */
   dropdown?: true;
+  /** 표 문항(행마다 같은 보기를 고르는 질문). 모든 행에서 같은 보기를 고른다. 실행기 GRID_VERSION부터 */
+  grid?: true;
+  /** 네이버 폼 별점 문항. 손을 뗄 때(mouseup) 고르는 칸이라 실행기 GRID_VERSION부터 */
+  star?: true;
 };
 
 /** 체크할 칸. text가 있으면 selector에 맞는 것 중 그 글자가 든 것 하나를 고른다(예: label 중 '동의합니다'). */

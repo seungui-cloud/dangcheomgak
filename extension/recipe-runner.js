@@ -16,6 +16,8 @@
   const CHOICES = "[role=radio], [role=checkbox], input[type=radio], input[type=checkbox]";
   /** 목록에서 고르는 칸의 선택지. 네이버 폼 드롭다운은 닫혀 있어도 선택지를 그려 두고, 숨은 선택지를 눌러도 골라진다. */
   const OPTIONS = "[role=listbox] [role=option]";
+  /** 네이버 폼 별점 칸 */
+  const STAR = "input[class*=star_input]";
   /** 질문 하나를 담는 묶음: 네이버 폼은 role=group, 구글 폼은 role=listitem */
   const QUESTIONS = "[role=group], [role=listitem], fieldset";
 
@@ -30,9 +32,12 @@
   const RETRIABLE = ["다시 확인 후 제출해주세요", "설문 상태가 변경되어 답변 제출에 실패"];
 
   const needsLogin = () => clean(document.body.textContent).includes("로그인해야 합니다");
+  // 구글 폼 표 문항은 보기 글자(data-value)가 빈, 늘 잠긴 자리표시 칸을 함께 그린다. 답하는 칸이 아니라서 잠김으로 보지 않는다.
+  const placeholder = (el) => el.dataset.value === "";
   const lockedControl = (form) =>
     [...form.querySelectorAll(CONTROLS)].find(
-      (el) => !IGNORED_TYPES.includes(el.type) && shown(el) && (el.disabled || el.getAttribute("aria-disabled") === "true"),
+      (el) =>
+        !IGNORED_TYPES.includes(el.type) && shown(el) && !placeholder(el) && (el.disabled || el.getAttribute("aria-disabled") === "true"),
     );
 
   /**
@@ -122,15 +127,56 @@
     clean(el.dataset.value ?? el.getAttribute("aria-label") ?? (isControl(el) ? el.labels?.[0]?.textContent : el.textContent));
   const isChecked = (el) => (isControl(el) ? el.checked : el.getAttribute("aria-checked") === "true");
 
+  /** 선택지를 누른다. 네이버 폼 별점은 click이 아니라 손을 뗄 때(mouseup) 고르므로 그 이벤트를 보낸다. */
+  function choose(choice) {
+    if (choice.matches(STAR)) choice.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, cancelable: true, view: window }));
+    else choice.click();
+  }
+
+  /**
+   * 표 문항(행마다 같은 보기 중 하나를 고르는 질문)의 행 목록. 행마다 [{ el, text }] 보기 칸이고, 표가 아니면 null.
+   * 구글 폼은 행마다 radiogroup이고 보기에 data-value가 있다.
+   * 네이버 폼은 role=table이고, 칸에 글자가 없어 같은 순서의 열 머리글(columnheader)로 보기를 안다.
+   */
+  function gridRows(el) {
+    const groups = [...el.querySelectorAll("[role=radiogroup]")];
+    if (groups.length > 1) {
+      return groups.map((group) => [...group.querySelectorAll(CHOICES)].map((item) => ({ el: item, text: choiceText(item) })));
+    }
+    const table = el.querySelector("[role=table]");
+    if (!table) return null;
+    const headers = [...table.querySelectorAll("[role=columnheader]")].map((header) => clean(header.textContent));
+    const rows = [...table.querySelectorAll("[role=row]")].filter((row) => row.querySelector("[role=rowheader]"));
+    return rows.map((row) =>
+      [...row.querySelectorAll("[role=cell]")]
+        .map((cell, index) => ({ el: cell.querySelector(CHOICES), text: headers[index] }))
+        .filter((cell) => cell.el),
+    );
+  }
+
+  /** 표 문항이면 모든 행에서 text 보기를 고른다. 표가 아니면 undefined, 문제가 있으면 이유. */
+  function fillGrid(el, text) {
+    const rows = gridRows(el);
+    if (!rows || rows.length === 0) return undefined;
+    const cells = rows.map((row) => row.find((cell) => cell.text === text));
+    if (cells.includes(undefined)) return "선택지가 바뀌었어요.";
+    // 구글 폼은 누른 뒤 조금 있다가 선택 표시를 바꾼다. 골라졌는지는 버튼을 누르기 전에 확인한다(unchecked).
+    for (const cell of cells) if (!isChecked(cell.el)) choose(cell.el);
+    return null;
+  }
+
   /** 질문 하나를 채운다. 문제가 있으면 이유를 돌려준다. */
   function fillField(el, text) {
+    // 표 문항은 모든 행에서 같은 보기를 고른다.
+    const grid = isControl(el) ? undefined : fillGrid(el, text);
+    if (grid !== undefined) return grid;
     // 구글 폼처럼 질문 묶음을 가리키면, 그 안의 선택지나 입력칸을 쓴다.
     const choices = isControl(el) ? [] : [...el.querySelectorAll(CHOICES)];
     if (choices.length > 0) {
       const choice = choices.find((item) => choiceText(item) === text);
       if (!choice) return "선택지가 바뀌었어요.";
       // 구글 폼은 누른 뒤 조금 있다가 선택 표시를 바꾼다. 골라졌는지는 버튼을 누르기 전에 확인한다(unchecked).
-      if (!isChecked(choice)) choice.click();
+      if (!isChecked(choice)) choose(choice);
       return null;
     }
     // 목록에서 고르는 칸: 맞는 선택지를 누른다. 골라졌는지(aria-selected)는 화면이 바뀐 뒤 버튼을 누르기 전에 확인한다(unchecked).
@@ -169,6 +215,11 @@
       const el = form && fieldElement(form, field);
       const text = textOf(field.value, values);
       if (!el || !text || isControl(el)) continue;
+      const rows = gridRows(el);
+      if (rows?.length > 0) {
+        if (rows.some((row) => !row.some((cell) => cell.text === text && isChecked(cell.el)))) return "선택지를 고르지 못했어요.";
+        continue;
+      }
       const choice = [...el.querySelectorAll(CHOICES)].find((item) => choiceText(item) === text);
       if (choice && !isChecked(choice)) return "선택지를 고르지 못했어요.";
       const option = [...el.querySelectorAll(OPTIONS)].find((item) => choiceText(item) === text);
