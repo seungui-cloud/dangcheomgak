@@ -39,9 +39,12 @@ export function Due({ event }: { event: EventItem }) {
   const urgent = !finished && !closedToday && days !== null && days >= 0 && days <= 1;
   const tone = urgent ? "bg-stamp text-white" : event.status === "won" ? "bg-ok text-white" : "bg-ink text-white";
   return (
-    <div className="flex items-center gap-2 text-[13px]">
-      <strong className={`rounded-md px-2 py-0.5 font-extrabold tabular-nums ${tone}`}>{headline}</strong>
-      <span className="text-sub">
+    <div className="flex min-w-0 items-center gap-2 text-[13px]">
+      {/* 줄어들면 '오늘'이 한 글자씩 세로로 꺾인다. 표시는 그대로 두고 옆 날짜가 줄바꿈한다. */}
+      <strong className={`shrink-0 rounded-md px-2 py-0.5 font-extrabold whitespace-nowrap tabular-nums ${tone}`}>
+        {headline}
+      </strong>
+      <span className="min-w-0 text-sub">
         {finished ? "결과" : announcing ? "당첨 발표" : "응모 마감"}
         {!finished && date && ` ${formatDate(date)}${time}`}
       </span>
@@ -231,7 +234,7 @@ export function EventTicket({
         <div className="flex items-center justify-between gap-2">
           <Due event={event} />
           {offersAuto && (
-            <span className="rounded-md bg-mark px-2 py-0.5 text-xs font-bold whitespace-nowrap">자동 응모</span>
+            <span className="shrink-0 rounded-md bg-mark px-2 py-0.5 text-xs font-bold whitespace-nowrap">자동 응모</span>
           )}
         </div>
         {/* 마감일, 경품, 발표일을 앞세우고 이벤트 이름은 작게 아래에 둔다. */}

@@ -18,7 +18,7 @@ export function EventCard({ event }: { event: EventItem }) {
           <div className="flex items-center justify-between gap-2">
             <Due event={event} />
             {offersAuto && (
-              <span className="rounded-md bg-mark px-2 py-0.5 text-xs font-bold whitespace-nowrap">자동 응모</span>
+              <span className="shrink-0 rounded-md bg-mark px-2 py-0.5 text-xs font-bold whitespace-nowrap">자동 응모</span>
             )}
           </div>
           {/* 마감일 다음으로 경품을 크게, 발표일, 이벤트 이름은 작게 */}
