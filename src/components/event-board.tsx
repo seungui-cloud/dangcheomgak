@@ -6,7 +6,17 @@ import { createPortal } from "react-dom";
 import { PRIZE_KINDS, prizeKinds } from "@/lib/categories";
 import { canApplyInBulk, hasBulkInputs } from "@/lib/bulk";
 import { daysUntil, isClosed } from "@/lib/dates";
-import { canBulkApply, canBulkWithInputs, openBulkApply, runnerSupports, useIsApp, useVersion } from "@/lib/extension";
+import { changeStatus } from "@/lib/account";
+import {
+  canBulkApply,
+  canBulkWithInputs,
+  openAutoApply,
+  openBulkApply,
+  runnerSupports,
+  useIsApp,
+  useSubmitted,
+  useVersion,
+} from "@/lib/extension";
 import { usePeople, type Person } from "@/lib/people";
 import { checkReadiness } from "@/lib/readiness";
 import { useReward } from "@/lib/reward";
@@ -155,6 +165,7 @@ export function EventBoard({ catalog }: { catalog: CatalogEvent[] }) {
       <SetupNotice />
       <h1 className="sr-only">이벤트</h1>
       {people.length > 1 && <PersonSwitch people={people} current={current} />}
+      <SubmittedCheck events={events} person={current} />
       <BulkApply events={events} person={current} />
 
       <HeaderSearch query={query} onChange={setQuery} />
@@ -236,6 +247,55 @@ function BulkApply({ events, person }: { events: EventItem[]; person: Person }) 
       {typing > 0 && <p className="mt-1.5 text-center text-sm text-sub">✍️ {typing}건은 응모 전에 직접 답할 칸이 있어요</p>}
       <RewardNote />
     </div>
+  );
+}
+
+/**
+ * 앱이 제출까지 했지만 접수 안내를 확인하지 못해 '응모 전'에 남은 이벤트(고른 사람 기준, 마감 전).
+ * 이벤트 페이지에서 접수됐는지 보고 '접수됐어요'(응모 완료로 옮김)나 '다시 응모하기'를 고르게 한다.
+ */
+function SubmittedCheck({ events, person }: { events: EventItem[]; person: Person }) {
+  const submitted = useSubmitted();
+  const version = useVersion();
+  const waiting = events.filter(
+    (event) => event.status === "todo" && !isClosed(event) && submitted.includes(recordKey(event.id, person.id)),
+  );
+  if (waiting.length === 0) return null;
+  return (
+    <section className="mb-3 min-w-0 rounded-2xl border border-[#f3d58a] bg-[#fff8e1] px-4 py-4">
+      <h2 className="font-bold">📮 제출했는데 접수를 확인하지 못했어요 ({waiting.length}건)</h2>
+      <p className="mt-1 text-sm text-sub">
+        이벤트 페이지에서 접수됐는지 보고 골라 주세요.
+        <br />
+        접수됐다면 응모 완료로 옮겨요.
+      </p>
+      <ul className="mt-3 grid grid-cols-1 gap-2">
+        {waiting.map((event) => (
+          <li key={event.id} className="min-w-0 rounded-xl bg-card px-3.5 py-3">
+            <Link href={`/events/${event.id}`} className="block min-w-0">
+              <strong className="block truncate text-[15px]">{event.title}</strong>
+              <span className="block truncate text-sm text-sub">{event.prize}</span>
+            </Link>
+            <div className="mt-2.5 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                className="btn btn-primary h-10 text-sm"
+                onClick={() => changeStatus(recordKey(event.id, person.id), "applied")}
+              >
+                접수됐어요
+              </button>
+              <button
+                type="button"
+                className="btn h-10 text-sm"
+                onClick={() => openAutoApply(event.id, person.id, version)}
+              >
+                다시 응모하기
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

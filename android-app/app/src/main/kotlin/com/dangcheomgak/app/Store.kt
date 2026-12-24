@@ -14,6 +14,9 @@ class Store(context: Context) {
     /** 이 이벤트에 제출한 사람들. 나는 "이벤트id", 함께 응모할 사람은 "이벤트id:사람id" */
     fun submittedFor(eventId: String) = read("submitted").filter { it == eventId || it.startsWith("$eventId:") }
 
+    /** 제출을 시도한 모든 응모("이벤트id" 또는 "이벤트id:사람id") */
+    val submitted get() = read("submitted")
+
     /** 접수됐지만 아직 사이트의 응모함에 옮기지 못한 이벤트 */
     val applied get() = read("applied")
     fun addApplied(id: String) = write("applied", applied + id)

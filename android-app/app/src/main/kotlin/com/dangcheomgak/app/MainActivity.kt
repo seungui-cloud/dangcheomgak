@@ -375,6 +375,9 @@ class MainActivity : ComponentActivity() {
                 if (unhandled == "false") store.removeApplied(id)
             }
         }
+        // 제출은 했지만 접수를 확인하지 못한 응모도 알려 준다. 사이트는 아직 '응모 전'인 것만 '접수 확인 필요'로 보여 준다.
+        val waiting = JSONArray(store.submitted.filter { it !in store.applied })
+        views.web.evaluateJavascript("window.dispatchEvent(new CustomEvent('dangcheomgak:submitted', { detail: $waiting }))", null)
     }
 
     /**

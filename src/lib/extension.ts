@@ -24,6 +24,27 @@ function subscribe(listener: () => void) {
 export const useVersion = () => useSyncExternalStore(subscribe, () => version, () => "");
 
 /**
+ * 앱이 자동 응모로 제출까지 했지만 접수 안내를 확인하지 못한 응모. "이벤트id"(나) 또는 "이벤트id:사람id".
+ * 0.9.0 앱부터 사이트와 연결될 때마다 알려 준다(dangcheomgak:submitted). 응모 완료로 옮긴 것도 들어 있으니 기록과 함께 본다.
+ */
+let submitted: string[] = [];
+const NONE: string[] = [];
+
+function subscribeSubmitted(listener: () => void) {
+  const onSubmitted = (event: Event) => {
+    const detail = (event as CustomEvent<unknown>).detail;
+    if (!Array.isArray(detail)) return;
+    submitted = detail.map(String);
+    listener();
+  };
+  window.addEventListener("dangcheomgak:submitted", onSubmitted);
+  window.dispatchEvent(new CustomEvent("dangcheomgak:ping"));
+  return () => window.removeEventListener("dangcheomgak:submitted", onSubmitted);
+}
+
+export const useSubmitted = () => useSyncExternalStore(subscribeSubmitted, () => submitted, () => NONE);
+
+/**
  * 선택 동의(consent. 값)와 한 번에 응모(묶음)가 들어간 앱·확장 버전.
  * 배포할 때 이 버전 이상으로 올려야 두 기능이 켜진다. 다른 번호로 배포하면 여기도 바꾼다.
  */
