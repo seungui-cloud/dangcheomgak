@@ -68,7 +68,7 @@ class MainActivity : ComponentActivity() {
         WebViewCompat.addWebMessageListener(web, "DangcheomgakApp", setOf(siteOrigin)) { _, message, _, isMainFrame, _ ->
             if (isMainFrame) onSiteMessage(JSONObject(message.data.orEmpty()))
         }
-        WebViewCompat.addDocumentStartJavaScript(web, readAsset("site-bridge.js"), setOf(siteOrigin))
+        WebViewCompat.addDocumentStartJavaScript(web, readAsset("site-bridge.js").replace("__APP_VERSION__", BuildConfig.VERSION_NAME), setOf(siteOrigin))
 
         views.updateRequiredButton.setOnClickListener { checkUpdate(asked = true) }
         views.updateRequiredLater.setOnClickListener { views.updateRequired.visibility = View.GONE }

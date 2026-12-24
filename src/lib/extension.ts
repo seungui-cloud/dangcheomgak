@@ -4,10 +4,16 @@ import { useSyncExternalStore } from "react";
 /** 연결된 확장 프로그램의 버전. 연결되지 않았으면 빈 문자열 */
 let version = "";
 
+/**
+ * 앱은 User-Agent 끝에 "DangcheomgakApp/x.y.z"로 실제 버전을 붙인다. 앱의 연결 신호는 0.8.6까지 버전을 "0.8.1"로
+ * 고정해 보냈으므로, 앱 안에서는 이 값을 먼저 쓴다.
+ */
+const appVersion = () => /DangcheomgakApp\/(\d+\.\d+\.\d+)/.exec(navigator.userAgent)?.[1];
+
 function subscribe(listener: () => void) {
   const onConnected = (event: Event) => {
     // 0.1.0은 버전을 알려 주지 않았다.
-    version = (event as CustomEvent<string | null>).detail ?? "0.1.0";
+    version = appVersion() ?? (event as CustomEvent<string | null>).detail ?? "0.1.0";
     listener();
   };
   window.addEventListener("dangcheomgak:connected", onConnected);
