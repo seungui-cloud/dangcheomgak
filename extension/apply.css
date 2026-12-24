@@ -29,6 +29,7 @@ label.consent.all { margin-bottom: 6px; padding: 12px 14px; border-radius: 10px;
 #message.done { background: #dff3e4; color: #145c2c; font-size: 17px; }
 button { min-height: 52px; }
 button.random { width: 100%; margin-bottom: 18px; background: #fff; border: 1.5px solid #c5cbdb; color: #1c2140; }
+button.bulk-random { margin: 4px 0 10px; }
 #back { margin-top: 12px; }
 .phones { display: grid; gap: 6px; font-weight: 400; }
 .phones label.option { margin-top: 0; }
@@ -82,3 +83,4 @@ fieldset.question.todo > small::before { content: "골라 주세요"; display: b
 .pending-actions button.pending-done { border-color: transparent; background: #1c2140; color: #fff; }
 button.bulk-skip { width: 100%; min-height: 44px; margin-top: 12px; border: 1.5px solid #c5cbdb; background: #fff; color: #565d78; font-size: 14px; }
 body.running .bulk-inputs, body.running .bulk-note { display: none; }
+.profile-note { display: block; color: #2f6b3a; font-weight: 600; }

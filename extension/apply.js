@@ -151,7 +151,9 @@ function renderPeople(event, people, submitted, selected, onPick) {
  * 보기가 똑같은 질문들(예: '뉴스 3개 고르기')은 서로 다른 보기를 고른다.
  */
 function pickRandomly(questions) {
-  for (const [id, value] of Object.entries(randomAnswers(questions))) {
+  // 내 정보로 고른 질문(성별·연령대·거주 지역)은 그대로 둔다.
+  const mine = (id) => document.querySelector(`fieldset[data-profile][data-id="${CSS.escape(id)}"]`);
+  for (const [id, value] of Object.entries(randomAnswers(questions.filter(({ id }) => !mine(id))))) {
     const radio = [...document.getElementsByName(id)].find((input) => input.value === value);
     if (radio) radio.checked = true;
   }
@@ -191,10 +193,107 @@ function fillPrefills(profile) {
   }
 }
 
+/**
+ * 성별·연령대·거주 지역 질문을 고른 사람의 정보로 미리 고른다(profileAnswer). 사용자가 직접 바꾼 답은 건드리지 않는다.
+ * 사람을 바꾸면 그 사람 정보로 다시 고른다.
+ */
+function fillProfileAnswers(questions, profile) {
+  for (const question of questions) {
+    const node = document.querySelector(`fieldset[data-id="${CSS.escape(question.id)}"]`);
+    if (!node) continue;
+    const checked = node.querySelector("input:checked");
+    // 사용자가 직접 고른 답이면 두고, 비어 있거나 전에 내 정보로 고른 답이면 바꾼다.
+    if (checked && checked.value !== node.dataset.profile) continue;
+    const value = profileAnswer(question, profile);
+    if (checked) checked.checked = false;
+    delete node.dataset.profile;
+    const radio = value && [...node.querySelectorAll("input")].find((input) => input.value === value);
+    if (radio) {
+      radio.checked = true;
+      node.dataset.profile = value;
+    }
+    node.querySelector(".profile-note")?.remove();
+    if (radio) node.querySelector("legend").after(element("small", { className: "profile-note", textContent: "내 정보로 골랐어요" }));
+  }
+}
+
 /** 내 정보를 섞어 적는 칸의 글자. 값이 하나라도 없으면 ""(사용자에게 맡긴다). */
 function prefillText(template, values) {
   const keys = [...template.matchAll(/\{([^}]+)\}/g)].map(([, key]) => key);
   return keys.every((key) => values[key]) ? template.replace(/\{([^}]+)\}/g, (_, key) => values[key]) : "";
+}
+
+const SIDO = {
+  서울: ["서울", "서울시", "서울특별시"], 부산: ["부산", "부산시", "부산광역시"], 대구: ["대구", "대구시", "대구광역시"],
+  인천: ["인천", "인천시", "인천광역시"], 광주: ["광주", "광주시", "광주광역시"], 대전: ["대전", "대전시", "대전광역시"],
+  울산: ["울산", "울산시", "울산광역시"], 세종: ["세종", "세종시", "세종특별자치시"], 경기: ["경기", "경기도"],
+  강원: ["강원", "강원도", "강원특별자치도"], 충북: ["충북", "충청북도"], 충남: ["충남", "충청남도"],
+  전북: ["전북", "전라북도", "전북특별자치도"], 전남: ["전남", "전라남도"], 경북: ["경북", "경상북도"],
+  // 2026년 7월 광주와 전남이 합쳐졌다. 새 주소는 이 이름으로 시작한다.
+  전남광주: ["전남광주", "전남광주통합특별시"],
+  경남: ["경남", "경상남도"], 제주: ["제주", "제주도", "제주특별자치도"],
+};
+/** 보기 글자에서 앞의 번호(①, 1., 1))와 띄어쓰기를 뺀다. */
+const bareOption = (option) => option.replace(/^\s*([①-⑳]|\d+[.)])\s*/, "").replace(/\s+/g, "");
+/** 주소의 첫 낱말로 시·도를 알아낸다(예: '경기 용인시 …', '서울특별시 …'). 모르면 null */
+function sidoOf(address) {
+  const first = (address ?? "").trim().split(/\s+/)[0] ?? "";
+  return Object.keys(SIDO).find((key) => SIDO[key].includes(first)) ?? null;
+}
+/** 생년월일(YYYY-MM-DD)로 오늘 기준 만 나이. 모르면 null */
+function ageOf(birth) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birth ?? "");
+  if (!match) return null;
+  const today = new Date();
+  const [year, month, day] = match.slice(1).map(Number);
+  return today.getFullYear() - year - (today.getMonth() + 1 < month || (today.getMonth() + 1 === month && today.getDate() < day) ? 1 : 0);
+}
+/** 연령대 보기 하나가 그 나이에 맞는지. '30대', '60대 이상', '20세 미만', '30~39세', '만 19세 이하' 등 */
+function ageFits(option, age) {
+  const text = bareOption(option);
+  // '20~30대'는 20대부터 30대까지(20~39세)다.
+  let match = /(\d+)(?:세|대)?[~∼-](\d+)(세|대)?/.exec(text);
+  if (match) return age >= Number(match[1]) && age <= Number(match[2]) + (match[3] === "대" ? 9 : 0);
+  match = /(\d+)대(이상|이하)?/.exec(text);
+  if (match) {
+    const decade = Number(match[1]);
+    if (match[2] === "이상") return age >= decade;
+    if (match[2] === "이하") return age < decade + 10;
+    return age >= decade && age < decade + 10;
+  }
+  match = /(\d+)세(이상|이하|미만|초과)/.exec(text);
+  if (match) {
+    const n = Number(match[1]);
+    return { 이상: age >= n, 이하: age <= n, 미만: age < n, 초과: age > n }[match[2]];
+  }
+  return false;
+}
+/**
+ * 성별·연령대·거주 시·도를 묻는 보기 질문이면 내 정보(성별, 생년월일, 주소)로 고른 보기. 정확히 하나만 맞을 때만, 아니면 null.
+ * 사용자는 확인 화면에서 바꿀 수 있다.
+ */
+function profileAnswer(question, profile) {
+  const options = question.options ?? [];
+  if (options.length === 0 || !profile) return null;
+  const label = question.label;
+  const only = (found) => (found.length === 1 ? found[0] : null);
+  if (/성별/.test(label) && profile.gender) {
+    const word = profile.gender === "male" ? "남" : "여";
+    return only(options.filter((option) => bareOption(option).startsWith(word)));
+  }
+  if (/연령|나이/.test(label)) {
+    const age = ageOf(profile.birth);
+    return age === null ? null : only(options.filter((option) => ageFits(option, age)));
+  }
+  if (/거주|사는 지역|살고 계신|사시는/.test(label)) {
+    const sido = sidoOf(profile.address);
+    if (!sido) return null;
+    // 시·도 이름과 같은 보기가 있으면 그것, 없으면 '수도권(서울·인천·경기)'처럼 그 시·도 이름이 든 보기가 하나일 때 그것
+    const exact = options.filter((option) => SIDO[sido].includes(bareOption(option)));
+    if (exact.length > 0) return only(exact);
+    return only(options.filter((option) => bareOption(option).includes(sido)));
+  }
+  return null;
 }
 
 /** 보기가 있는 질문마다 무작위로 고른 보기. 보기가 똑같은 질문들은 서로 다른 보기를 받는다. */
@@ -236,7 +335,7 @@ function render({ title, host, auto }) {
     ...auto.questions.map(({ id, label, hint, multiline, maxLength, options, optional, prefill }) => {
       const title = optional ? `${label} (선택)` : label;
       if (options) {
-        return element(
+        const node = element(
           "fieldset",
           { className: "question" },
           element("legend", { textContent: title }),
@@ -250,6 +349,8 @@ function render({ title, host, auto }) {
             ),
           ),
         );
+        node.dataset.id = id;
+        return node;
       }
       const input = element(multiline ? "textarea" : "input", { name: id, required: !optional, maxLength });
       if (prefill) input.dataset.prefill = prefill;
@@ -334,6 +435,7 @@ async function start() {
     renderPeople(event, people, submitted, selected, pick);
     renderProfile(event.fields, personOf());
     fillPrefills(personOf().profile);
+    fillProfileAnswers(event.auto.questions, personOf().profile);
     say(submitted.includes(key) ? "이 사람으로 이미 한 번 제출한 이벤트예요. 1인 1회라면 다시 응모하지 마세요." : "");
   }
   render(event);
@@ -490,11 +592,16 @@ async function startBulk() {
     );
     if (inputs.length === 0) return withPending(event, element("li", { className: "bulk-item" }, row));
     const skip = element("button", { type: "button", className: "bulk-skip", textContent: excluded.has(event.id) ? "다시 넣기" : "이번엔 빼기" });
+    // 보기가 있는 질문이 있으면 그 이벤트의 보기를 무작위로 고르는 버튼을 둔다.
+    const random = inputs.some((question) => question.options?.length > 0)
+      ? [element("button", { type: "button", className: "random bulk-random", textContent: "🎲 보기 무작위로 고르기", onclick: () => pickBulkRandomly([event]) })]
+      : [];
     const box = element(
       "div",
       { className: "bulk-inputs" },
       element("p", { className: "bulk-inputs-title", textContent: `✍️ 직접 답해 주세요 (${inputs.length}개)` }),
-      ...inputs.map((question) => questionInput(event, question)),
+      ...random,
+      ...inputs.map((question) => questionInput(event, question, profileAnswer(question, person.profile))),
       skip,
     );
     const item = element("li", { className: "bulk-item has-inputs" }, row, box);
@@ -546,11 +653,35 @@ async function startBulk() {
     };
     return item;
   }
+  /**
+   * 이 이벤트들에서 직접 답할 보기 질문을 무작위로 고른다. 다시 누르면 새로 고른다.
+   * 보기가 똑같은 질문들(예: 'SNS 3개 고르기')은 서로 다른 보기를 받는다(randomAnswers).
+   */
+  function pickBulkRandomly(list) {
+    for (const event of list) {
+      const questions = plans
+        .get(event.id)
+        .inputs.filter((question) => question.options?.length > 0 && !profileAnswer(question, person.profile));
+      for (const [id, value] of Object.entries(randomAnswers(questions))) {
+        const name = inputName(event, { id });
+        const radio = [...document.getElementsByName(name)].find((input) => input.value === value);
+        if (radio) radio.checked = true;
+        $("questions").querySelector(`.question[data-name="${CSS.escape(name)}"]`)?.classList.remove("todo");
+      }
+    }
+    say("보기를 무작위로 골랐어요. 확인하고 원하면 바꿔 주세요. 다시 누르면 새로 골라요.");
+  }
+
   const inputCount = events.filter((event) => plans.get(event.id).inputs.length > 0).length;
+  const choosing = events.filter((event) => plans.get(event.id).inputs.some((question) => question.options?.length > 0));
   $("questions").replaceChildren(
     element("h2", { textContent: "응모할 이벤트" }),
     ...(inputCount > 0
       ? [element("p", { className: "hint bulk-note", textContent: `✍️ 표시한 ${inputCount}건은 직접 답할 칸이 있어요. 답을 적거나 '이번엔 빼기'를 눌러 주세요.` })]
+      : []),
+    // 보기를 골라야 하는 이벤트가 둘 이상이면 한 번에 모두 무작위로 고르는 버튼도 둔다(뺀 이벤트는 빼고).
+    ...(choosing.length > 1
+      ? [element("button", { type: "button", className: "random", textContent: "🎲 모든 이벤트의 보기 무작위로 고르기", onclick: () => pickBulkRandomly(choosing.filter((event) => !excluded.has(event.id))) })]
       : []),
     element("ol", { className: "bulk-list" }, ...items),
   );
@@ -702,24 +833,27 @@ async function startBulk() {
 const inputName = (event, question) => `${event.id}|${question.id}`;
 
 /** 한 번에 응모 화면에서 사람이 답할 질문 하나: 보기가 있으면 고르기, 없으면 적는 칸 */
-function questionInput(event, { label, hint, multiline, maxLength, options, ...question }) {
+function questionInput(event, { label, hint, multiline, maxLength, options, ...question }, mine = null) {
   const name = inputName(event, question);
   let node;
   if (options?.length > 0) {
+    // mine: 내 정보로 고른 보기(성별·연령대·거주 지역). 미리 골라 두고, 무작위 고르기는 이 질문을 건드리지 않는다.
     node = element(
       "fieldset",
       { className: "question" },
       element("legend", { textContent: label }),
+      ...(mine ? [element("small", { className: "profile-note", textContent: "내 정보로 골랐어요" })] : []),
       element("small", { textContent: hint ?? "" }),
       ...options.map((option) =>
         element(
           "label",
           { className: "option" },
-          element("input", { type: "radio", name, value: option }),
+          element("input", { type: "radio", name, value: option, checked: option === mine }),
           element("span", { textContent: option }),
         ),
       ),
     );
+    if (mine) node.dataset.profile = mine;
   } else {
     const input = element(multiline ? "textarea" : "input", { name });
     if (maxLength) input.maxLength = maxLength;
