@@ -21571,4 +21571,1872 @@ export const CATALOG: CatalogEvent[] = [
     note: "12월 27일(일)까지. 용인시 홈페이지에 로그인(또는 휴대폰 본인인증)한 뒤 홈페이지 만족도 설문 10문항에 답하면, 300명을 추첨해 모바일상품권 1만 원권(CU 150명, GS25 150명)을 줘요. 당첨자는 12월 29일(화)에 문자로 알려 줘요.",
     verifiedAt: "2026-12-25"
   },
+  {
+    id: "arawoom-2026-squid-bumeok-chikmeok",
+    title: "아라움 후라이드 오징어 부먹 VS 찍먹 투표 이벤트",
+    host: "아라움",
+    url: "https://www.instagram.com/p/DhSJlqiny4P/",
+    prize: "아라움 후라이드 오징어 4종(오리지널·트러플·케이준·별톡떡볶이맛), 26명",
+    deadline: "2026-12-29",
+    announceDate: "2026-12-30",
+    method: "vote",
+    fields: [],
+    tasks: [
+      {
+        text: "인스타그램 @arawoom_official 팔로우",
+        url: "https://www.instagram.com/arawoom_official/"
+      },
+      {
+        text: "이벤트 게시물에 좋아요 누르기",
+        url: "https://www.instagram.com/p/DhSJlqiny4P/"
+      },
+      {
+        text: "댓글로 '부먹' 또는 '찍먹' 남기기(함께 먹을 친구를 태그하면 당첨 확률이 올라가요)",
+        url: "https://www.instagram.com/p/DhSJlqiny4P/"
+      }
+    ],
+    note: "12월 29일(화)까지. 아라움 인스타그램을 팔로우하고 게시물에 좋아요를 누른 뒤 댓글로 '부먹' 또는 '찍먹'을 남기면 26명을 뽑아 후라이드 오징어 4종을 줘요. 당첨자 발표는 12월 30일(수)이에요. 친구를 태그하면 당첨 확률이 올라가요.",
+    verifiedAt: "2026-12-25"
+  },
+  {
+    id: "autoinside-2026-niro-kona-comment",
+    title: "오토인사이드 니로 vs 코나 하이브리드 중고차 댓글 이벤트",
+    host: "오토인사이드 (유튜브 채널)",
+    url: "https://www.youtube.com/watch?v=FM_q_k9e3-E",
+    applyUrl: "https://naver.me/xll5D8Ci",
+    prize: "네이버페이 포인트 2만 원, 10명",
+    deadline: "2026-12-30",
+    deadlineTime: "23:30",
+    announceDate: "2027-01-06",
+    method: "comment",
+    fields: [],
+    tasks: [
+      {
+        text: "유튜브 '오토인사이드' 채널 구독하고 구독된 화면 캡처하기",
+        url: "https://www.youtube.com/@auto_inside_tv"
+      },
+      {
+        text: "영상에 '나라면 니로와 코나 중 어떤 차를 고를지와 그 이유'를 댓글로 달고 댓글 화면 캡처하기",
+        url: "https://www.youtube.com/watch?v=FM_q_k9e3-E"
+      },
+      {
+        text: "네이버 로그인 후 응모 폼에 캡처를 첨부해 제출하기",
+        url: "https://naver.me/xll5D8Ci"
+      }
+    ],
+    note: "12월 30일(수) 밤 11시 30분까지. 오토인사이드 유튜브를 구독하고, 영상에 니로·코나 중 고를 차와 이유를 댓글로 단 뒤 구독 화면과 댓글을 캡처해 네이버 폼으로 내면 10명을 뽑아 네이버페이 포인트 2만 원을 줘요. 당첨자 발표는 2027년 1월 6일(수)이에요. 폼은 네이버 로그인이 필요해요.",
+    verifiedAt: "2026-12-25"
+  },
+  {
+    id: "busanpa-2026-container-volume-quiz",
+    title: "부산항만공사 '부산항의 놀라운 기록을 맞혀라!' 퀴즈 이벤트",
+    host: "부산항만공사(BPA)",
+    url: "https://www.instagram.com/p/DhPQTP6jyHr/",
+    applyUrl: "https://form.naver.com/response/GbdMaxSstiu",
+    prize: "배스킨라빈스 싱글킹 아이스크림 20명(추첨)",
+    deadline: "2026-12-31",
+    announceDate: "2027-01-04",
+    method: "quiz",
+    fields: [],
+    tasks: [
+      {
+        text: "인스타그램 @busanportauthority 팔로우(또는 BPA 유튜브 구독)",
+        url: "https://www.instagram.com/busanportauthority/"
+      },
+      {
+        text: "이벤트 게시물에 좋아요 누르고 정답 댓글 달기",
+        url: "https://www.instagram.com/p/DhPQTP6jyHr/"
+      },
+      "팔로우(구독)·좋아요·댓글 화면 캡처하기",
+      {
+        text: "네이버 로그인 후 폼에 캡처를 첨부하고 정보 입력해 제출",
+        url: "https://form.naver.com/response/GbdMaxSstiu"
+      }
+    ],
+    answers: [
+      {
+        label: "정답 댓글",
+        text: "2,500만 TEU",
+        url: "https://www.instagram.com/p/DhPQTP6jyHr/"
+      }
+    ],
+    note: "12월 31일(목)까지. 부산항이 개항 이래 처음 돌파한 연간 컨테이너 물동량(O,OOO만 TEU)을 맞히는 퀴즈예요. 인스타그램 팔로우(또는 유튜브 구독) 후 게시물에 좋아요와 정답 댓글을 남기고, 네이버 폼에 인증 캡처와 정보를 내면 추첨으로 20명에게 배스킨라빈스 싱글킹을 줘요. 당첨자는 2027년 1월 4일(월)에 발표하고, 이름 일부와 휴대폰 번호 뒷자리가 공개돼요. 폼은 네이버 로그인이 필요해요.",
+    verifiedAt: "2026-12-25"
+  },
+  {
+    id: "fira-2026-sns-content-survey",
+    title: "한국수산자원공단 공식 SNS 콘텐츠 만족도 설문조사",
+    host: "한국수산자원공단(FIRA)",
+    url: "https://www.instagram.com/p/Dg9MkaHjwjg/",
+    applyUrl: "https://docs.google.com/forms/d/e/1FAIpQLScEd2wRZv07p-0UR0O0ubrRNfEkvxvEXkItsqRJkCCKVSPQxQ/viewform",
+    prize: "커피 쿠폰, 30명",
+    deadline: "2026-12-27",
+    announceDate: "",
+    method: "survey",
+    fields: [
+      "name",
+      "phone"
+    ],
+    tasks: [],
+    auto: {
+      questions: [
+        {
+          id: "gender",
+          label: "성별",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "① 남성",
+            "② 여성"
+          ],
+          personal: true
+        },
+        {
+          id: "age",
+          label: "연령대",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "① 10대",
+            "② 20대",
+            "③ 30대",
+            "④ 40대",
+            "⑤ 50대",
+            "⑥ 60대 이상"
+          ],
+          personal: true
+        },
+        {
+          id: "job",
+          label: "직업",
+          hint: "맞는 게 없으면 가장 가까운 것을 골라 주세요.",
+          maxLength: 20,
+          options: [
+            "① 초중고생",
+            "② 대학(원)생",
+            "③ 회사원",
+            "④ 전문직",
+            "⑤ 자영업(사업)",
+            "⑥ 전업주부"
+          ],
+          personal: true
+        },
+        {
+          id: "relation",
+          label: "한국수산자원공단(FIRA)과 관련이 있나요?",
+          hint: "직업에서 대학(원)생·회사원·전문직·자영업을 골랐을 때만 써요.",
+          maxLength: 20,
+          options: [
+            "① 관련 전공자이다.",
+            "② 관련 직업이다.",
+            "③ FIRA 직원이다.",
+            "④ 무관하다."
+          ],
+          personal: true
+        },
+        {
+          id: "region",
+          label: "사는 지역",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "① 서울·경기권",
+            "② 강원권",
+            "③ 충청권",
+            "④ 전라권",
+            "⑤ 경상권",
+            "⑥ 제주권/기타"
+          ],
+          personal: true
+        },
+        {
+          id: "know",
+          label: "한국수산자원공단(FIRA)을 알고 있나요?",
+          hint: "",
+          maxLength: 30,
+          options: [
+            "① 전혀 모른다./처음 들었다.",
+            "② 들어봤지만 잘 모른다.",
+            "③ 대략적으로 알고 있다.",
+            "④ 매우 잘 안다."
+          ],
+          personal: true
+        },
+        {
+          id: "abbr",
+          label: "FIRA의 약칭으로 알고 있는 것",
+          hint: "위에서 '전혀 모른다'가 아니면 이 답을 써요.",
+          maxLength: 20,
+          options: [
+            "① 피라(FIRA)",
+            "② 수산공단",
+            "③ 수산자원공단",
+            "④ 한수단"
+          ]
+        },
+        {
+          id: "abbrPref",
+          label: "FIRA의 약칭 중 가장 좋은 것",
+          hint: "위에서 '전혀 모른다'가 아니면 이 답을 써요.",
+          maxLength: 20,
+          options: [
+            "① 피라(FIRA)",
+            "② 수산공단",
+            "③ 수산자원공단",
+            "④ 한수단",
+            "⑤ 기타(직접입력)"
+          ]
+        },
+        {
+          id: "firstRoute",
+          label: "FIRA를 처음 알게 된 경로",
+          hint: "위에서 '전혀 모른다'가 아니면 이 답을 써요.",
+          maxLength: 40,
+          options: [
+            "① 언론보도(신문, 방송, 인터넷 기사 등)를 통해",
+            "② 기관 홈페이지를 통해",
+            "③ 기관 SNS를 통해",
+            "④ 기관 간행물을 통해",
+            "⑤ 지인을 통해"
+          ],
+          personal: true
+        },
+        {
+          id: "newsRoute",
+          label: "FIRA 소식을 접하는 경로",
+          hint: "위에서 '전혀 모른다'가 아니면 이 답을 써요. 폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 40,
+          options: [
+            "① 언론보도(신문, 방송, 인터넷 기사 등)를 통해",
+            "② 기관 홈페이지를 통해",
+            "③ 기관 SNS를 통해",
+            "④ 기관 간행물(인쇄물, 소식지 등)을 통해",
+            "⑥ 지인을 통해"
+          ],
+          personal: true
+        },
+        {
+          id: "role",
+          label: "FIRA가 하는 일로 알고 있는 것",
+          hint: "위에서 '전혀 모른다'가 아니면 이 답을 써요.",
+          maxLength: 30,
+          options: [
+            "① 바다숲 조성",
+            "② 산란서식장 조성",
+            "③ 총허용어획량(TAC)관리",
+            "④ 국제옵서버 운영"
+          ]
+        },
+        {
+          id: "search",
+          label: "포털에서 FIRA를 찾는다면 검색할 단어",
+          hint: "",
+          maxLength: 20,
+          options: [
+            "① FIRA",
+            "② 수산공단",
+            "③ 수산자원공단",
+            "④ 한국수산자원공단"
+          ]
+        },
+        {
+          id: "interest",
+          label: "수산자원에 대한 관심도",
+          hint: "",
+          maxLength: 20,
+          options: [
+            "① 매우 관심이 많다.",
+            "② 어느 정도 관심이 있다.",
+            "③ 보통이다.",
+            "④ 관심이 없다.",
+            "⑤ 전혀 관심이 없다."
+          ],
+          personal: true
+        },
+        {
+          id: "snsSeen",
+          label: "FIRA 공식 SNS 채널을 본 적이 있나요?",
+          hint: "'아니오'면 아래 채널 질문은 폼에 나오지 않아요. 구독 질문도 '아니오'로 골라 두면 돼요.",
+          maxLength: 30,
+          options: [
+            "① 네, 접해본 적이 있습니다.",
+            "② 아니오, 접해본 적 없습니다."
+          ],
+          personal: true
+        },
+        {
+          id: "channelRoute",
+          label: "FIRA 공식 채널을 알게 된 경로",
+          hint: "SNS를 본 적 있다고 답했을 때만 써요.",
+          maxLength: 30,
+          options: [
+            "① SNS 피드",
+            "② 네이버 등 포털사이트",
+            "③ 이벤트 참여",
+            "④ 지인 및 친구",
+            "⑤ 홈페이지"
+          ],
+          personal: true
+        },
+        {
+          id: "snsSat",
+          label: "FIRA 공식 SNS 전반 만족도",
+          hint: "SNS를 본 적 있다고 답했을 때만 써요.",
+          maxLength: 10,
+          options: [
+            "① 매우 만족",
+            "② 만족",
+            "③ 보통",
+            "④ 불만족",
+            "⑤ 매우 불만족"
+          ]
+        },
+        {
+          id: "blogSub",
+          label: "FIRA 공식 블로그를 구독 중인가요?",
+          hint: "SNS를 본 적 있다고 답했을 때만 써요.",
+          maxLength: 30,
+          options: [
+            "① 예, 구독 중입니다.",
+            "② 아니오, 미구독 중입니다."
+          ],
+          personal: true
+        },
+        {
+          id: "blogImportant",
+          label: "기관 공식 채널(블로그)을 구독할 때 중요하게 보는 것",
+          hint: "블로그을(를) 구독 중이라고 답했을 때만 써요. 그때는 꼭 답해요(비우면 응모가 멈춰요). 폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 40,
+          options: [
+            "① 세련된 블로그 스킨",
+            "② 대중들을 위한 다양한 정보(여행, 요리, 유래 등)",
+            "③ 잘 알지 못했던 전문적인 내용",
+            "④ 알기 쉽게 전달되는 글과 사진",
+            "⑤ 파워블로거 인플루언서 협업",
+            "⑥ 다양한 이벤트"
+          ],
+          optional: true
+        },
+        {
+          id: "blogWant",
+          label: "블로그에서 더 다뤘으면 하는 콘텐츠",
+          hint: "블로그을(를) 구독 중이라고 답했을 때만 써요. 그때는 꼭 답해요(비우면 응모가 멈춰요). 폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 40,
+          options: [
+            "① 대중들을 위한 다양한 정보(여행, 요리 등)",
+            "② 깊이 있고 전문적인 수산자원 정보",
+            "③ 파워블로거 인플루언서 협업",
+            "④ 다양한 이벤트"
+          ],
+          optional: true
+        },
+        {
+          id: "blogMemory",
+          label: "블로그 콘텐츠 중 가장 기억에 남는 것",
+          hint: "블로그을(를) 구독 중이라고 답했을 때만 써요. 그때는 꼭 답해요(비우면 응모가 멈춰요).",
+          maxLength: 300,
+          optional: true
+        },
+        {
+          id: "blogSat",
+          label: "블로그 전반 만족도",
+          hint: "블로그을(를) 구독 중이라고 답했을 때만 써요. 그때는 꼭 답해요(비우면 응모가 멈춰요).",
+          maxLength: 10,
+          options: [
+            "① 매우 만족",
+            "② 만족",
+            "③ 보통",
+            "④ 불만족",
+            "⑤ 매우 불만족"
+          ],
+          optional: true
+        },
+        {
+          id: "blogUnsat",
+          label: "블로그에서 불만족스러운 점",
+          hint: "블로그 만족도에서 '불만족'이나 '매우 불만족'을 골랐을 때만 써요. 그때는 꼭 적어요.",
+          maxLength: 300,
+          optional: true
+        },
+        {
+          id: "fbSub",
+          label: "FIRA 공식 페이스북을 구독 중인가요?",
+          hint: "SNS를 본 적 있다고 답했을 때만 써요.",
+          maxLength: 30,
+          options: [
+            "① 예, 구독 중입니다.",
+            "② 아니오, 미구독 중입니다."
+          ],
+          personal: true
+        },
+        {
+          id: "fbLike",
+          label: "페이스북에서 만족스러운 점",
+          hint: "페이스북을(를) 구독 중이라고 답했을 때만 써요. 그때는 꼭 답해요(비우면 응모가 멈춰요). 폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 40,
+          options: [
+            "① 보기 쉬운 카드뉴스",
+            "② 다양한 수산자원에 대한 정보",
+            "③ 기관의 소식",
+            "④ 마스코트를 활용한 웹툰",
+            "⑤ 다양한 이벤트"
+          ],
+          optional: true
+        },
+        {
+          id: "fbMemory",
+          label: "페이스북 콘텐츠 중 가장 기억에 남는 것",
+          hint: "페이스북을(를) 구독 중이라고 답했을 때만 써요. 그때는 꼭 답해요(비우면 응모가 멈춰요).",
+          maxLength: 300,
+          optional: true
+        },
+        {
+          id: "fbWant",
+          label: "페이스북에서 더 다뤘으면 하는 콘텐츠",
+          hint: "페이스북을(를) 구독 중이라고 답했을 때만 써요. 그때는 꼭 답해요(비우면 응모가 멈춰요). 폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 40,
+          options: [
+            "① 대중들을 위한 다양한 정보(여행, 요리, 유래 등)",
+            "② 다양한 수산자원에 대한 정보",
+            "③ 기관의 소식",
+            "④ 마스코트를 활용한 웹툰",
+            "⑤ 다양한 이벤트"
+          ],
+          optional: true
+        },
+        {
+          id: "fbSat",
+          label: "페이스북 전반 만족도",
+          hint: "페이스북을(를) 구독 중이라고 답했을 때만 써요. 그때는 꼭 답해요(비우면 응모가 멈춰요).",
+          maxLength: 10,
+          options: [
+            "① 매우 만족",
+            "② 만족",
+            "③ 보통",
+            "④ 불만족",
+            "⑤ 매우 불만족"
+          ],
+          optional: true
+        },
+        {
+          id: "fbUnsat",
+          label: "페이스북에서 불만족스러운 점",
+          hint: "페이스북 만족도에서 '불만족'이나 '매우 불만족'을 골랐을 때만 써요. 그때는 꼭 적어요.",
+          maxLength: 300,
+          optional: true
+        },
+        {
+          id: "igSub",
+          label: "FIRA 공식 인스타그램을 구독(팔로우) 중인가요?",
+          hint: "SNS를 본 적 있다고 답했을 때만 써요.",
+          maxLength: 30,
+          options: [
+            "① 예, 구독 중입니다.",
+            "② 아니오, 미구독 중입니다."
+          ],
+          personal: true
+        },
+        {
+          id: "igLike",
+          label: "인스타그램에서 만족스러운 점",
+          hint: "인스타그램을(를) 구독 중이라고 답했을 때만 써요. 그때는 꼭 답해요(비우면 응모가 멈춰요). 폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 40,
+          options: [
+            "① 한눈에 알아보기 쉽고 깔끔한 피드",
+            "② 대중들을 위한 다양한 정보(여행, 요리, 유래 등)",
+            "③ 다양한 수산자원에 대한 정보",
+            "④ 다양한 릴스",
+            "⑤ 마스코트를 활용한 웹툰",
+            "⑥ 인플루언서 활용한 콘텐츠",
+            "⑦ 다양한 이벤트"
+          ],
+          optional: true
+        },
+        {
+          id: "igMemory",
+          label: "인스타그램 콘텐츠 중 가장 기억에 남는 것",
+          hint: "인스타그램을(를) 구독 중이라고 답했을 때만 써요. 그때는 꼭 답해요(비우면 응모가 멈춰요).",
+          maxLength: 300,
+          optional: true
+        },
+        {
+          id: "igWant",
+          label: "인스타그램에서 더 다뤘으면 하는 콘텐츠",
+          hint: "인스타그램을(를) 구독 중이라고 답했을 때만 써요. 그때는 꼭 답해요(비우면 응모가 멈춰요). 폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 40,
+          options: [
+            "① 대중들을 위한 다양한 정보(여행, 요리, 유래 등)",
+            "② 다양한 수산자원에 대한 정보",
+            "③ 다양한 릴스",
+            "④ 마스코트를 활용한 웹툰",
+            "⑤ 인플루언서 활용한 콘텐츠",
+            "⑥ 다양한 이벤트"
+          ],
+          optional: true
+        },
+        {
+          id: "igSat",
+          label: "인스타그램 전반 만족도",
+          hint: "인스타그램을(를) 구독 중이라고 답했을 때만 써요. 그때는 꼭 답해요(비우면 응모가 멈춰요).",
+          maxLength: 10,
+          options: [
+            "① 매우 만족",
+            "② 만족",
+            "③ 보통",
+            "④ 불만족",
+            "⑤ 매우 불만족"
+          ],
+          optional: true
+        },
+        {
+          id: "igUnsat",
+          label: "인스타그램에서 불만족스러운 점",
+          hint: "인스타그램 만족도에서 '불만족'이나 '매우 불만족'을 골랐을 때만 써요. 그때는 꼭 적어요.",
+          maxLength: 300,
+          optional: true
+        },
+        {
+          id: "ytSub",
+          label: "FIRA 공식 유튜브를 구독 중인가요?",
+          hint: "SNS를 본 적 있다고 답했을 때만 써요.",
+          maxLength: 30,
+          options: [
+            "① 예, 구독 중입니다.",
+            "② 아니오, 미구독 중입니다."
+          ],
+          personal: true
+        },
+        {
+          id: "ytLike",
+          label: "유튜브에서 만족스러운 점",
+          hint: "유튜브을(를) 구독 중이라고 답했을 때만 써요. 그때는 꼭 답해요(비우면 응모가 멈춰요). 폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 40,
+          options: [
+            "① 대중들이 궁금해 하는 다양한 정보",
+            "② 다양한 수산자원에 대한 정보",
+            "③ 직원을 활용한 예능 토크",
+            "④ 다양한 기관 행사 소식",
+            "⑤ 전문적인 정보"
+          ],
+          optional: true
+        },
+        {
+          id: "ytMemory",
+          label: "유튜브 콘텐츠 중 가장 기억에 남는 것",
+          hint: "유튜브을(를) 구독 중이라고 답했을 때만 써요. 그때는 꼭 답해요(비우면 응모가 멈춰요).",
+          maxLength: 300,
+          optional: true
+        },
+        {
+          id: "ytWant",
+          label: "유튜브에서 더 다뤘으면 하는 콘텐츠",
+          hint: "유튜브을(를) 구독 중이라고 답했을 때만 써요. 그때는 꼭 답해요(비우면 응모가 멈춰요). 폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 40,
+          options: [
+            "① 일반인들이 궁금해 하는 다양한 정보",
+            "② 다양한 수산자원에 대한 정보",
+            "③ 직원을 활용한 예능 토크",
+            "④ 현업에 종사하는 관련 종사자들의 현장 이야기",
+            "⑤ 인플루언서 협업",
+            "⑥ 다양한 기관 행사 소식",
+            "⑦ 전문적인 정보"
+          ],
+          optional: true
+        },
+        {
+          id: "ytSat",
+          label: "유튜브 전반 만족도",
+          hint: "유튜브을(를) 구독 중이라고 답했을 때만 써요. 그때는 꼭 답해요(비우면 응모가 멈춰요).",
+          maxLength: 10,
+          options: [
+            "① 매우 만족",
+            "② 만족",
+            "③ 보통",
+            "④ 불만족",
+            "⑤ 매우 불만족"
+          ],
+          optional: true
+        },
+        {
+          id: "ytUnsat",
+          label: "유튜브에서 불만족스러운 점",
+          hint: "유튜브 만족도에서 '불만족'이나 '매우 불만족'을 골랐을 때만 써요. 그때는 꼭 적어요.",
+          maxLength: 300,
+          optional: true
+        },
+        {
+          id: "prefer",
+          label: "좋아하는 콘텐츠 종류",
+          hint: "폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 20,
+          options: [
+            "① 카드뉴스(이미지)",
+            "② 영상(롱폼/숏폼)",
+            "③ 원고(블로그)",
+            "④ 웹툰"
+          ]
+        },
+        {
+          id: "important",
+          label: "기관 공식 채널을 구독할 때 중요하게 보는 것",
+          hint: "폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 40,
+          options: [
+            "① 나에게 도움이 되는 유익한 정보인가",
+            "② 디자인(또는 캐릭터)이 예쁜가",
+            "③ 공감이 많이 되는가",
+            "④ 이벤트를 자주 하는가",
+            "⑤ 내가 자주 접하는 채널이 있는가",
+            "⑥ 내가 좋아하는 유형의 콘텐츠가 많은가",
+            "⑦ 내가 관심있는 분야의 기관(기업)인가",
+            "⑧ 크게 신경 쓰지 않는다."
+          ]
+        },
+        {
+          id: "opinion",
+          label: "더 나은 FIRA 공식 채널을 위한 의견",
+          hint: "짧게 적어도 돼요. 이름·연락처 같은 개인정보는 적지 말아 주세요.",
+          multiline: true,
+          maxLength: 1000
+        }
+      ],
+      consents: [
+        {
+          label: "한국수산자원공단의 개인정보 활용에 동의해요",
+          detail: "폼 첫 화면의 '동의 합니다.'에 체크해요. 이름과 연락처를 받아요. 동의하지 않으면 만족도 조사에 참여할 수 없어요."
+        }
+      ],
+      recipe: {
+        url: "https://docs.google.com/forms/d/e/1FAIpQLScEd2wRZv07p-0UR0O0ubrRNfEkvxvEXkItsqRJkCCKVSPQxQ/viewform",
+        pages: [
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "개인정보 활용에 동의하지 않으면 콘텐츠 만족도 조사에 참여하실 수 없습니다."
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[879085965,\"]",
+                value: "text:동의 합니다."
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "연락처(-제외 후 입력해 주세요.)"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[1553291973,\"]",
+                value: "profile.name"
+              },
+              {
+                selector: "[data-params*=\"[2121438768,\"]",
+                value: "profile.phone"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "Q3. 귀하의 직업은?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[2068837581,\"]",
+                value: "answer.gender"
+              },
+              {
+                selector: "[data-params*=\"[787330931,\"]",
+                value: "answer.age"
+              },
+              {
+                selector: "[data-params*=\"[1058589407,\"]",
+                value: "answer.job"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "Q3-1. 귀하는 한국수산자원공단(FIRA)과 관련이 있나요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[1154719221,\"]",
+                value: "answer.relation"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "Q4. 귀하의 거주지역은 어디인가요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[851735177,\"]",
+                value: "answer.region"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "Q1. 한국수산자원공단(FIRA)을 알고 있나요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[440855280,\"]",
+                value: "answer.know"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "Q1-1. 한국수산자원공단(FIRA)의 약칭을 어떤 것으로 인지하고 있나요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[1033358786,\"]",
+                value: "answer.abbr"
+              },
+              {
+                selector: "[data-params*=\"[1033325548,\"]",
+                value: "answer.abbrPref"
+              },
+              {
+                selector: "[data-params*=\"[756783232,\"]",
+                value: "answer.firstRoute"
+              },
+              {
+                selector: "[data-params*=\"[1980808077,\"]",
+                value: "answer.newsRoute"
+              },
+              {
+                selector: "[data-params*=\"[1971686386,\"]",
+                value: "answer.role"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "Q3. 귀하의 수산자원에 대한 관심도는 어느 정도인가요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[1116849186,\"]",
+                value: "answer.search"
+              },
+              {
+                selector: "[data-params*=\"[1518296740,\"]",
+                value: "answer.interest"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "공식 SNS 채널을 접해본 적이 있나요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[2021306581,\"]",
+                value: "answer.snsSeen"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "Q1-1. 한국수산자원공단(FIRA) 공식 채널은 어떤 경로를 통해 알게 되었나요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[1420166834,\"]",
+                value: "answer.channelRoute"
+              },
+              {
+                selector: "[data-params*=\"[470089221,\"]",
+                value: "answer.snsSat"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "공식 블로그 채널을 구독 중인가요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[1449966564,\"]",
+                value: "answer.blogSub"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "공식 블로그 콘텐츠 중 가장 기억에 남는 건 무엇인가요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[543010416,\"]",
+                value: "answer.blogImportant",
+                optional: true
+              },
+              {
+                selector: "[data-params*=\"[1642767053,\"]",
+                value: "answer.blogWant",
+                optional: true
+              },
+              {
+                selector: "[data-params*=\"[224408203,\"]",
+                value: "answer.blogMemory",
+                optional: true
+              },
+              {
+                selector: "[data-params*=\"[1925583981,\"]",
+                value: "answer.blogSat",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "공식 블로그에 대해 어떤 점이 불만족스럽나요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[1151952964,\"]",
+                value: "answer.blogUnsat",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "공식 페이스북 채널을 구독 중인가요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[709696860,\"]",
+                value: "answer.fbSub"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "공식 페이스북 콘텐츠 중 가장 기억에 남는 건 무엇인가요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[1291744360,\"]",
+                value: "answer.fbLike",
+                optional: true
+              },
+              {
+                selector: "[data-params*=\"[934122044,\"]",
+                value: "answer.fbMemory",
+                optional: true
+              },
+              {
+                selector: "[data-params*=\"[452660428,\"]",
+                value: "answer.fbWant",
+                optional: true
+              },
+              {
+                selector: "[data-params*=\"[1816485014,\"]",
+                value: "answer.fbSat",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "공식 페이스북에 대해 어떤 점이 불만족스럽나요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[1899855850,\"]",
+                value: "answer.fbUnsat",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "공식 인스타그램 채널을 구독 중인가요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[1214298268,\"]",
+                value: "answer.igSub"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "공식 인스타그램 콘텐츠 중 가장 기억에 남는 건 무엇인가요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[2111625408,\"]",
+                value: "answer.igLike",
+                optional: true
+              },
+              {
+                selector: "[data-params*=\"[1587063330,\"]",
+                value: "answer.igMemory",
+                optional: true
+              },
+              {
+                selector: "[data-params*=\"[315022489,\"]",
+                value: "answer.igWant",
+                optional: true
+              },
+              {
+                selector: "[data-params*=\"[1366461713,\"]",
+                value: "answer.igSat",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "공식 인스타그램에 대해 어떤 점이 불만족스럽나요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[2031907976,\"]",
+                value: "answer.igUnsat",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "공식 유튜브 채널을 구독 중인가요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[120989474,\"]",
+                value: "answer.ytSub"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "공식 유튜브 콘텐츠 중 가장 기억에 남는 건 무엇인가요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[820899958,\"]",
+                value: "answer.ytLike",
+                optional: true
+              },
+              {
+                selector: "[data-params*=\"[1401977489,\"]",
+                value: "answer.ytMemory",
+                optional: true
+              },
+              {
+                selector: "[data-params*=\"[1331399402,\"]",
+                value: "answer.ytWant",
+                optional: true
+              },
+              {
+                selector: "[data-params*=\"[70990757,\"]",
+                value: "answer.ytSat",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "공식 유튜브에 대해 어떤 점이 불만족스럽나요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[888436600,\"]",
+                value: "answer.ytUnsat",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          }
+        ],
+        form: "#mG61Hd",
+        expect: [
+          {
+            selector: "[role=listitem]",
+            text: "Q1. 귀하는 어떤 종류의 콘텐츠를 선호하나요?"
+          },
+          {
+            selector: "[role=listitem]",
+            text: "더욱 나은 공식 채널을 위한 소중한 의견을 작성 바랍니다."
+          }
+        ],
+        fields: [
+          {
+            selector: "[data-params*=\"[1978830897,\"]",
+            value: "answer.prefer"
+          },
+          {
+            selector: "[data-params*=\"[240617282,\"]",
+            value: "answer.important"
+          },
+          {
+            selector: "[data-params*=\"[943986971,\"]",
+            value: "answer.opinion"
+          }
+        ],
+        checks: [],
+        submit: {
+          selector: "[role=button]",
+          text: "제출"
+        },
+        done: {
+          selector: "body",
+          text: "응답이 기록되었습니다"
+        }
+      }
+    },
+    note: "12월 27일(일)까지. 한국수산자원공단 공식 SNS(블로그·페이스북·인스타그램·유튜브) 콘텐츠 만족도 설문에 답하고 이름·연락처를 남기면 30명을 뽑아 커피 쿠폰을 줘요. 구독 중인 채널이 많을수록 질문이 늘어요.",
+    verifiedAt: "2026-12-26"
+  },
+  {
+    id: "gpyouth-2026-online-channel-survey-2",
+    title: "2026년도 군포시청소년재단 온라인 소통채널 2차 만족도 조사",
+    host: "군포시청소년재단",
+    url: "https://www.instagram.com/p/Dg9iZn2zFr5/",
+    applyUrl: "https://docs.google.com/forms/d/e/1FAIpQLSdD2wJFjaMRCBYGZ_iV0GRqnH9alv7943j5bpcsoavk7TjopQ/viewform",
+    prize: "모바일 온누리상품권 1만 원권, 30명",
+    deadline: "2026-12-27",
+    announceDate: "",
+    method: "survey",
+    fields: [
+      "name",
+      "phone"
+    ],
+    tasks: [
+      {
+        text: "설문 폼에서 개인정보 동의 후 설문 작성·제출",
+        url: "https://docs.google.com/forms/d/e/1FAIpQLSdD2wJFjaMRCBYGZ_iV0GRqnH9alv7943j5bpcsoavk7TjopQ/viewform"
+      }
+    ],
+    note: "12월 27일(일)까지. 청소년·청년·학부모·시민 누구나 참여할 수 있어요. 재단 홈페이지·SNS 만족도 설문(약 20문항)에 답하고 이름·휴대전화번호를 남기면 30명을 뽑아 모바일 온누리상품권 1만 원권을 줘요. 당첨자는 재단 홈페이지와 SNS에서 발표해요.",
+    verifiedAt: "2026-12-26"
+  },
+  {
+    id: "kiat-2026-itube-shortform-code-quiz",
+    title: "KIAT i-Tube 숏폼 암호 퀴즈 이벤트",
+    host: "한국산업기술진흥원(KIAT)",
+    url: "https://www.instagram.com/p/DhSMCGxkyok/",
+    applyUrl: "https://forms.gle/LviGqS6xvvnCm9N68",
+    prize: "투썸플레이스 스초생 케이크 10명, 올리브영 기프트카드 1만 원권 20명",
+    deadline: "2026-12-29",
+    announceDate: "2026-12-30",
+    method: "quiz",
+    fields: [
+      "instagram"
+    ],
+    tasks: [
+      {
+        text: "인스타그램 @kiat.or.kr 팔로우하기",
+        url: "https://www.instagram.com/kiat.or.kr/"
+      },
+      {
+        text: "이벤트 게시물에 좋아요 누르기",
+        url: "https://www.instagram.com/p/DhSMCGxkyok/"
+      },
+      {
+        text: "구글 로그인 후 구글폼에 들어가 숏폼 세 편 보기",
+        url: "https://forms.gle/LviGqS6xvvnCm9N68"
+      },
+      "Q1 전자현미경으로 확대한 물체는?(① 달 표면 ② 피부 ③ 반도체) Q2 수조 벽을 따라 늘어선 장비 이름은?(① 조류기 ② 조파기 ③ 송풍기) Q3 AI 음성인식 실험에서 세 번째로 나온 목소리는?(① 여학생 ② 아이 ③ 성인남자) 정답 번호를 순서대로 붙여 세 자리 암호 만들기",
+      {
+        text: "세 자리 암호를 이벤트 게시물 댓글로 남기기",
+        url: "https://www.instagram.com/p/DhSMCGxkyok/"
+      },
+      "내 인스타그램 아이디와 댓글이 함께 보이게 캡처하기",
+      {
+        text: "구글폼에 캡처·암호·참여자 정보를 넣고 제출하기",
+        url: "https://forms.gle/LviGqS6xvvnCm9N68"
+      }
+    ],
+    note: "12월 29일(화)까지. KIAT 인스타그램을 팔로우하고 게시물에 좋아요를 누른 뒤, 구글폼에서 숏폼 세 편을 보고 세 문제의 정답 번호를 이은 세 자리 암호를 댓글로 남겨요. 아이디와 댓글이 보이는 캡처를 암호·연락처와 함께 구글폼에 내면 응모 완료예요. 세 문제를 다 맞힌 사람 중 추첨으로 투썸플레이스 스초생 케이크 10명, 올리브영 1만 원권 20명에게 줘요(경품은 무작위). 당첨자는 12월 30일(수)에 발표해요. 비공개 계정은 참여하기 어렵고, 폼은 구글 로그인이 필요해요.",
+    verifiedAt: "2026-12-25"
+  },
+  {
+    id: "kiat-2026-jeokgi-s3-ep1-quiz",
+    title: "적기적소 시즌3 오픈 기념 퀴즈 이벤트",
+    host: "한국산업기술진흥원(KIAT)",
+    url: "https://www.instagram.com/p/DhSOk74k6Tp/",
+    applyUrl: "https://forms.gle/ZdFq2dQR17qmAsXXA",
+    prize: "신세계 상품권 5만 원권 3명, 배스킨라빈스 쿼터 아이스크림 10명, 배달의민족 상품권 1만 원권 20명",
+    deadline: "2026-12-29",
+    announceDate: "2026-12-30",
+    method: "quiz",
+    fields: [],
+    tasks: [
+      {
+        text: "KIAT 유튜브 채널 구독하기",
+        url: "https://www.youtube.com/@KIAT"
+      },
+      {
+        text: "적기적소 시즌3 1화에 좋아요 누르기",
+        url: "https://youtu.be/OW5zsexfeDg"
+      },
+      {
+        text: "1화 영상에 퀴즈 정답과 응원 댓글 남기기",
+        url: "https://youtu.be/OW5zsexfeDg"
+      },
+      {
+        text: "구글 로그인 후 구글폼으로 응모하기",
+        url: "https://forms.gle/ZdFq2dQR17qmAsXXA"
+      }
+    ],
+    answers: [
+      {
+        label: "퀴즈 정답 (전북 '5극3특' 성장엔진 – 라이드플럭스를 도운 산업부·KIAT 사업)",
+        text: "① 첨단로봇파운드리 – 자동차산업기술개발사업"
+      }
+    ],
+    note: "12월 29일(화)까지. KIAT 유튜브를 구독하고 적기적소 시즌3 1화에 좋아요를 누른 뒤, 영상에 퀴즈 정답과 응원 댓글을 남기고 구글폼으로 응모해요. 맞힌 사람 중 추첨으로 신세계 상품권 5만 원권 3명, 배스킨라빈스 쿼터 10명, 배달의민족 1만 원권 20명에게 줘요. 당첨자는 12월 30일(수)에 발표해요. 폼은 구글 로그인이 필요해요.",
+    verifiedAt: "2026-12-25"
+  },
+  {
+    id: "kopo-2026-christmas-sock-poly",
+    title: "크리스마스 EVENT! 양말 속에 숨은 폴리를 찾아라!",
+    host: "한국폴리텍대학",
+    url: "https://www.instagram.com/p/DhOxWYJDxLX/",
+    applyUrl: "https://naver.me/FuNdmIQA",
+    prize: "메가MGC커피 5,000원 기프티콘 40명",
+    deadline: "2026-12-29",
+    announceDate: "",
+    method: "quiz",
+    fields: [
+      "instagram"
+    ],
+    tasks: [
+      {
+        text: "인스타그램 @korea_polytechnics 팔로우하기",
+        url: "https://www.instagram.com/korea_polytechnics/"
+      },
+      {
+        text: "이벤트 게시물에 좋아요 누르기",
+        url: "https://www.instagram.com/p/DhOxWYJDxLX/"
+      },
+      {
+        text: "영상을 보고 폴리가 숨은 양말 번호를 댓글로 남기기",
+        url: "https://www.instagram.com/p/DhOxWYJDxLX/"
+      },
+      "댓글 참여 화면 캡처하기",
+      {
+        text: "네이버 로그인 후 네이버폼에 캡처를 올리고 제출하기",
+        url: "https://naver.me/FuNdmIQA"
+      }
+    ],
+    note: "12월 29일(화)까지. 한국폴리텍대학 인스타그램을 팔로우하고 게시물에 좋아요를 누른 뒤, 영상 속 뒤섞이는 양말 중 폴리가 숨은 양말 번호를 댓글로 남기고 그 캡처를 네이버폼에 내요. 맞힌 사람 중 40명에게 메가MGC커피 5,000원 기프티콘을 줘요. 폼은 네이버 로그인이 필요해요.",
+    verifiedAt: "2026-12-25"
+  },
+  {
+    id: "korad-2026-winter-kakao-friend",
+    title: "청정누리 겨울맞이 미리친구 이벤트",
+    host: "한국원자력환경공단(KORAD)",
+    url: "https://www.instagram.com/p/DhPQBOgCcf3/",
+    applyUrl: "https://naver.me/xy7mAXuW",
+    prize: "투썸플레이스 아이스 아메리카노(R) 기프티콘 40명",
+    deadline: "2026-12-28",
+    announceDate: "",
+    method: "signup",
+    fields: [],
+    tasks: [
+      "카카오톡에서 '한국원자력환경공단' 채널을 찾아 채널 추가하기",
+      "채널 추가 때 온 웰컴 메시지를 날짜가 보이게 캡처하기",
+      {
+        text: "네이버 로그인 후 네이버폼에 캡처를 올리고 제출하기",
+        url: "https://naver.me/xy7mAXuW"
+      }
+    ],
+    note: "12월 28일(월)까지. 한국원자력환경공단 카카오톡 채널을 새로 추가하고, 날짜가 보이는 웰컴 메시지 캡처를 네이버폼에 올리면 추첨으로 40명에게 투썸플레이스 아이스 아메리카노(R)를 줘요. 12월에 새로 추가한 친구만 인정되고, 이미 친구인 사람은 참여할 수 없어요. 당첨자 발표 없이 웹진 겨울호가 나온 뒤 기프티콘을 개별로 보내요. 그때 채널을 차단해 두면 당첨에서 빠져요. 폼은 네이버 로그인이 필요해요.",
+    verifiedAt: "2026-12-25"
+  },
+  {
+    id: "koreahana-2026-youtube-subscriber-survey",
+    title: "남북하나재단 '친절한 하나씨' 유튜브 구독자 만족도 조사 이벤트",
+    host: "남북하나재단",
+    url: "https://www.instagram.com/p/DhPQG5dBJrU/",
+    applyUrl: "https://form.naver.com/response/9salijqHqxh",
+    prize: "한국금거래소 골드바 1.875g 1명, 네이버페이 포인트 5천 원 100명",
+    deadline: "2026-12-27",
+    announceDate: "2026-12-31",
+    method: "survey",
+    fields: [
+      "name",
+      "phone"
+    ],
+    tasks: [
+      {
+        text: "유튜브 '친절한 하나씨(남북하나재단)' 채널 구독",
+        url: "https://www.youtube.com/@NKRF2013"
+      },
+      {
+        text: "'구독중' 표시가 보이는 화면 캡처",
+        url: "https://www.youtube.com/@NKRF2013"
+      },
+      {
+        text: "네이버 로그인 후 설문 폼에 캡처를 첨부하고 설문 제출",
+        url: "https://form.naver.com/response/9salijqHqxh"
+      }
+    ],
+    note: "12월 27일(일)까지. 유튜브 '친절한 하나씨' 채널을 구독하고, '구독중'이 보이는 화면을 캡처해 네이버 폼 설문에 첨부해 내면 101명을 뽑아요. 골드바 1.875g 1명, 네이버페이 포인트 5천 원 100명이에요. 폼은 네이버 로그인이 필요해요. 발표일(12월 31일(목))까지 구독을 유지해야 당첨돼요.",
+    verifiedAt: "2026-12-26"
+  },
+  {
+    id: "koroad-2026-traffic-safety-brag-comment",
+    title: "한국도로교통공단 [교통안전 자화자찬] 댓글 이벤트",
+    host: "한국도로교통공단",
+    url: "https://www.instagram.com/p/DhO0pkOFtYG/",
+    prize: "모바일 편의점 상품권 1만 원권, 40명(무작위 추첨)",
+    deadline: "2026-12-27",
+    announceDate: "2026-12-29",
+    method: "comment",
+    fields: [],
+    tasks: [
+      {
+        text: "인스타그램 @koroad_official 팔로우(안 하면 응모로 인정되지 않아요)",
+        url: "https://www.instagram.com/koroad_official/"
+      },
+      {
+        text: "이벤트 게시물에 좋아요 누르고 게시물 공유하기",
+        url: "https://www.instagram.com/p/DhO0pkOFtYG/"
+      },
+      {
+        text: "댓글에 올해 스스로 잘 지킨 교통안전 수칙을 자랑하고 지인 2명 이상 태그하기(예: 안전띠 한 번도 안 빼먹고 착용했어! @지인1 @지인2)",
+        url: "https://www.instagram.com/p/DhO0pkOFtYG/"
+      }
+    ],
+    note: "12월 27일(일)까지. 한국도로교통공단 인스타그램을 팔로우하고, 게시물에 좋아요·공유를 한 뒤 올해 잘 지킨 교통안전 수칙을 댓글로 자랑하며 지인 2명 이상을 태그하면 40명을 뽑아 모바일 편의점 상품권 1만 원권을 줘요. 당첨자 발표는 12월 29일(화)이에요. 팔로우하지 않으면 응모로 인정되지 않아요.",
+    verifiedAt: "2026-12-25"
+  },
+  {
+    id: "kosin-2026-christmas-mock-exam-quiz",
+    title: "고신대학교 크리스마스 모의고사 퀴즈 이벤트",
+    host: "고신대학교 입학관리팀",
+    url: "https://www.instagram.com/p/DhSpAznu6C8/",
+    applyUrl: "https://kosin-xmas-quiz-2026.vibrantforge64.chatgpt.site/",
+    prize: "치킨 기프티콘 10명(4문제 모두 맞힌 사람 중 추첨)",
+    deadline: "2026-12-30",
+    deadlineTime: "23:59",
+    announceDate: "2026-12-31",
+    method: "quiz",
+    fields: [
+      "name",
+      "phone"
+    ],
+    target: {
+      minAge: 14
+    },
+    tasks: [
+      {
+        text: "(선택) 응모 뒤 나오는 '추가 응모권 확인 코드'를 히든 영상 댓글 끝에 붙여 남기고 좋아요 누르기(영상마다 응모권 1장, 최대 5장)",
+        url: "https://kosin-xmas-quiz-2026.vibrantforge64.chatgpt.site/"
+      }
+    ],
+    auto: {
+      questions: [
+        {
+          id: "region",
+          label: "사는 곳(시·군·구까지)",
+          hint: "예) 부산광역시 영도구. 도로명·번지 같은 상세 주소는 적지 않아요. 한글로 쓰고 시·군·구로 끝나야 해요.",
+          maxLength: 25,
+          personal: true
+        },
+        {
+          id: "years",
+          label: "만 나이(선택)",
+          hint: "비워 두세요. 적으면 연령 통계 동의를 따로 체크해야 해서 자동 응모가 막혀요.",
+          maxLength: 3,
+          optional: true
+        }
+      ],
+      consents: [
+        {
+          label: "퀴즈 답을 ① 100만 원 ② 1학기 ③ 문화예술교육사 2급 ④ 장기려 박사로 골라 응모해요",
+          detail: "고신대 입학처 블로그(신입학 우수 장학금 1인당 학업장려금 100만 원), 2027년 1학기 전과 공고(1개 학기 이상 이수), 음악콘텐츠학과 관련 자격증(문화예술교육사 2급)에서 확인한 답이에요. 청십자의료보험조합은 장기려 박사가 세웠어요."
+        },
+        {
+          label: "만 14세 이상이에요",
+          detail: "만 14세 이상만 참여할 수 있어요. 휴대폰 번호당 한 번만 응모돼요."
+        },
+        {
+          label: "고신대학교 입학관리팀의 개인정보 수집·이용에 동의해요",
+          detail: "항목: 이름, 휴대폰 번호, 답안과 점수, 접수 일시, 연령 확인·동의 내역. 목적: 중복 참여 확인, 채점·추첨, 당첨 안내와 경품 발송. 보관: 2027년 1월 31일까지."
+        },
+        {
+          label: "지역별 참여 통계를 위한 주소(시·군·구) 수집·이용에 동의해요",
+          detail: "만점자는 필수예요. 만점이 아니면 주소는 저장하지 않아요."
+        }
+      ],
+      recipe: {
+        url: "https://kosin-xmas-quiz-2026.vibrantforge64.chatgpt.site/",
+        pages: [
+          {
+            form: "body",
+            expect: [
+              {
+                selector: "body:has(#panel:not([open])) #startLabel",
+                text: "퀴즈 시작하기"
+              }
+            ],
+            fields: [],
+            checks: [],
+            next: "#start"
+          },
+          {
+            form: "#box",
+            expect: [
+              {
+                selector: "#box h2",
+                text: "신입학우수장학금으로 받을 수 있는 1인당 학업장려금은 얼마일까요?"
+              },
+              {
+                selector: "button.choice[aria-pressed=true]",
+                text: "100만 원"
+              }
+            ],
+            fields: [],
+            checks: [],
+            next: "#next"
+          },
+          {
+            form: "#box",
+            expect: [
+              {
+                selector: "#box h2",
+                text: "신입학우수장학금으로 받을 수 있는 1인당 학업장려금은 얼마일까요?"
+              }
+            ],
+            fields: [],
+            checks: [],
+            next: {
+              selector: "button.choice",
+              text: "3100만 원"
+            }
+          },
+          {
+            form: "#box",
+            expect: [
+              {
+                selector: "#box h2",
+                text: "고신대 신입생은 최소 몇 학기를 마치면 전과를 신청할 수 있을까요?"
+              },
+              {
+                selector: "button.choice[aria-pressed=true]",
+                text: "1학기"
+              }
+            ],
+            fields: [],
+            checks: [],
+            next: "#next"
+          },
+          {
+            form: "#box",
+            expect: [
+              {
+                selector: "#box h2",
+                text: "고신대 신입생은 최소 몇 학기를 마치면 전과를 신청할 수 있을까요?"
+              }
+            ],
+            fields: [],
+            checks: [],
+            next: {
+              selector: "button.choice",
+              text: "11학기"
+            }
+          },
+          {
+            form: "#box",
+            expect: [
+              {
+                selector: "#box h2",
+                text: "음악콘텐츠학과 영상에서 소개한 국가자격은 무엇일까요?"
+              },
+              {
+                selector: "button.choice[aria-pressed=true]",
+                text: "문화예술교육사 2급"
+              }
+            ],
+            fields: [],
+            checks: [],
+            next: "#next"
+          },
+          {
+            form: "#box",
+            expect: [
+              {
+                selector: "#box h2",
+                text: "음악콘텐츠학과 영상에서 소개한 국가자격은 무엇일까요?"
+              }
+            ],
+            fields: [],
+            checks: [],
+            next: {
+              selector: "button.choice",
+              text: "2문화예술교육사 2급"
+            }
+          },
+          {
+            form: "#box",
+            expect: [
+              {
+                selector: "#box h2",
+                text: "청십자의료보험조합을 세워 국민건강보험의 초석을 놓은 인물로 소개한 분은 누구일까요?"
+              },
+              {
+                selector: "button.choice[aria-pressed=true]",
+                text: "장기려 박사"
+              }
+            ],
+            fields: [],
+            checks: [],
+            next: "#next"
+          },
+          {
+            form: "#box",
+            expect: [
+              {
+                selector: "#box h2",
+                text: "청십자의료보험조합을 세워 국민건강보험의 초석을 놓은 인물로 소개한 분은 누구일까요?"
+              }
+            ],
+            fields: [],
+            checks: [],
+            next: {
+              selector: "button.choice",
+              text: "4장기려 박사"
+            }
+          }
+        ],
+        form: "#entry",
+        expect: [
+          {
+            selector: "#entry h3",
+            text: "응모 정보"
+          },
+          {
+            selector: "#entry",
+            text: "만 14세 이상입니다. (필수)"
+          },
+          {
+            selector: "#entry",
+            text: "개인정보 수집·이용에 동의합니다. (필수)"
+          }
+        ],
+        fields: [
+          {
+            selector: "#who",
+            value: "profile.name"
+          },
+          {
+            selector: "#phone",
+            value: "profile.phone"
+          },
+          {
+            selector: "#region",
+            value: "answer.region"
+          },
+          {
+            selector: "#years",
+            value: "answer.years",
+            optional: true
+          }
+        ],
+        checks: [
+          {
+            selector: "#regionConsent"
+          },
+          {
+            selector: "#age"
+          },
+          {
+            selector: "#agree"
+          }
+        ],
+        submit: "#submit",
+        done: {
+          selector: "#box",
+          text: "치킨 기프티콘 추첨 대상이에요"
+        }
+      }
+    },
+    note: "12월 30일(수) 밤 12시까지. 고신대 홍보 영상 4편에 나온 내용을 묻는 4문제를 모두 맞히면 추첨으로 10명에게 치킨 기프티콘을 줘요. 당첨자는 12월 31일(목)에 개별 연락해요. 만 14세 이상, 휴대폰 번호당 한 번만 응모할 수 있고, 만점자는 사는 곳을 시·군·구까지 적어야 해요. 응모 뒤 받은 코드를 히든 영상 댓글에 남기면 응모권이 늘어나요(선택).",
+    verifiedAt: "2026-12-25"
+  },
+  {
+    id: "manjun-2026-pairing-product-quiz",
+    title: "만전김 사진 속 만전김 제품 맞추기 퀴즈",
+    host: "만전김",
+    url: "https://www.instagram.com/p/DhRZcZ3CNUt/",
+    prize: "슈퍼초이스 만전재래김 도시락김 16봉 1개 + 2027 만전김 달력 1개, 3명",
+    deadline: "2026-12-27",
+    announceDate: "2026-12-28",
+    method: "quiz",
+    fields: [],
+    tasks: [
+      {
+        text: "인스타그램 @manjun_seaweed_korea 팔로우",
+        url: "https://www.instagram.com/manjun_seaweed_korea/"
+      },
+      {
+        text: "게시물 사진을 보고 레몬 칵테일과 함께 놓인 주황색 봉지 김(이름이 '?'로 가려진 제품)의 이름을 댓글로 남기기",
+        url: "https://www.instagram.com/p/DhRZcZ3CNUt/"
+      }
+    ],
+    note: "12월 27일(일)까지. 만전김 인스타그램을 팔로우하고 사진 속 홈술 페어링에 쓰인 만전김 제품 이름을 댓글로 맞히면 3명을 뽑아 도시락김 16봉과 2027 만전김 달력을 줘요. 당첨자는 12월 28일(월)에 이 게시물 댓글로 발표해요. 당첨되면 경품 후기를 인스타그램 피드나 스토리에 1개 올려야 해요.",
+    verifiedAt: "2026-12-25"
+  },
+  {
+    id: "mofa-2026-sns-content-survey",
+    title: "외교부 SNS 콘텐츠 만족도 조사 설문 이벤트",
+    host: "외교부",
+    url: "https://www.instagram.com/p/DhPXjVJEhRi/",
+    applyUrl: "https://form.naver.com/response/7oxwQciehvj",
+    prize: "애플워치 SE 3 40mm 1명, 올리브영 5만 원권 25명, 네이버페이 1만 원권 30명(추첨)",
+    deadline: "2026-12-30",
+    announceDate: "2027-01-04",
+    method: "survey",
+    fields: [],
+    tasks: [
+      {
+        text: "인스타그램 @mofa_kr 팔로우(팔로워만 경품 응모 가능)",
+        url: "https://www.instagram.com/mofa_kr/"
+      },
+      {
+        text: "네이버 로그인 후 'SNS 콘텐츠 만족도 조사' 설문 제출",
+        url: "https://form.naver.com/response/7oxwQciehvj"
+      },
+      {
+        text: "설문 제출 후 이벤트 게시물에 '참여 완료' 댓글 달기",
+        url: "https://www.instagram.com/p/DhPXjVJEhRi/"
+      }
+    ],
+    answers: [
+      {
+        label: "게시물 댓글",
+        text: "참여 완료",
+        url: "https://www.instagram.com/p/DhPXjVJEhRi/"
+      }
+    ],
+    note: "12월 30일(수)까지. 외교부 SNS 콘텐츠 만족도 설문에 답하고 이벤트 게시물에 '참여 완료' 댓글을 달면 추첨으로 애플워치 SE 3(1명), 올리브영 5만 원권(25명), 네이버페이 1만 원권(30명)을 줘요. 외교부 인스타그램(@mofa_kr)을 팔로우해야 응모돼요. 당첨자는 2027년 1월 4일(월)에 게시물 댓글로 알려요. 설문 폼은 네이버 로그인이 필요해요. 중복 참여는 당첨이 취소될 수 있어요.",
+    verifiedAt: "2026-12-25"
+  },
+  {
+    id: "ncrc-2026-childrens-day-blank-quiz",
+    title: "국가아동권리보장원 '오늘도 내일도, □□□일 아동의 날' 빈칸 퀴즈 이벤트",
+    host: "국가아동권리보장원",
+    url: "https://www.instagram.com/p/DhPktQCHm1C/",
+    prize: "메가MGC커피 카페라떼 + 소금빵 세트, 40명",
+    deadline: "2026-12-31",
+    announceDate: "2027-01-07",
+    method: "quiz",
+    fields: [],
+    tasks: [
+      {
+        text: "인스타그램 @ncrc_kr 팔로우",
+        url: "https://www.instagram.com/ncrc_kr/"
+      },
+      {
+        text: "이벤트 게시물에 좋아요 누르기",
+        url: "https://www.instagram.com/p/DhPktQCHm1C/"
+      },
+      {
+        text: "빈칸에 들어갈 숫자를 댓글로 남기기",
+        url: "https://www.instagram.com/p/DhPktQCHm1C/"
+      }
+    ],
+    answers: [
+      {
+        label: "빈칸에 들어갈 숫자 (아동의 권리가 1년 □□□일 내내 존중받는 사회)",
+        text: "365",
+        url: "https://www.instagram.com/p/DhPktQCHm1C/"
+      }
+    ],
+    note: "12월 31일(목)까지. 국가아동권리보장원 인스타그램을 팔로우하고 게시물에 좋아요를 누른 뒤 '오늘도 내일도, □□□일 아동의 날'의 빈칸 숫자를 댓글로 맞히면 40명을 뽑아 메가MGC커피 카페라떼와 소금빵 세트를 줘요. 당첨자 발표는 2027년 1월 7일(목)이에요. 같은 이벤트를 페이스북에서도 하고 있어요.",
+    verifiedAt: "2026-12-25"
+  },
+  {
+    id: "seoul-sports-2026-portal-survey",
+    title: "핫둘핫둘서울 생활체육포털 만족도조사 이벤트",
+    host: "서울특별시(체육진흥과)",
+    url: "https://sports.seoul.go.kr/main/board/1/8419/board_view.do",
+    applyUrl: "https://docs.google.com/forms/d/e/1FAIpQLSfYkNrrDTJfk4k3NPvZwKqwoJXp8dGNM7oL4_r1IFeWKcbKDQ/viewform",
+    prize: "모바일 커피 쿠폰, 50명",
+    deadline: "2026-12-28",
+    announceDate: "",
+    method: "survey",
+    fields: [
+      "name",
+      "phone",
+      "email"
+    ],
+    tasks: [
+      {
+        text: "핫둘핫둘서울 생활체육포털 둘러보기",
+        url: "https://sports.seoul.go.kr"
+      },
+      {
+        text: "구글 폼에서 만족도 설문에 답하고 제출하기(구글 로그인 필요)",
+        url: "https://docs.google.com/forms/d/e/1FAIpQLSfYkNrrDTJfk4k3NPvZwKqwoJXp8dGNM7oL4_r1IFeWKcbKDQ/viewform"
+      }
+    ],
+    note: "12월 28일(월)까지. 핫둘핫둘서울 생활체육포털을 둘러본 뒤 홈페이지 만족도 설문에 답하고 이름·휴대전화번호·이메일을 남기면 50명을 뽑아 모바일 커피 쿠폰을 줘요. 구글 로그인을 해야 응답할 수 있는 폼이라 직접 참여해요.",
+    verifiedAt: "2026-12-26"
+  },
+  {
+    id: "spc-culinary-2026-year-end-quiz",
+    title: "SPC 컬리너리 아카데미 2026 연말 퀴즈 이벤트",
+    host: "SPC 컬리너리 아카데미 (유튜브 채널)",
+    url: "https://www.youtube.com/watch?v=T7x2AP3rX1U",
+    prize: "해피콘 모바일 금액권 5,000원, 50명(유튜브 25명, 인스타그램 25명)",
+    deadline: "2026-12-31",
+    announceDate: "2027-01-04",
+    method: "quiz",
+    fields: [],
+    tasks: [
+      {
+        text: "유튜브 'SPC 컬리너리 아카데미' 채널 구독",
+        url: "https://www.youtube.com/@spcculinaryacademy"
+      },
+      {
+        text: "인스타그램 @spc_culinaryacademy 팔로우",
+        url: "https://www.instagram.com/spc_culinaryacademy/"
+      },
+      {
+        text: "이벤트 영상에 좋아요 누르고 4개 퀴즈 정답을 댓글로 남기기",
+        url: "https://www.youtube.com/watch?v=T7x2AP3rX1U"
+      }
+    ],
+    answers: [
+      {
+        label: "댓글에 붙여 넣을 4개 정답",
+        text: "1. 2일 / 2. 인텐시브 / 3. ① / 4. O",
+        url: "https://www.youtube.com/watch?v=T7x2AP3rX1U"
+      },
+      {
+        label: "질문1: 파티세리 베이직·블랑제리 베이직은 주 ○일 과정",
+        text: "2일",
+        url: "https://www.youtube.com/watch?v=T7x2AP3rX1U"
+      },
+      {
+        label: "질문2: 제과 중급 과정명 '파티세리 □□□□'",
+        text: "인텐시브",
+        url: "https://www.youtube.com/watch?v=T7x2AP3rX1U"
+      },
+      {
+        label: "질문3: INBP 제빵 클래스 수업 일정",
+        text: "① 주 5일 수업, (월) 이론 / (화~금) 실습",
+        url: "https://www.youtube.com/watch?v=T7x2AP3rX1U",
+        choice: true
+      },
+      {
+        label: "질문4: 르노뜨르 제과 과정 2027년 상반기는 1월 21일(목) 수강신청 마감, 2월 15일(월) 개강",
+        text: "O",
+        url: "https://www.youtube.com/watch?v=T7x2AP3rX1U",
+        choice: true
+      }
+    ],
+    note: "12월 31일(목)까지. SPC 컬리너리 아카데미 유튜브를 구독하고 인스타그램을 팔로우한 뒤, 이벤트 영상에 좋아요를 누르고 영상 속 퀴즈 4개의 정답을 댓글로 남기면 유튜브·인스타그램 참여자 중 각 25명을 뽑아 해피콘 5,000원권을 줘요. 당첨자는 2027년 1월 4일(월)에 유튜브는 댓글로, 인스타그램은 DM으로 알려 줘요. 인스타그램 이벤트 게시물에도 참여하면 당첨 확률이 올라가요.",
+    verifiedAt: "2026-12-25"
+  },
 ];
