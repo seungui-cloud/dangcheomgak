@@ -18308,4 +18308,3267 @@ export const CATALOG: CatalogEvent[] = [
     note: "12월 31일(목)까지. 홈페이지 만족도 설문에 답하면 50명을 뽑아 스타벅스 아메리카노(Tall) 모바일 상품권을 줘요. 당첨자는 2027년 1월 4일(월) 통일플러스센터 홈페이지 공지사항에 올라와요.",
     verifiedAt: "2026-12-25"
   },
+  {
+    id: "ggcf-2026-sns-survey",
+    title: "경기문화재단 SNS 만족도 조사 이벤트",
+    host: "경기문화재단",
+    url: "https://www.instagram.com/p/DhPL5gFGaD8/",
+    applyUrl: "https://docs.google.com/forms/d/e/1FAIpQLSeZEkNvsSC-AUp7UPAo_0B0KoZo0xmlur5A40WGzwvPJ0XlSg/viewform",
+    prize: "GS25 모바일 상품권 2천 원권 300명(추첨)",
+    deadline: "2026-12-28",
+    announceDate: "2026-12-31",
+    method: "survey",
+    fields: [
+      "name",
+      "phone"
+    ],
+    tasks: [],
+    auto: {
+      questions: [
+        {
+          id: "igUse",
+          label: "올해 경기문화재단 인스타그램을 이용한 적이 있나요?",
+          hint: "'아니요'면 이 채널 질문은 건너뛰어요.",
+          maxLength: 5,
+          options: [
+            "예",
+            "아니요"
+          ],
+          personal: true
+        },
+        {
+          id: "igSat",
+          optional: true,
+          label: "인스타그램 이용 만족도",
+          hint: "5 매우 만족, 4 만족, 3 보통, 2 불만족, 1 매우 불만족. 기억나지 않으면 '모름'이에요. 인스타그램 이용에 '예'를 골랐을 때만 써요.",
+          maxLength: 5,
+          options: [
+            "5",
+            "4",
+            "3",
+            "2",
+            "1",
+            "모름"
+          ]
+        },
+        {
+          id: "igImpression",
+          optional: true,
+          label: "인스타그램 프로필 피드의 첫인상",
+          hint: "폼은 3개까지 고를 수 있어요. 여기서는 하나만 골라요. 인스타그램 이용에 '예'를 골랐을 때만 써요.",
+          maxLength: 40,
+          options: [
+            "깔끔하게 정돈돼 있다",
+            "다채롭고 볼거리가 많다",
+            "재단만의 개성이 있다",
+            "디자인이 제각각이라 산만하다",
+            "글자와 정보가 많아 복잡하다",
+            "비슷한 이미지가 반복돼 단조롭다",
+            "특별한 인상이 없다",
+            "프로필을 본 적이 없거나 기억나지 않는다"
+          ]
+        },
+        {
+          id: "fbUse",
+          label: "올해 경기문화재단 페이스북을 이용한 적이 있나요?",
+          hint: "'아니요'면 이 채널 질문은 건너뛰어요.",
+          maxLength: 5,
+          options: [
+            "예",
+            "아니요"
+          ],
+          personal: true
+        },
+        {
+          id: "fbSat",
+          optional: true,
+          label: "페이스북 이용 만족도",
+          hint: "5 매우 만족, 4 만족, 3 보통, 2 불만족, 1 매우 불만족. 기억나지 않으면 '모름'이에요. 페이스북 이용에 '예'를 골랐을 때만 써요.",
+          maxLength: 5,
+          options: [
+            "5",
+            "4",
+            "3",
+            "2",
+            "1",
+            "모름"
+          ]
+        },
+        {
+          id: "fbReason",
+          optional: true,
+          label: "페이스북에서 재단 소식을 보는 가장 큰 이유",
+          hint: "페이스북 이용에 '예'를 골랐을 때만 써요.",
+          maxLength: 30,
+          options: [
+            "평소 페이스북을 주로 이용해서",
+            "상세한 설명을 읽을 수 있어서",
+            "지인에게 공유하기 편해서",
+            "다른 곳에 없는 정보가 있어서",
+            "피드에 우연히 떠서",
+            "이벤트에 참여하려고"
+          ]
+        },
+        {
+          id: "blogUse",
+          label: "올해 경기문화재단 네이버 블로그를 이용한 적이 있나요?",
+          hint: "'아니요'면 이 채널 질문은 건너뛰어요.",
+          maxLength: 5,
+          options: [
+            "예",
+            "아니요"
+          ],
+          personal: true
+        },
+        {
+          id: "blogSat",
+          optional: true,
+          label: "네이버 블로그 이용 만족도",
+          hint: "5 매우 만족, 4 만족, 3 보통, 2 불만족, 1 매우 불만족. 기억나지 않으면 '모름'이에요. 네이버 블로그 이용에 '예'를 골랐을 때만 써요.",
+          maxLength: 5,
+          options: [
+            "5",
+            "4",
+            "3",
+            "2",
+            "1",
+            "모름"
+          ]
+        },
+        {
+          id: "blogWant",
+          optional: true,
+          label: "블로그에서 가장 읽고 싶은 글",
+          hint: "네이버 블로그 이용에 '예'를 골랐을 때만 써요.",
+          maxLength: 40,
+          options: [
+            "문화시민기자단이 직접 다녀온 후기",
+            "학예사·기획자가 들려주는 전시 이야기",
+            "관람료·교통·예약 등 방문 안내",
+            "지역별 나들이 코스",
+            "예술가 인터뷰",
+            "문화기관의 행사 준비 뒷이야기",
+            "지원사업·공모 안내"
+          ]
+        },
+        {
+          id: "ytUse",
+          label: "올해 경기문화재단 유튜브를 이용한 적이 있나요?",
+          hint: "'아니요'면 이 채널 질문은 건너뛰어요.",
+          maxLength: 5,
+          options: [
+            "예",
+            "아니요"
+          ],
+          personal: true
+        },
+        {
+          id: "ytSat",
+          optional: true,
+          label: "유튜브 이용 만족도",
+          hint: "5 매우 만족, 4 만족, 3 보통, 2 불만족, 1 매우 불만족. 기억나지 않으면 '모름'이에요. 유튜브 이용에 '예'를 골랐을 때만 써요.",
+          maxLength: 5,
+          options: [
+            "5",
+            "4",
+            "3",
+            "2",
+            "1",
+            "모름"
+          ]
+        },
+        {
+          id: "ytTopic",
+          optional: true,
+          label: "유튜브에서 가장 보고 싶은 주제",
+          hint: "폼은 3개까지 고를 수 있어요. 여기서는 하나만 골라요. 유튜브 이용에 '예'를 골랐을 때만 써요.",
+          maxLength: 40,
+          options: [
+            "업무를 직접 체험해보는 예능",
+            "도민의 질문에 문화기관이 답하는 예능형 토크쇼",
+            "예술가의 작업실 탐방 및 토크",
+            "예술인 및 직원의 브이로그",
+            "전문가가 들려주는 문화예술 지식",
+            "주말 전시·공연 추천",
+            "유행과 밈을 활용한 짧은 예능",
+            "공연·행사 실황"
+          ]
+        },
+        {
+          id: "ytSeries",
+          optional: true,
+          label: "2026년 재단 유튜브 기획 시리즈(<수작UP>, <대표님은 신입사원>, <무엇이든 물어보세요>, <알려줘요 GGC> 등, 쇼츠 포함)를 봤나요?",
+          hint: "고른 답에 따라 다음 질문(지난해와 비교, 보고 난 뒤 경험)이 달라져요. 유튜브 이용에 '예'를 골랐을 때만 써요.",
+          maxLength: 60,
+          options: [
+            "올해 기획 시리즈를 봤고, 2025년에 본 재단 유튜브 영상도 기억나요.",
+            "올해 기획 시리즈는 봤지만 2025년 재단 영상은 보지 않았거나 기억나지 않아요.",
+            "올해 기획 시리즈를 보지 않았거나 기억나지 않아요."
+          ],
+          personal: true
+        },
+        {
+          id: "ytCompare",
+          optional: true,
+          label: "2025년 재단 유튜브 영상과 비교한 2026년 기획 시리즈",
+          hint: "만족도·다양성·참신함·재미·이해하기 쉬운 정도·친근감·기대감 7개 항목 모두 같은 답으로 넣어요. 5 훨씬 높다, 4 조금 높다, 3 비슷하다, 2 조금 낮다, 1 훨씬 낮다. 기획 시리즈 질문에서 첫째 답(2025년 영상도 기억나요)을 골랐을 때만 써요.",
+          maxLength: 5,
+          options: [
+            "5",
+            "4",
+            "3",
+            "2",
+            "1",
+            "모름"
+          ]
+        },
+        {
+          id: "ytEffect",
+          optional: true,
+          label: "올해 기획 시리즈를 보고 한 경험",
+          hint: "폼은 3개까지 고를 수 있어요. 여기서는 하나만 골라요. 기획 시리즈를 봤다고 골랐을 때만 써요.",
+          maxLength: 40,
+          options: [
+            "경기문화재단이 어떤 일을 하는지 알게 됐다",
+            "문화예술 이야기가 이해하기 쉬워졌다",
+            "재단이 더 친근하게 느껴졌다",
+            "몰랐던 경기도 문화공간이나 프로그램을 발견했다",
+            "소개된 전시나 공연에 가 보고 싶어졌다",
+            "영상에 나온 장소나 행사를 검색했다",
+            "소개된 장소나 행사를 직접 방문했다",
+            "재단의 다른 영상이나 다음 편을 찾아봤다",
+            "주변에 영상을 추천하거나 공유했다",
+            "특별한 변화가 없었다"
+          ]
+        },
+        {
+          id: "ggcUse",
+          label: "올해 지지씨(ggc.ggcf.kr)를 이용한 적이 있나요?",
+          hint: "'아니요'면 이 채널 질문은 건너뛰어요.",
+          maxLength: 5,
+          options: [
+            "예",
+            "아니요"
+          ],
+          personal: true
+        },
+        {
+          id: "ggcSat",
+          optional: true,
+          label: "지지씨플랫폼 이용 만족도",
+          hint: "5 매우 만족, 4 만족, 3 보통, 2 불만족, 1 매우 불만족. 기억나지 않으면 '모름'이에요. 지지씨 이용에 '예'를 골랐을 때만 써요.",
+          maxLength: 5,
+          options: [
+            "5",
+            "4",
+            "3",
+            "2",
+            "1",
+            "모름"
+          ]
+        },
+        {
+          id: "ggcImprove",
+          optional: true,
+          label: "지지씨에서 가장 먼저 개선했으면 하는 점",
+          hint: "지지씨 이용에 '예'를 골랐을 때만 써요.",
+          maxLength: 30,
+          options: [
+            "첫 화면과 메뉴 구성",
+            "검색 결과의 정확성",
+            "지역·날짜별 검색",
+            "행사 상세정보",
+            "최신 정보 업데이트",
+            "모바일 화면",
+            "신청·예매 페이지 연결",
+            "맞춤형 추천",
+            "로딩 속도와 오류",
+            "특별히 불편한 점이 없다"
+          ]
+        },
+        {
+          id: "why",
+          label: "재단 온라인 채널을 이용하는 이유",
+          hint: "폼은 3개까지 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 40,
+          options: [
+            "전시·공연·행사 정보를 얻으려고",
+            "주말에 갈 곳을 찾으려고",
+            "문화예술 지식을 얻으려고",
+            "재미있는 콘텐츠를 보려고",
+            "지원사업·공모 정보를 찾으려고",
+            "재단과 소속기관의 소식을 보려고",
+            "이벤트에 참여하려고",
+            "특별한 목적 없이 우연히 접했다",
+            "최근 3개월간 이용하지 않았다"
+          ]
+        },
+        {
+          id: "action",
+          label: "올해 재단 온라인 채널을 보고 한 행동",
+          hint: "폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 30,
+          options: [
+            "전시·공연·행사에 방문했다",
+            "교육·체험 프로그램을 신청했다",
+            "지원사업·공모에 참여했다",
+            "다른 사람에게 공유했다",
+            "나중에 보려고 저장했다",
+            "관련 정보를 더 찾아봤다",
+            "해당 없음"
+          ]
+        },
+        {
+          id: "wantNext",
+          label: "내년에 재단 채널에서 가장 자주 보고 싶은 내용",
+          hint: "",
+          maxLength: 30,
+          options: [
+            "이번 주말 가볼 만한 곳",
+            "월별 문화행사 달력",
+            "지역별 나들이 코스",
+            "전시·공연 현장 후기",
+            "쉽고 재미있는 문화예술 지식",
+            "직원·예술인의 뒷이야기",
+            "유행을 반영한 재미있는 영상",
+            "지원사업·공모 안내",
+            "참여형 이벤트"
+          ]
+        },
+        {
+          id: "age",
+          label: "연령대",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "10대 이하",
+            "20대",
+            "30대",
+            "40대",
+            "50대",
+            "60대 이상",
+            "응답하고 싶지 않음"
+          ],
+          personal: true
+        },
+        {
+          id: "resident",
+          label: "경기도민인가요?",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "경기도민",
+            "경기도민이 아님"
+          ],
+          personal: true
+        },
+        {
+          id: "memory",
+          label: "기억에 남는 순간이나 콘텐츠(채널 이름과 함께)",
+          hint: "비워 둬도 돼요.",
+          multiline: true,
+          maxLength: 2000,
+          optional: true
+        }
+      ],
+      consents: [
+        {
+          label: "만 14세 이상이고, 경기문화재단의 개인정보 수집·이용에 동의해 응모해요",
+          detail: "항목: 이름, 휴대전화번호. 목적: 응모자 확인, 당첨자 선정·안내, 경품 발송. 위탁: ㈜클콩(이벤트 운영·경품 발송). 보관: 경품 발송이 끝나면 바로 파기. 동의하지 않으면 경품 추첨에 참여할 수 없어요."
+        }
+      ],
+      recipe: {
+        url: "https://docs.google.com/forms/d/e/1FAIpQLSeZEkNvsSC-AUp7UPAo_0B0KoZo0xmlur5A40WGzwvPJ0XlSg/viewform",
+        pages: [
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "#mG61Hd",
+                text: "2026 경기문화재단 고객소통채널 이용자 만족도 조사"
+              },
+              {
+                selector: "[role=listitem]",
+                text: "올해 경기문화재단 인스타그램을 이용하신 적이 있나요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[1134651312,\"]",
+                value: "answer.igUse"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "인스타그램 이용 경험은 어땠나요?"
+              },
+              {
+                selector: "[role=listitem]",
+                text: "인스타그램 프로필 피드를 봤을 때 첫인상은 어땠나요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[1750975998,\"]",
+                value: "answer.igSat",
+                optional: true
+              },
+              {
+                selector: "[data-params*=\"[53126051,\"]",
+                value: "answer.igImpression",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "올해 경기문화재단 페이스북을 이용하신 적이 있나요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[770389277,\"]",
+                value: "answer.fbUse"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "페이스북 이용 경험은 어땠나요?"
+              },
+              {
+                selector: "[role=listitem]",
+                text: "페이스북에서 재단 소식을 보는 가장 큰 이유는 무엇인가요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[171902445,\"]",
+                value: "answer.fbSat",
+                optional: true
+              },
+              {
+                selector: "[data-params*=\"[151467481,\"]",
+                value: "answer.fbReason",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "올해 경기문화재단 네이버 블로그를 이용하신 적이 있나요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[1794866097,\"]",
+                value: "answer.blogUse"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "네이버 블로그 이용 경험은 어땠나요?"
+              },
+              {
+                selector: "[role=listitem]",
+                text: "블로그에서 가장 읽고 싶은 글은 무엇인가요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[1220820948,\"]",
+                value: "answer.blogSat",
+                optional: true
+              },
+              {
+                selector: "[data-params*=\"[1851497346,\"]",
+                value: "answer.blogWant",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "올해 경기문화재단 유튜브를 이용하신 적이 있나요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[1172255703,\"]",
+                value: "answer.ytUse"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "유튜브 이용 경험은 어땠나요?"
+              },
+              {
+                selector: "[role=listitem]",
+                text: "2026년 경기문화재단 유튜브 기획 시리즈를 보셨나요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[407712365,\"]",
+                value: "answer.ytSat",
+                optional: true
+              },
+              {
+                selector: "[data-params*=\"[1775059194,\"]",
+                value: "answer.ytTopic",
+                optional: true
+              },
+              {
+                selector: "[data-params*=\"[868385005,\"]",
+                value: "answer.ytSeries",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "2025년에 보신 경기문화재단 유튜브 영상과 비교하면, 2026년 기획 시리즈는 어땠나요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[2118749459,\"]",
+                value: "answer.ytCompare",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "올해 경기문화재단 유튜브 기획 시리즈를 보고 어떤 경험을 하셨나요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[704140062,\"]",
+                value: "answer.ytEffect",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "올해 지지씨(ggc.ggcf.kr)를 이용하신 적이 있나요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[1874547141,\"]",
+                value: "answer.ggcUse"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "지지씨플랫폼 이용 경험은 어땠나요?"
+              },
+              {
+                selector: "[role=listitem]",
+                text: "지지씨에서 가장 먼저 개선했으면 하는 점은 무엇인가요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[1559829185,\"]",
+                value: "answer.ggcSat",
+                optional: true
+              },
+              {
+                selector: "[data-params*=\"[2081836834,\"]",
+                value: "answer.ggcImprove",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "재단 온라인 채널을 이용하는 이유는 무엇인가요?"
+              },
+              {
+                selector: "[role=listitem]",
+                text: "이벤트 응모를 위해 개인정보 수집·이용에 동의하시나요?"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[626522321,\"]",
+                value: "answer.why"
+              },
+              {
+                selector: "[data-params*=\"[378719137,\"]",
+                value: "answer.action"
+              },
+              {
+                selector: "[data-params*=\"[1567758458,\"]",
+                value: "answer.wantNext"
+              },
+              {
+                selector: "[data-params*=\"[318465701,\"]",
+                value: "answer.age"
+              },
+              {
+                selector: "[data-params*=\"[1059439579,\"]",
+                value: "answer.resident"
+              },
+              {
+                selector: "[data-params*=\"[92956694,\"]",
+                value: "answer.memory",
+                optional: true
+              },
+              {
+                selector: "[data-params*=\"[1567395387,\"]",
+                value: "text:만 14세 이상이며, 개인정보 수집·이용에 동의하고 응모합니다."
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          }
+        ],
+        form: "#mG61Hd",
+        expect: [
+          {
+            selector: "#mG61Hd",
+            text: "이벤트 응모 정보"
+          },
+          {
+            selector: "[role=listitem]",
+            text: "응모자 이름"
+          },
+          {
+            selector: "[role=listitem]",
+            text: "경품을 받으실 본인의 휴대전화번호"
+          }
+        ],
+        fields: [
+          {
+            selector: "[data-params*=\"[124265286,\"]",
+            value: "profile.name"
+          },
+          {
+            selector: "[data-params*=\"[673249774,\"]",
+            value: "profile.phone"
+          }
+        ],
+        checks: [],
+        submit: {
+          selector: "[role=button]",
+          text: "제출"
+        },
+        done: {
+          selector: "body",
+          text: "응답이 기록되었습니다"
+        }
+      }
+    },
+    note: "12월 28일(월)까지. 경기문화재단 인스타그램·페이스북·블로그·유튜브·지지씨 이용 만족도 설문에 답하고 이름과 휴대전화번호로 응모하면 추첨으로 300명에게 GS25 모바일 상품권 2천 원권을 줘요. 당첨자는 12월 31일(목)에 발표하고, 상품권은 2027년 1월 4일(월)에 보내요. 이용하지 않은 채널은 '아니요'를 고르면 건너뛰어요.",
+    verifiedAt: "2026-12-25"
+  },
+  {
+    id: "gov24-2026-improvement-opinion-event",
+    title: "정부24 개선의견 이벤트 「정부24, 이렇게 바뀌면 좋겠어요!」",
+    host: "행정안전부 정부24",
+    url: "https://plus.gov.kr/portal/ntcmttr/ntcmttrdtl?pstSn=402154",
+    applyUrl: "https://intraplus.gov.kr/mngpor/otsd/surveyMng/srvyUrl.do?param=6d454e1b8902a98ce3a262f056e443932682f8aef8e9b22071cfa111b3d3db38:6c60e1d6e425c35b8af67a9d8dbe4949:lHdVIpeyQ1mgAUY+ndvITspRZJaiHMplLsImCR3IfHAMOfs4LUqozbvhd/9CLPalD1WoqpjxokIDjcjli6WuNA==",
+    prize: "네이버페이 상품권 1만 원권, 400명(선정)",
+    deadline: "2026-12-30",
+    announceDate: "",
+    method: "survey",
+    fields: [
+      "name",
+      "phone"
+    ],
+    tasks: [
+      {
+        text: "정부24에 회원으로 로그인하기(회원이 아니면 가입부터 해요)",
+        url: "https://plus.gov.kr/"
+      },
+      {
+        text: "이벤트 페이지에서 이름·연락처를 적고 개인정보 수집·이용에 '동의'를 고른 뒤, 온동네돌봄·모바일신분증·AI국민비서 검색·정부24 서비스 중 원하는 분야에 실제 이용 경험과 개선 의견을 구체적으로 적어 제출하기",
+        url: "https://intraplus.gov.kr/mngpor/otsd/surveyMng/srvyUrl.do?param=6d454e1b8902a98ce3a262f056e443932682f8aef8e9b22071cfa111b3d3db38:6c60e1d6e425c35b8af67a9d8dbe4949:lHdVIpeyQ1mgAUY+ndvITspRZJaiHMplLsImCR3IfHAMOfs4LUqozbvhd/9CLPalD1WoqpjxokIDjcjli6WuNA=="
+      }
+    ],
+    note: "12월 30일(수)까지. 정부24 회원이 로그인한 뒤 이벤트 페이지에서 정부24를 쓰며 느낀 불편이나 바라는 점을 적어 내면, 400명을 뽑아 네이버페이 1만 원권을 줘요. 4개 분야(온동네돌봄, 모바일신분증, AI국민비서 검색, 정부24 서비스 개선·신규 제안) 중 하나 이상에 적으면 되고, 온동네돌봄은 신청까지 하지 않고 화면만 써 봐도 돼요. 구체적인 경험이 담긴 의견만 인정되고 같은 내용 반복은 빠질 수 있어요. 경품은 1인 1회. 당첨자는 2027년 1월 셋째 주에 개별로 알리고 정부24 블로그에도 올려요.",
+    verifiedAt: "2026-12-25"
+  },
+  {
+    id: "i815-2026-winter-webzine-timeline-quiz",
+    title: "독립기념관 소식지 2026 겨울호 퀴즈 이벤트 「독립 타임라인을 맞춰라!」",
+    host: "독립기념관",
+    url: "https://i815.or.kr/upload/kr/magazine/magazine/97/event.html",
+    applyUrl: "https://form.naver.com/response/JF5JNqldAvq",
+    prize: "커피 기프티콘 10명(추첨)",
+    deadline: "2027-01-22",
+    deadlineTime: "23:30",
+    announceDate: "2027-01-25",
+    method: "quiz",
+    fields: [
+      "name",
+      "phone"
+    ],
+    tasks: [],
+    auto: {
+      questions: [],
+      consents: [
+        {
+          label: "퀴즈 정답을 '② - ③ - ①'(2·8독립선언 → 신규식·쑨원 회담 → 이봉창 의사의 도쿄 의거)로 골라 응모해요",
+          detail: "2·8독립선언은 1919년 2월 8일, 신규식·쑨원 회담은 1921년 11월 광저우, 이봉창 의사의 도쿄 의거는 1932년 1월 8일이에요. 소식지 겨울호 '나의 독립탐구활동'과 '세계 속 독립운동' 글에 나와 있어요."
+        },
+        {
+          label: "독립기념관의 개인정보 수집·이용에 동의해요",
+          detail: "항목: 이름, 연락처(휴대전화번호). 목적: 소식지 이벤트 경품 발송과 발송 관련 문의 처리. 보관: 경품 지급 후 파기(당첨자 발표일로부터 최대 180일)."
+        }
+      ],
+      recipe: {
+        url: "https://form.naver.com/response/JF5JNqldAvq",
+        form: "form.nsv_survey_reply",
+        expect: [
+          {
+            selector: "form.nsv_survey_reply",
+            text: "다음 사건이 일어난 순서대로 올바른 번호를 선택해 주세요."
+          },
+          {
+            selector: "form.nsv_survey_reply",
+            text: "신규식·쑨원 회담"
+          },
+          {
+            selector: "form.nsv_survey_reply",
+            text: "개인정보 수집 및 이용 동의"
+          }
+        ],
+        fields: [
+          {
+            question: "다음 사건이 일어난 순서대로 올바른 번호를",
+            value: "text:② - ③ - ①"
+          },
+          {
+            selector: "#nsv-survey-question-3-short-text-input",
+            value: "profile.name"
+          },
+          {
+            selector: "input[placeholder='숫자만 입력 가능합니다.'].nsv_survey_question_respondent_input",
+            value: "profile.phone"
+          }
+        ],
+        checks: [
+          {
+            selector: "#nsv-survey-question-personal-info-agree-v2-5-0"
+          }
+        ],
+        submit: "#nsv_page_control_submit",
+        done: {
+          selector: "body",
+          text: "답변이 제출되었습니다"
+        }
+      }
+    },
+    answers: [
+      {
+        label: "사건이 일어난 순서",
+        text: "② - ③ - ① (2·8독립선언 → 신규식·쑨원 회담 → 이봉창 의사의 도쿄 의거)"
+      }
+    ],
+    note: "2027년 1월 22일(금)까지(폼은 밤 11시 30분에 닫혀요). 세 사건을 일어난 순서대로 맞히고 이름·연락처를 남기면 추첨으로 10명에게 커피 기프티콘을 줘요. 당첨자는 1월 25일(월)에 뽑고, 기프티콘은 그 뒤 2주 안에 차례로 보내요.",
+    verifiedAt: "2026-12-25"
+  },
+  {
+    id: "kepcoenc-2026-sns-survey",
+    title: "한국전력기술 SNS 만족도 조사 EVENT",
+    host: "한국전력기술(KEPCO E&C)",
+    url: "https://www.facebook.com/kepcoenc/posts/pfbid0EsEj4XaKAhzECTjA8yH9zF9Pg3ayX36T5XDYNdajJyWVWqkaxfj9XS6G2N8UNgvFl",
+    applyUrl: "https://form.naver.com/response/2qAFTy4CL17",
+    prize: "올리브영 상품권 1만 원권 30명(추첨)",
+    deadline: "2026-12-31",
+    announceDate: "2027-01-05",
+    method: "survey",
+    fields: [
+      "name",
+      "phone"
+    ],
+    tasks: [
+      "네이버 로그인",
+      {
+        text: "네이버 폼에서 한국전력기술 SNS 만족도 설문에 답하고, 경품 받을 이름과 연락처 입력",
+        url: "https://form.naver.com/response/2qAFTy4CL17"
+      }
+    ],
+    note: "12월 31일(목)까지. SNS 만족도 설문에 답하면 추첨으로 30명에게 올리브영 상품권 1만 원권을 줘요. 당첨자는 2027년 1월 5일(화)에 발표하고, 상품권은 발표 후 4주 안에 카카오톡으로 보내요. 응모 폼은 네이버 로그인이 필요해요. 중복 참여는 당첨이 취소될 수 있어요.",
+    verifiedAt: "2026-12-25"
+  },
+  {
+    id: "nis-697-year-end-party-quiz",
+    title: "국가정보원 제697회 추리퀴즈 「송년회가 너무 많아」",
+    host: "국가정보원",
+    url: "https://www.nis.go.kr/CM/1_5_1/view.do?seq=3760&currentPage=1&selectBox=&searchKeyword=&fromDate=&toDate=&top_check=1",
+    applyUrl: "https://www.nis.go.kr/CM/1_5_1/write.do?seq=3760&currentPage=1&selectBox=&searchKeyword=&fromDate=&toDate=",
+    prize: "모바일 문화상품권, 10명(정답자 중 추첨)",
+    deadline: "2027-01-05",
+    announceDate: "",
+    method: "quiz",
+    fields: [
+      "name",
+      "email",
+      "phone",
+      "zip",
+      "address",
+      "addressDetail"
+    ],
+    tasks: [
+      {
+        text: "응모 페이지에서 내용 칸에 정답을 적고 이름·이메일·전화번호·주소를 넣은 뒤 개인정보 동의에 체크해 응모하기",
+        url: "https://www.nis.go.kr/CM/1_5_1/write.do?seq=3760&currentPage=1&selectBox=&searchKeyword=&fromDate=&toDate="
+      }
+    ],
+    note: "2027년 1월 5일(화)까지. 네 장의 송년회 사진 중 거짓이 담긴 사진(범인)을 찾아 응모하면 정답자 중 10명을 뽑아 모바일 문화상품권을 줘요. 정답과 당첨자는 국정원 누리집 추리퀴즈 정답 게시판에 올라와요. 이름·이메일·전화번호·주소를 적어야 해요.",
+    verifiedAt: "2026-12-25",
+    answers: [
+      {
+        label: "정답",
+        text: "②번(용의자②). 시계 숫자가 좌우로 뒤집혀 있어(6시 자리 VI가 IV로 보임) 거울에 비친 시계예요. 거울 속 9시는 실제로는 3시라서, 밤 9시에 송년회에 있었다는 알리바이는 거짓이에요."
+      }
+    ]
+  },
+  {
+    id: "nodrugzone-2026-system-survey",
+    title: "2026년 마약청정 대한민국 정보시스템 만족도 조사",
+    host: "식품의약품안전처·한국의약품안전관리원",
+    url: "https://nodrugzone.mfds.go.kr/home/kor/M782609475/board.do?act=detail&idx=cb00d1a0008a85e71a41b8741facbffe319a6426f0dc225a80a8f76633172bc9",
+    applyUrl: "https://form.drugsafe.or.kr/v/lPACrd9aG38LAVw86CJQ",
+    prize: "3,000원 상당 기프티콘, 40명(추첨)",
+    deadline: "2026-12-27",
+    announceDate: "",
+    method: "survey",
+    fields: [
+      "phone"
+    ],
+    tasks: [
+      "성별·연령·홈페이지 접속 빈도·유입 경로를 고르고, 홈페이지 이용 편의성 질문(Q1~Q13)에 답해요. Q9-1·Q10-1은 비워 둬도 돼요.",
+      "마지막 Q14 칸에 휴대폰 번호를 적고 '응답 제출'을 눌러요."
+    ],
+    note: "12월 27일(일)까지. '마약청정 대한민국' 홈페이지(nodrugzone.mfds.go.kr) 이용자를 위한 만족도 조사예요. 5~10분 걸리는 설문에 성실히 답하고 휴대폰 번호를 남기면 40명을 추첨해 3,000원 상당 기프티콘을 줘요. 로그인은 필요 없지만 홈페이지 메뉴·디자인·속도 등을 묻기 때문에 이용해 본 사람이 답하는 설문이에요.",
+    verifiedAt: "2026-12-25"
+  },
+  {
+    id: "nowonarts-2026-customer-survey",
+    title: "2026년 노원문화재단 고객만족도 조사",
+    host: "노원문화재단",
+    url: "https://www.nowonarts.kr/channels/notice/posts/6538",
+    applyUrl: "https://docs.google.com/forms/d/e/1FAIpQLSdliuZFJ2oXM7jJYPHlpQjLa6zSKo4JvcP2vGH5wZwYaQzBig/viewform",
+    prize: "커피 쿠폰, 100명(추첨)",
+    deadline: "2026-12-31",
+    announceDate: "",
+    method: "survey",
+    fields: [
+      "phone"
+    ],
+    tasks: [],
+    auto: {
+      questions: [
+        {
+          id: "used",
+          label: "최근 1년 안에 노원문화재단 서비스를 이용했거나 사업에 참여한 적이 있나요?",
+          hint: "1이 '예'예요. 이용한 적이 없으면 설문 대상이 아니에요.",
+          maxLength: 1,
+          options: [
+            "1"
+          ],
+          personal: true
+        },
+        {
+          id: "quality",
+          label: "노원문화재단 서비스 품질 점수",
+          hint: "1(전혀 그렇지 않다)부터 10(매우 그렇다)까지. 문제 해결, 도움, 업무 처리, 직원 소통, 시설, 공정성 등 12문항에 같은 점수로 넣어요.",
+          maxLength: 2,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10"
+          ]
+        },
+        {
+          id: "compare",
+          label: "기대·이상적인 수준·다른 기관과 비교한 서비스 점수",
+          hint: "1(매우 나쁘다·못 미친다)부터 10(매우 좋다·가깝다)까지. 3문항에 같은 점수로 넣어요.",
+          maxLength: 2,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10"
+          ]
+        },
+        {
+          id: "overall",
+          label: "서비스를 이용한 뒤 전반적인 만족 점수",
+          hint: "1(전혀 그렇지 않다)부터 10(매우 그렇다)까지. '바라던 것이 충족됐다', '만족스러웠다', '긍정적인 느낌이 들었다' 3문항에 같은 점수로 넣어요.",
+          maxLength: 2,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10"
+          ]
+        },
+        {
+          id: "negative",
+          label: "서비스를 이용한 뒤 기관에 대해 부정적인 느낌이 들었다",
+          hint: "1(전혀 그렇지 않다)부터 10(매우 그렇다)까지. 점수가 높을수록 부정적이라는 뜻이에요.",
+          maxLength: 2,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10"
+          ]
+        },
+        {
+          id: "outcome",
+          label: "재단 활동에 대한 신뢰와 지역 삶의 질 향상 점수",
+          hint: "1(전혀 그렇지 않다)부터 10(매우 그렇다)까지. 2문항에 같은 점수로 넣어요.",
+          maxLength: 2,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10"
+          ]
+        },
+        {
+          id: "wish",
+          label: "노원문화재단에 바라는 점",
+          hint: "비워 둬도 돼요.",
+          multiline: true,
+          maxLength: 2000,
+          optional: true
+        },
+        {
+          id: "memorable",
+          label: "2026년 주요 사업 중 기억에 남는 사업",
+          hint: "폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 50,
+          options: [
+            "노원 수제맥주축제",
+            "노원 달빗산책",
+            "노원 스타N",
+            "시각예술 지원사업",
+            "꿈의 무용단",
+            "꿈의 스튜디오",
+            "뮤지컬 푸른사자 와니니 등 문화예술회관 기획공연",
+            "인상파 찬란한 순간들 등 노원아트뮤지엄 기획전시",
+            "찾아가는 오케스트라",
+            "찾아가는 신명마당",
+            "삼양동화 등 노원어린이극장 기획공연 및 교육프로그램",
+            "이상한 초대장 등 경춘선숲길 갤러리 기획전시",
+            "1926 종로에 울린 만세 등 상계예술마당 전시",
+            "문화공간 정담 운영"
+          ]
+        },
+        {
+          id: "town",
+          label: "노원구·우리 동네에 대한 마음 점수",
+          hint: "1(전혀 그렇지 않다)부터 10(매우 그렇다)까지. 계속 살 마음, 동네에서 시간 보내기, 동네가 좋음, 동네의 일부라는 느낌, 삶의 만족 5문항에 같은 점수로 넣어요.",
+          maxLength: 2,
+          options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10"
+          ],
+          personal: true
+        },
+        {
+          id: "gender",
+          label: "성별",
+          hint: "폼에서 1은 여성, 2는 남성이에요.",
+          maxLength: 1,
+          options: [
+            "1",
+            "2"
+          ],
+          personal: true
+        },
+        {
+          id: "age",
+          label: "만 나이",
+          hint: "숫자만 적어 주세요. 예: 35",
+          maxLength: 3,
+          personal: true
+        },
+        {
+          id: "region",
+          label: "사는 곳",
+          hint: "노원구 밖이면 '기타 지역'이에요.",
+          maxLength: 40,
+          options: [
+            "마들지역 생활권(상계1동, 8동, 9동)",
+            "상계지역 생활권(상계3동, 4동, 5동)",
+            "노원지역 생활권(상계2동, 6동, 7동, 10동)",
+            "중계지역 생활권(중계본동, 1동, 4동)",
+            "하계지역 생활권(하계1동, 2동, 중계2동, 중계3동)",
+            "월계지역 생활권(월계1동, 2동, 3동)",
+            "공릉지역 생활권(공릉1동, 2동)",
+            "기타 지역"
+          ],
+          personal: true
+        },
+        {
+          id: "years",
+          label: "노원구에 산 기간(년)",
+          hint: "숫자만 적어 주세요. 노원구에 살지 않으면 비워 둬요.",
+          maxLength: 3,
+          optional: true,
+          personal: true
+        },
+        {
+          id: "type",
+          label: "구분",
+          hint: "",
+          maxLength: 20,
+          options: [
+            "전문문화예술 분야",
+            "생활예술 분야",
+            "일반구민"
+          ],
+          personal: true
+        }
+      ],
+      consents: [
+        {
+          label: "추첨을 위한 개인정보 사용에 동의해요",
+          detail: "폼의 '추첨 위한 개인정보 사용에 동의 하십니까?'에 '예'로 답해요. 수집한 개인정보(휴대폰 번호)는 추첨 후 폐기한대요."
+        }
+      ],
+      recipe: {
+        url: "https://docs.google.com/forms/d/e/1FAIpQLSdliuZFJ2oXM7jJYPHlpQjLa6zSKo4JvcP2vGH5wZwYaQzBig/viewform",
+        pages: [
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "#mG61Hd",
+                text: "지방출자‧출연기관 평가 권고에 의거하여 실시됩니다"
+              },
+              {
+                selector: "[role=button]",
+                text: "다음"
+              }
+            ],
+            fields: [],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "지난 2019년 6월에 설립된 노원문화재단은"
+              },
+              {
+                selector: "[role=listitem]",
+                text: "최근 1년 이내에 노원문화재단에서 제공하는 서비스를 경험하시거나"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[191016099,\"]",
+                value: "answer.used"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "1. 노원문화재단 서비스 품질"
+              },
+              {
+                selector: "[role=listitem]",
+                text: "노원문화재단의 업무수행은 공정하고 투명하게 이루어진다."
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[1597520013,\"]",
+                value: "answer.quality"
+              },
+              {
+                selector: "[data-params*=\"[1136392706,\"]",
+                value: "answer.quality"
+              },
+              {
+                selector: "[data-params*=\"[777578325,\"]",
+                value: "answer.quality"
+              },
+              {
+                selector: "[data-params*=\"[795871489,\"]",
+                value: "answer.quality"
+              },
+              {
+                selector: "[data-params*=\"[1416732280,\"]",
+                value: "answer.quality"
+              },
+              {
+                selector: "[data-params*=\"[432772691,\"]",
+                value: "answer.quality"
+              },
+              {
+                selector: "[data-params*=\"[2114998771,\"]",
+                value: "answer.quality"
+              },
+              {
+                selector: "[data-params*=\"[2086268718,\"]",
+                value: "answer.quality"
+              },
+              {
+                selector: "[data-params*=\"[2145871688,\"]",
+                value: "answer.quality"
+              },
+              {
+                selector: "[data-params*=\"[1834685353,\"]",
+                value: "answer.quality"
+              },
+              {
+                selector: "[data-params*=\"[412127866,\"]",
+                value: "answer.quality"
+              },
+              {
+                selector: "[data-params*=\"[1294764546,\"]",
+                value: "answer.quality"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "2. 노원문화재단 서비스 비교평가"
+              },
+              {
+                selector: "[role=listitem]",
+                text: "‘다른 기관의 서비스’와 비교할 때"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[1847967976,\"]",
+                value: "answer.compare"
+              },
+              {
+                selector: "[data-params*=\"[1062749200,\"]",
+                value: "answer.compare"
+              },
+              {
+                selector: "[data-params*=\"[842564126,\"]",
+                value: "answer.compare"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "3. 노원문화재단 서비스에 대한 전반적 만족"
+              },
+              {
+                selector: "[role=listitem]",
+                text: "기관에 대해 부정적인 느낌이 들었다."
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[310799833,\"]",
+                value: "answer.overall"
+              },
+              {
+                selector: "[data-params*=\"[1585529887,\"]",
+                value: "answer.overall"
+              },
+              {
+                selector: "[data-params*=\"[569332591,\"]",
+                value: "answer.overall"
+              },
+              {
+                selector: "[data-params*=\"[732157868,\"]",
+                value: "answer.negative"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "4. 노원문화재단 서비스에 대한 성과"
+              },
+              {
+                selector: "[role=listitem]",
+                text: "기억에 남는 사업이 있다면 말씀해 주십시오."
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[1819764078,\"]",
+                value: "answer.outcome"
+              },
+              {
+                selector: "[data-params*=\"[481509560,\"]",
+                value: "answer.outcome"
+              },
+              {
+                selector: "[data-params*=\"[1676466917,\"]",
+                value: "answer.wish",
+                optional: true
+              },
+              {
+                selector: "[data-params*=\"[380738486,\"]",
+                value: "answer.memorable"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "일반사항"
+              },
+              {
+                selector: "[role=listitem]",
+                text: "나는 다른 동네보다 우리 동네가 좋다."
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[1681023451,\"]",
+                value: "answer.town"
+              },
+              {
+                selector: "[data-params*=\"[793821228,\"]",
+                value: "answer.town"
+              },
+              {
+                selector: "[data-params*=\"[95123386,\"]",
+                value: "answer.town"
+              },
+              {
+                selector: "[data-params*=\"[659538620,\"]",
+                value: "answer.town"
+              },
+              {
+                selector: "[data-params*=\"[1822584548,\"]",
+                value: "answer.town"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          },
+          {
+            form: "#mG61Hd",
+            expect: [
+              {
+                selector: "[role=listitem]",
+                text: "다음은 통계처리를 위한 일반사항에 대한 질문입니다."
+              },
+              {
+                selector: "[role=listitem]",
+                text: "노원구 거주 기간"
+              }
+            ],
+            fields: [
+              {
+                selector: "[data-params*=\"[1842071345,\"]",
+                value: "answer.gender"
+              },
+              {
+                selector: "[data-params*=\"[644099135,\"]",
+                value: "answer.age"
+              },
+              {
+                selector: "[data-params*=\"[2005523267,\"]",
+                value: "answer.region"
+              },
+              {
+                selector: "[data-params*=\"[100381349,\"]",
+                value: "answer.years",
+                optional: true
+              },
+              {
+                selector: "[data-params*=\"[184953032,\"]",
+                value: "answer.type"
+              }
+            ],
+            checks: [],
+            next: {
+              selector: "[role=button]",
+              text: "다음"
+            }
+          }
+        ],
+        form: "#mG61Hd",
+        expect: [
+          {
+            selector: "[role=listitem]",
+            text: "추첨을 통해 응답자분들께 소정의 기프티콘을 드립니다."
+          },
+          {
+            selector: "[role=listitem]",
+            text: "추첨 위한 개인정보 사용에 동의 하십니까?"
+          },
+          {
+            selector: "[role=listitem]",
+            text: "선생님의 휴대폰 번호를 남겨주시기 바랍니다."
+          }
+        ],
+        fields: [
+          {
+            selector: "[data-params*=\"[742436210,\"]",
+            value: "text:예"
+          },
+          {
+            selector: "[data-params*=\"[1123551995,\"]",
+            value: "profile.phone"
+          }
+        ],
+        checks: [],
+        submit: {
+          selector: "[role=button]",
+          text: "제출"
+        },
+        done: {
+          selector: "body",
+          text: "응답이 기록되었습니다"
+        }
+      }
+    },
+    note: "12월 31일(목)까지. 노원문화재단 서비스를 경험한 사람이면 누구나 만족도 설문에 답하고 휴대폰 번호를 남길 수 있고, 추첨으로 100명에게 커피 쿠폰을 줘요. 최근 1년 안에 재단 공연·전시·축제·교육 등을 이용하지 않았다면 대상이 아니에요.",
+    verifiedAt: "2026-12-25"
+  },
+  {
+    id: "seosan-2027-01-newsletter-spot-difference",
+    title: "「서산소식」 2027년 1월호 독자 이벤트: 다른그림 찾기",
+    host: "서산시",
+    url: "https://www.facebook.com/seosancity1991/posts/1519012210362009/",
+    prize: "커피 기프티콘 1만 원권(추첨)",
+    deadline: "2027-01-13",
+    announceDate: "",
+    method: "quiz",
+    fields: [
+      "name",
+      "phone"
+    ],
+    tasks: [
+      {
+        text: "「서산소식」 2027년 1월호 26쪽 독자 이벤트(다른그림 찾기)를 펴서 문제를 풀어요. 종이 소식지나 서산시 e-Book 자료관의 서산소식지에서 볼 수 있어요.",
+        url: "https://www.seosan.go.kr/ebook/index.do"
+      },
+      "푼 답안을 사진으로 찍거나 캡처해서 이메일(new-s@daum.net)로 보내요. 당첨 연락을 받을 수 있게 이름과 휴대폰 번호도 메일에 함께 적어요."
+    ],
+    note: "2027년 1월 13일(수)까지. 「서산소식」 1월호 26쪽 다른그림 찾기를 풀고 답안 사진(캡처)을 이메일(new-s@daum.net)로 보내면 추첨으로 커피 기프티콘(1만 원 상당)을 줘요. 경품은 매월 5일 전후에 보내요.",
+    verifiedAt: "2026-12-25"
+  },
+  {
+    id: "siheung-2027-basic-society-survey",
+    title: "시흥시 기본사회 설문조사(시민 인식·수요조사)",
+    host: "시흥시",
+    url: "https://www.siheung.go.kr/main/bbs/view.do?mId=0401010000&bIdx=192631&ptIdx=46",
+    applyUrl: "https://form.naver.com/response/8AvK2gRNnfR",
+    prize: "2027년 기본사회 with 해로토로 탁상달력 300명(추첨)",
+    deadline: "2027-01-15",
+    deadlineTime: "23:30",
+    announceDate: "",
+    method: "survey",
+    fields: [
+      "name",
+      "phone",
+      "address"
+    ],
+    tasks: [],
+    auto: {
+      questions: [
+        {
+          id: "age",
+          label: "나이(만 나이)",
+          hint: "",
+          maxLength: 11,
+          options: [
+            "18세 이하",
+            "19~29세",
+            "30~39세",
+            "40~49세",
+            "50~59세",
+            "60~69세",
+            "70세 이상"
+          ],
+          personal: true
+        },
+        {
+          id: "area",
+          label: "사는 곳",
+          hint: "시흥시민 대상 설문이에요. 시흥시에 살지 않으면 '그 밖의 지역'이에요.",
+          maxLength: 61,
+          options: [
+            "시흥시 북부권 (대야동, 신천동, 신현동, 은행동, 매화동, 과림동)",
+            "시흥시 중부권 (목감동, 군자동, 월곶동, 연성동, 능곡동, 장곡동)",
+            "시흥시 남부권 (정왕본동, 정왕1동, 정왕2동, 정왕3동, 정왕4동, 배곧1동, 배곧2동, 거북섬동)",
+            "그 밖의 지역"
+          ],
+          personal: true
+        },
+        {
+          id: "gender",
+          label: "성별",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "남성",
+            "여성"
+          ],
+          personal: true
+        },
+        {
+          id: "household",
+          label: "본인 포함 함께 사는 가구원 수",
+          hint: "",
+          maxLength: 17,
+          options: [
+            "1명(혼자 살고 있음)",
+            "2명",
+            "3명",
+            "4명",
+            "5명 이상"
+          ],
+          personal: true
+        },
+        {
+          id: "members",
+          label: "가구에 해당하는 분",
+          hint: "폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 20,
+          options: [
+            "만 12세 이하 아동",
+            "만 65세 이상 어르신",
+            "장애나 만성 질환을 가진 자",
+            "이주배경주민",
+            "해당 없음"
+          ],
+          personal: true
+        },
+        {
+          id: "job",
+          label: "현재 직업·경제활동 상태",
+          hint: "폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 32,
+          options: [
+            "임금 근로자 (정규직)",
+            "임금 근로자 (비정규직, 계약직 등)",
+            "자영업자, 소상공인",
+            "특수고용직 (프리랜서, 이동노동자, 방문교사 등)",
+            "농·림·축산·어업 등 종사자",
+            "학생",
+            "구직 중",
+            "육아·가사",
+            "일하지 않음(은퇴 등)"
+          ],
+          personal: true
+        },
+        {
+          id: "income",
+          label: "가구 월평균 소득(세전)",
+          hint: "",
+          maxLength: 20,
+          options: [
+            "200만 원 미만",
+            "200~400만 원 미만",
+            "400~600만 원 미만",
+            "600~800만 원 미만",
+            "800~1,000만 원 미만",
+            "1,000만 원 이상",
+            "잘 모르겠다"
+          ],
+          personal: true
+        },
+        {
+          id: "lifeSat",
+          label: "시흥시 생활 만족도",
+          hint: "",
+          maxLength: 14,
+          options: [
+            "매우 불만족한다",
+            "대체로 불만족한다",
+            "보통이다",
+            "대체로 만족한다",
+            "매우 만족한다"
+          ]
+        },
+        {
+          id: "safetyNet",
+          label: "시흥시 사회안전망(실직·질병·재난 때 돕는 제도) 수준",
+          hint: "",
+          maxLength: 13,
+          options: [
+            "매우 부족하다",
+            "대체로 부족하다",
+            "보통이다",
+            "대체로 충분하다",
+            "매우 충분하다"
+          ]
+        },
+        {
+          id: "heard",
+          label: "'기본사회'라는 말을 들어 본 적이 있나요?",
+          hint: "",
+          maxLength: 23,
+          options: [
+            "처음 들어본다",
+            "들어봤지만 내용은 잘 모른다",
+            "들어봤고 내용을 조금은 알고 있다",
+            "전반적인 내용을 알고 있다"
+          ],
+          personal: true
+        },
+        {
+          id: "word",
+          label: "'기본사회' 하면 떠오르는 단어나 느낌",
+          hint: "비워 둬도 돼요.",
+          multiline: true,
+          maxLength: 2000,
+          optional: true
+        },
+        {
+          id: "need",
+          label: "시흥시 기본사회 정책이 얼마나 필요한가요?",
+          hint: "",
+          maxLength: 15,
+          options: [
+            "전혀 필요하지 않다",
+            "별로 필요하지 않다",
+            "보통이다",
+            "대체로 필요하다",
+            "매우 필요하다"
+          ]
+        },
+        {
+          id: "worry",
+          label: "기본사회 정책 추진 때 가장 걱정되는 점",
+          hint: "폼은 2개까지 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 30,
+          options: [
+            "정책이 꾸준히 이어질 수 있을지",
+            "세금 부담이 늘어나는 것은 아닐지",
+            "일하려는 의욕이 줄어들지는 않을지",
+            "꼭 필요한 사람이 혜택을 못 받는 것은 아닐지",
+            "정책 효과가 분명하게 나타날지",
+            "걱정되는 점이 없다"
+          ]
+        },
+        {
+          id: "image",
+          label: "생각하는 '기본사회'에 가장 가까운 모습",
+          hint: "",
+          maxLength: 35,
+          options: [
+            "갑작스러운 어려움이 있어도 생활을 이어갈 수 있는 사회",
+            "누구나 공정한 기회를 가질 수 있는 사회",
+            "생활에 필요한 서비스를 부담 없이 이용할 수 있는 사회",
+            "이웃과 지역이 서로 돕는 사회",
+            "나이가 들어도 불안하지 않은 사회"
+          ]
+        },
+        {
+          id: "direction",
+          label: "가장 먼저 힘쓸 정책 방향",
+          hint: "",
+          maxLength: 48,
+          options: [
+            "나이대별로 필요한 소득을 지원하는 것",
+            "누구나 돌봄·의료·주거 등 공공서비스를 가까이에서 이용하도록 하는 것",
+            "시민과 지역 공동체가 함께 참여하는 사회연대경제를 키우는 것(AI 활용 포함)",
+            "잘 모르겠다"
+          ]
+        },
+        {
+          id: "area5y",
+          label: "앞으로 5년 동안 우선 강화할 영역",
+          hint: "폼은 3개까지 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 13,
+          options: [
+            "기본소득",
+            "기본주거",
+            "기본돌봄",
+            "기본의료",
+            "기본교육",
+            "기본노동·일자리",
+            "기본교통",
+            "기본환경·에너지",
+            "기본먹거리",
+            "기본문화",
+            "기본AI·통신",
+            "기본안전",
+            "사회연대경제"
+          ]
+        },
+        {
+          id: "way",
+          label: "시민 생활을 돕는 방식",
+          hint: "폼은 2개까지 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 35,
+          options: [
+            "현금으로 지원 (환급, 할인 등 포함)",
+            "지역화폐로 지원 (환급, 할인 등 포함)",
+            "이용권·바우처로 지원 (특정 서비스에 이용)",
+            "서비스 직접 제공 (돌봄·의료·주거 등의 현물 서비스)",
+            "현금성 지원 + 서비스 방식을 혼합하여 지원",
+            "잘 모르겠다"
+          ]
+        },
+        {
+          id: "income2",
+          label: "먼저 추진할 사업: 기본소득",
+          hint: "폼은 2개까지 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 25,
+          options: [
+            "아동 소득 지원",
+            "청년 소득 지원",
+            "어르신 소득 지원",
+            "농어업인 소득 지원",
+            "실직·이직 등 전환기 시민 소득 지원",
+            "저소득 시민 소득 지원",
+            "모든 시민 대상 소득 지원",
+            "채무 조정 상담·법률비용 지원",
+            "목돈 마련 지원",
+            "잘 모르겠다"
+          ]
+        },
+        {
+          id: "housing",
+          label: "먼저 추진할 사업: 기본주거",
+          hint: "폼은 2개까지 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 19,
+          options: [
+            "청년 주거 지원",
+            "신혼부부 주거 지원",
+            "아동 양육 가구 주거 지원",
+            "어르신 주거 지원",
+            "저소득층 주거 지원",
+            "장애인 주거 지원",
+            "공공임대주택 확대",
+            "잘 모르겠다"
+          ]
+        },
+        {
+          id: "care",
+          label: "먼저 추진할 사업: 기본돌봄",
+          hint: "폼은 2개까지 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 23,
+          options: [
+            "영유아 보육 서비스 지원",
+            "초등학생 방과 후·방학 돌봄 지원",
+            "어르신 돌봄 서비스 지원",
+            "장애인 돌봄 서비스 지원",
+            "청년·중장년의 돌봄 서비스 지원",
+            "잘 모르겠다"
+          ]
+        },
+        {
+          id: "medical",
+          label: "먼저 추진할 사업: 기본의료",
+          hint: "폼은 2개까지 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 21,
+          options: [
+            "보건소 등 공공의료 기능 강화",
+            "의료비 부담 완화",
+            "마음건강 검진·상담",
+            "거동 불편 시민 방문 진료",
+            "잘 모르겠다"
+          ]
+        },
+        {
+          id: "edu",
+          label: "먼저 추진할 사업: 기본교육",
+          hint: "폼은 2개까지 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 21,
+          options: [
+            "평생교육 서비스 지원",
+            "교육비 부담 완화",
+            "학습 격차 해소(상담·멘토링)",
+            "특수교육 지원",
+            "이주배경주민 교육 지원",
+            "잘 모르겠다"
+          ]
+        },
+        {
+          id: "work",
+          label: "먼저 추진할 사업: 기본노동·일자리",
+          hint: "폼은 2개까지 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 17,
+          options: [
+            "일자리 연계·취업 지원",
+            "직업훈련·재교육",
+            "노동 권익 상담",
+            "공공일자리 지원",
+            "소상공인 경영 지원",
+            "창업 지원",
+            "잘 모르겠다"
+          ]
+        },
+        {
+          id: "traffic",
+          label: "먼저 추진할 사업: 기본교통",
+          hint: "폼은 2개까지 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 22,
+          options: [
+            "시내·마을버스 노선과 배차 개선",
+            "광역버스 노선과 배차 개선",
+            "철도, 지하철 등 연결 개선",
+            "교통이 불편한 지역 교통 지원",
+            "대중교통비 지원",
+            "잘 모르겠다"
+          ]
+        },
+        {
+          id: "energy",
+          label: "먼저 추진할 사업: 기본환경·에너지",
+          hint: "폼은 2개까지 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 26,
+          options: [
+            "가정의 에너지 비용 부담 완화",
+            "재생에너지 수익의 시민 환원(에너리턴)",
+            "주민 참여형 태양광(에너지 자립마을)",
+            "공원·녹지 확충",
+            "탄소배출 저감",
+            "잘 모르겠다"
+          ]
+        },
+        {
+          id: "food",
+          label: "먼저 추진할 사업: 기본먹거리",
+          hint: "폼은 2개까지 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 23,
+          options: [
+            "아동·어르신 급식 지원",
+            "지역 농산물(로컬푸드) 이용 확대",
+            "푸드뱅크 등 먹거리 나눔",
+            "잘 모르겠다"
+          ]
+        },
+        {
+          id: "culture",
+          label: "먼저 추진할 사업: 기본문화",
+          hint: "폼은 2개까지 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 17,
+          options: [
+            "문화 프로그램 확대",
+            "지역 축제·행사 활성화",
+            "문화 이용권 지원",
+            "생활체육 확대",
+            "잘 모르겠다"
+          ]
+        },
+        {
+          id: "ai",
+          label: "먼저 추진할 사업: 기본AI·통신",
+          hint: "폼은 2개까지 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 32,
+          options: [
+            "디지털 취약계층 대상 AI·디지털 기기 활용 교육",
+            "AI·디지털 전환기 대비 직업교육·전직 지원",
+            "AI를 활용한 행정·복지 안내",
+            "보이스피싱 등 AI·디지털 범죄 예방",
+            "통신비·디지털 기기 지원",
+            "잘 모르겠다"
+          ]
+        },
+        {
+          id: "safety",
+          label: "먼저 추진할 사업: 기본안전",
+          hint: "폼은 2개까지 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 15,
+          options: [
+            "산업재해 예방",
+            "생활안전 시설 확충",
+            "기후재난 대응",
+            "시민안전보험",
+            "안전교육 확대",
+            "잘 모르겠다"
+          ]
+        },
+        {
+          id: "sse",
+          label: "먼저 추진할 사업: 사회연대경제",
+          hint: "폼은 2개까지 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 31,
+          options: [
+            "사회적기업 확충",
+            "사회적기업 경영지원(판로확대, 컨설팅 지원 등)",
+            "제공 서비스의 질 개선",
+            "사회적기업 금융지원 강화",
+            "잘 모르겠다"
+          ]
+        },
+        {
+          id: "lifeStage",
+          label: "지원이 가장 필요한 생애 시기",
+          hint: "폼은 2개까지 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 30,
+          options: [
+            "임신·출산과 영유아 양육기",
+            "초등학교 입학 전후(돌봄 공백기)",
+            "청소년기(진로 탐색)",
+            "사회 진출기(취업·독립)",
+            "결혼·신혼기",
+            "중장년기 실직·이직",
+            "은퇴 전후(연금을 받기 전까지의 소득 공백기)",
+            "노년기(돌봄·건강)",
+            "생애 마무리(장례 등)"
+          ]
+        },
+        {
+          id: "missed",
+          label: "최근 3년간 받을 수 있는 지원을 몰라서 못 받은 적이 있나요?",
+          hint: "",
+          maxLength: 11,
+          options: [
+            "있다",
+            "없다",
+            "잘 모르겠다"
+          ],
+          personal: true
+        },
+        {
+          id: "guide",
+          label: "생애단계별 지원을 안내받기 좋은 방식",
+          hint: "폼은 2개까지 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 38,
+          options: [
+            "한 번 신청하면 관련 지원이 함께 연결되는 통합 신청",
+            "동 행정복지센터 등의 상담 창구",
+            "온라인 (SNS, 누리집, AI 상담 챗봇 등)을 통한 안내",
+            "생애단계별 지원을 한눈에 볼 수 있는 안내 책자·홍보물"
+          ]
+        },
+        {
+          id: "eneReturn",
+          label: "재생에너지 수익 환원사업 '에너리턴'에 대한 생각",
+          hint: "",
+          maxLength: 13,
+          options: [
+            "매우 반대한다",
+            "대체로 반대한다",
+            "보통이다",
+            "대체로 찬성한다",
+            "매우 찬성한다",
+            "잘 모르겠다"
+          ]
+        },
+        {
+          id: "returnWay",
+          label: "에너리턴 수익을 시민에게 돌려주는 방식",
+          hint: "",
+          maxLength: 39,
+          options: [
+            "모든 시민에게 똑같이 나누기",
+            "에너지 비용 부담이 큰 가구에 먼저 지원하기",
+            "사업에 참여한 시민에게 먼저 돌려주기",
+            "돌봄·교통 등 모든 시민이 이용하는 공공서비스에 다시 투자하기",
+            "잘 모르겠다"
+          ]
+        },
+        {
+          id: "sseKnow",
+          label: "알고 있는 사회연대경제조직",
+          hint: "폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 21,
+          options: [
+            "사회적 기업",
+            "협동조합 또는 사회적 협동조합",
+            "마을기업",
+            "자활기업",
+            "소셜벤처기업",
+            "소비자생활협동조합(생협)"
+          ],
+          personal: true
+        },
+        {
+          id: "sseUse",
+          label: "사회연대경제조직 서비스를 이용·구매·참여해 본 적",
+          hint: "",
+          maxLength: 13,
+          options: [
+            "연 10회 이상",
+            "연 5~9회",
+            "연 5회 미만",
+            "없음"
+          ],
+          personal: true
+        },
+        {
+          id: "sseService",
+          label: "이용·참여했던 사회연대경제조직 서비스",
+          hint: "앞에서 이용해 본 적이 '없음'이면 '없음'을 골라요. 폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 24,
+          options: [
+            "교육·체험 서비스",
+            "일자리·근로 서비스",
+            "환경 정화·자원순환·조경 서비스",
+            "먹거리·식농·로컬푸드 서비스",
+            "돌봄(아동·노인·장애인 등) 서비스",
+            "문화예술·관광 서비스",
+            "없음"
+          ],
+          personal: true
+        },
+        {
+          id: "sseJoin",
+          label: "앞으로 사회연대경제 활동에 참여할 마음",
+          hint: "",
+          maxLength: 11,
+          options: [
+            "매우 그렇다",
+            "그렇다",
+            "보통이다",
+            "없다",
+            "전혀 없다"
+          ]
+        },
+        {
+          id: "sseComment",
+          label: "사회연대경제 조직에 하고 싶은 말",
+          hint: "비워 둬도 돼요.",
+          multiline: true,
+          maxLength: 2000,
+          optional: true
+        },
+        {
+          id: "aiUse",
+          label: "평소 생성형 AI·AI 서비스 이용 정도",
+          hint: "",
+          maxLength: 16,
+          options: [
+            "거의 매일 이용한다",
+            "가끔 이용한다",
+            "이용해 본 적은 있다",
+            "이용해 본 적이 없다"
+          ],
+          personal: true
+        },
+        {
+          id: "aiNeed",
+          label: "시흥시가 AI 안내·상담을 하면 가장 필요한 것",
+          hint: "폼은 2개까지 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 37,
+          options: [
+            "필요할 때 언제든 담당자 상담으로 연결될 것",
+            "개인정보가 안전하게 보호될 것",
+            "안내하는 정보가 정확할 것",
+            "사용법을 배우거나 도움 받을 곳이 있을 것",
+            "어르신·장애인·이주배경 주민도 쓰기 쉬운 화면과 언어일 것",
+            "AI 상담·안내 등을 이용할 생각이 없음"
+          ]
+        },
+        {
+          id: "join",
+          label: "기본사회 정책 논의(토론회·시민참여단 등)에 참여할 마음",
+          hint: "",
+          maxLength: 11,
+          options: [
+            "있다",
+            "없다",
+            "잘 모르겠다"
+          ]
+        },
+        {
+          id: "joinHow",
+          label: "참여하고 싶은 방식",
+          hint: "바로 위에서 '있다'를 고른 경우에만 골라요. 아니면 비워 둬요. 폼은 2개까지 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 22,
+          options: [
+            "온라인 설문·투표",
+            "시민토론회·간담회",
+            "주민 주도의 사업",
+            "위원회 등 시민위원 활동",
+            "자원봉사·마을활동 등의 지역활동"
+          ],
+          optional: true
+        },
+        {
+          id: "budget",
+          label: "예산 마련 때 먼저 검토할 방법",
+          hint: "폼은 2개까지 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 28,
+          options: [
+            "기존 예산을 점검하여 효율적으로 쓰기",
+            "국가·경기도 예산(국·도비) 확보",
+            "재생에너지 등 지역 공동 자원의 수익 활용",
+            "기업·대학 등 지역 기관과의 협력",
+            "시민·기업의 기부와 참여"
+          ]
+        },
+        {
+          id: "wish",
+          label: "시흥시 기본사회에 바라는 점·제안",
+          hint: "비워 둬도 돼요.",
+          multiline: true,
+          maxLength: 2000,
+          optional: true
+        }
+      ],
+      consents: [
+        {
+          label: "시흥시의 경품 추첨용 개인정보 수집·이용에 동의해요",
+          detail: "항목: 이름, 주소, 휴대전화번호. 목적: 경품(기본사회 탁상달력) 추첨, 당첨 안내와 경품 전달. 보관: 경품 전달 후 바로 파기(최대 2027년 2월 28일까지). 이름·주소·전화번호는 설문 답과 따로 보관해요. 동의하지 않으면 추첨에서 빠져요."
+        }
+      ],
+      recipe: {
+        url: "https://form.naver.com/response/8AvK2gRNnfR",
+        stopBeforeSubmit: true,
+        pages: [
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "1/11"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "시흥시 기본사회 시민 인식·수요조사"
+              }
+            ],
+            fields: [],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "2/11"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "귀하의 나이(만 나이)는 어디에 해당합니까?"
+              }
+            ],
+            fields: [
+              {
+                question: "귀하의 나이(만 나이)는 어디에 해당합니까?",
+                value: "answer.age"
+              },
+              {
+                question: "귀하가 살고 있는 곳은 어디입니까?",
+                value: "answer.area"
+              },
+              {
+                question: "귀하의 성별은 무엇입니까?",
+                value: "answer.gender"
+              },
+              {
+                question: "함께 사는 가구원은 본인을 포함하여 모두 몇 명입니까?",
+                value: "answer.household"
+              },
+              {
+                question: "가구에 다음에 해당하는 분이 있습니까?",
+                value: "answer.members"
+              },
+              {
+                question: "귀하의 현재 직업·경제활동 상태는 어디에 해당하십니까?",
+                value: "answer.job"
+              },
+              {
+                question: "가구의 월평균 소득(세전)은 어느 정도입니까?",
+                value: "answer.income"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "3/11"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "귀하는 시흥시에서 생활하는 것에 대해 얼마나 만족하십니"
+              }
+            ],
+            fields: [
+              {
+                question: "귀하는 시흥시에서 생활하는 것에 대해 얼마나 만족하십니",
+                value: "answer.lifeSat"
+              },
+              {
+                question: "실직·질병·재난 등 어려운 일이 생겼을 때 시민을 돕는",
+                value: "answer.safetyNet"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "4/11"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "귀하는 '기본사회'라는 말을 들어본 적이 있습니까?"
+              }
+            ],
+            fields: [
+              {
+                question: "귀하는 '기본사회'라는 말을 들어본 적이 있습니까?",
+                value: "answer.heard"
+              },
+              {
+                question: "'기본사회'라는 말을 들으면 가장 먼저 떠오르는 단어나",
+                value: "answer.word",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "5/11"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "시흥시가 기본사회 정책을 추진하는 것이 얼마나 필요하다"
+              }
+            ],
+            fields: [
+              {
+                question: "시흥시가 기본사회 정책을 추진하는 것이 얼마나 필요하다",
+                value: "answer.need"
+              },
+              {
+                question: "시흥시가 기본사회 정책을 추진할 때 가장 걱정되는 점은",
+                value: "answer.worry"
+              },
+              {
+                question: "귀하가 생각하는 '기본사회'에 가장 가까운 모습은 무엇",
+                value: "answer.image"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "6/11"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "시흥시 기본사회 정책은 다음 3가지 방향으로 준비하고 "
+              }
+            ],
+            fields: [
+              {
+                question: "시흥시 기본사회 정책은 다음 3가지 방향으로 준비하고 ",
+                value: "answer.direction"
+              },
+              {
+                question: "앞으로 5년(2027~2031년) 동안 시흥시가 우선 ",
+                value: "answer.area5y"
+              },
+              {
+                question: "시민의 기본적인 생활을 돕기 위해 시흥시가 어떤 방식에",
+                value: "answer.way"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "7/11"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "기본소득"
+              }
+            ],
+            fields: [
+              {
+                question: "기본소득",
+                value: "answer.income2"
+              },
+              {
+                question: "기본주거 (현금 또는 서비스 등)",
+                value: "answer.housing"
+              },
+              {
+                question: "기본돌봄",
+                value: "answer.care"
+              },
+              {
+                question: "기본의료",
+                value: "answer.medical"
+              },
+              {
+                question: "기본교육",
+                value: "answer.edu"
+              },
+              {
+                question: "기본노동·일자리",
+                value: "answer.work"
+              },
+              {
+                question: "기본교통",
+                value: "answer.traffic"
+              },
+              {
+                question: "기본환경·에너지",
+                value: "answer.energy"
+              },
+              {
+                question: "기본먹거리",
+                value: "answer.food"
+              },
+              {
+                question: "기본문화",
+                value: "answer.culture"
+              },
+              {
+                question: "기본AI·통신",
+                value: "answer.ai"
+              },
+              {
+                question: "기본안전",
+                value: "answer.safety"
+              },
+              {
+                question: "사회연대경제",
+                value: "answer.sse"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "8/11"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "다음 중 지원이 가장 필요한 생애 시기는 언제라고 생각"
+              }
+            ],
+            fields: [
+              {
+                question: "다음 중 지원이 가장 필요한 생애 시기는 언제라고 생각",
+                value: "answer.lifeStage"
+              },
+              {
+                question: "최근 3년간 귀하나 가족이 받을 수 있는 지원이 있었는",
+                value: "answer.missed"
+              },
+              {
+                question: "생애단계별 지원을 안내받는다면 어떤 방식이 가장 좋겠습",
+                value: "answer.guide"
+              },
+              {
+                question: "재생에너지 수익 환원사업인‘에너리턴’에 대해 어떻게 생",
+                value: "answer.eneReturn"
+              },
+              {
+                question: "위의 수익을 시민에게 돌려준다면 어떤 방식이 가장 적절",
+                value: "answer.returnWay"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "9/11"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "귀하가 알고 있는 사회연대경제조직을 모두 선택해 주십시"
+              }
+            ],
+            fields: [
+              {
+                question: "귀하가 알고 있는 사회연대경제조직을 모두 선택해 주십시",
+                value: "answer.sseKnow"
+              },
+              {
+                question: "귀하는 사회연대경제조직이 운영 서비스를 이용·구매하거나",
+                value: "answer.sseUse"
+              },
+              {
+                question: "귀하가 이용했거나 참여했던 사회연대경제조직의 서비스는 ",
+                value: "answer.sseService"
+              },
+              {
+                question: "귀하는 향후 사회연대경제 활동(조합원 가입, 자원활동,",
+                value: "answer.sseJoin"
+              },
+              {
+                question: "귀하께서 향후 사회연대경제 조직(활성화, 불만족 사항이",
+                value: "answer.sseComment",
+                optional: true
+              },
+              {
+                question: "귀하는 평소 생성형 AI(챗GPT 등)나 AI 서비스를",
+                value: "answer.aiUse"
+              },
+              {
+                question: "시흥시가 행정·복지생활 지원 안내나 상담에 AI를 활용",
+                value: "answer.aiNeed"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "10/11"
+              },
+              {
+                selector: "#nsv_page_control_next",
+                text: "다음"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "귀하는 시흥시 기본사회 정책을 논의·실현하는 과정(토론"
+              }
+            ],
+            fields: [
+              {
+                question: "귀하는 시흥시 기본사회 정책을 논의·실현하는 과정(토론",
+                value: "answer.join"
+              },
+              {
+                question: "(43번 문항에서 ①번 \"있다\"를 고른 분만) 어떤 방",
+                value: "answer.joinHow",
+                optional: true
+              },
+              {
+                question: "기본사회 정책에 필요한 예산을 마련할 때, 시흥시가 먼",
+                value: "answer.budget"
+              },
+              {
+                question: "시흥시 기본사회에 바라는 점이나 제안하고 싶은 사업이 ",
+                value: "answer.wish",
+                optional: true
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          }
+        ],
+        form: "form.nsv_survey_reply",
+        expect: [
+          {
+            selector: ".nsv_survey_reply_progress_bar_text",
+            text: "11/11"
+          },
+          {
+            selector: "#nsv_page_control_submit",
+            text: "제출"
+          },
+          {
+            selector: "form.nsv_survey_reply",
+            text: "경품 추첨에 동의하는 경우에만"
+          }
+        ],
+        fields: [
+          {
+            selector: "input[type=text].nsv_survey_question_respondent_input",
+            value: "profile.name"
+          },
+          {
+            selector: "input[type=tel].nsv_survey_question_respondent_input",
+            value: "profile.phone"
+          }
+        ],
+        checks: [
+          {
+            selector: "#nsv-survey-question-personal-info-agree-v2-67-0"
+          }
+        ],
+        submit: "#nsv_page_control_submit",
+        done: {
+          selector: "body",
+          text: "답변이 제출되었습니다"
+        }
+      }
+    },
+    note: "2027년 1월 15일(금)까지(폼은 밤 11시 30분에 닫혀요). 시흥시민을 대상으로 한 기본사회 정책 설문(약 15분)에 답하고 경품 추첨에 동의해 이름·연락처·주소를 남기면 추첨으로 300명에게 2027년 기본사회 탁상달력을 우편으로 보내요. 주소는 폼의 '주소 검색'으로만 넣을 수 있어서, 자동 입력은 나머지 칸을 채운 뒤 멈춰요. 주소를 넣고 제출을 눌러 주세요.",
+    verifiedAt: "2026-12-25"
+  },
+  {
+    id: "yeosu-2026-culture-center-survey",
+    title: "2026 여수시 생활문화센터 설문조사",
+    host: "여수시 문화예술과",
+    url: "https://m.yeosu.go.kr/www/govt/news/notice?page=1&idx=585864&mode=view",
+    applyUrl: "https://form.naver.com/response/7cxngKkRZ1y",
+    prize: "목 마사지기, 66명(추첨)",
+    deadline: "2026-12-31",
+    deadlineTime: "23:30",
+    announceDate: "2027-01-13",
+    method: "survey",
+    fields: [
+      "phone"
+    ],
+    tasks: [],
+    auto: {
+      questions: [
+        {
+          id: "gender",
+          label: "성별",
+          hint: "",
+          maxLength: 5,
+          options: [
+            "남자",
+            "여자"
+          ],
+          personal: true
+        },
+        {
+          id: "age",
+          label: "연령대",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "10대",
+            "20대",
+            "30대",
+            "40대",
+            "50대",
+            "60대 이상"
+          ],
+          personal: true
+        },
+        {
+          id: "area",
+          label: "사는 곳(여수시 / 타지역)",
+          hint: "아래 '사는 동네'와 맞게 골라 주세요.",
+          maxLength: 5,
+          options: [
+            "여수시",
+            "타지역"
+          ],
+          personal: true
+        },
+        {
+          id: "region",
+          label: "사는 동네",
+          hint: "여수시면 읍·면·동을, 타지역이면 시·도를 골라요.",
+          maxLength: 10,
+          options: [
+            "광림동",
+            "국 동",
+            "남 면",
+            "대교동",
+            "돌산읍",
+            "동문동",
+            "둔덕동",
+            "만덕동",
+            "묘도동",
+            "문수동",
+            "미평동",
+            "삼산면",
+            "삼일동",
+            "서강동",
+            "소라면",
+            "시전동",
+            "쌍봉동",
+            "여서동",
+            "여천동",
+            "월호동",
+            "율촌면",
+            "주삼동",
+            "중앙동",
+            "충무동",
+            "한려동",
+            "화양면",
+            "화정면",
+            "서울특별시",
+            "부산광역시",
+            "대구광역시",
+            "인천광역시",
+            "광주광역시",
+            "대전광역시",
+            "울산광역시",
+            "세종특별자치시",
+            "경기도",
+            "강원특별자치도",
+            "충청북도",
+            "충청남도",
+            "전북특별자치도",
+            "전라남도",
+            "경상북도",
+            "경상남도",
+            "제주특별자치도"
+          ],
+          personal: true
+        },
+        {
+          id: "interest",
+          label: "생활문화 활동에 관심이 있는 편인가요?",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "매우그렇다",
+            "그렇다",
+            "보통이다",
+            "그렇지 않다",
+            "매우 그렇지 않다"
+          ]
+        },
+        {
+          id: "field",
+          label: "관심 있는 생활문화 분야",
+          hint: "폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 10,
+          options: [
+            "문학",
+            "음악",
+            "연극",
+            "미술,공예",
+            "무용(댄스)",
+            "시청각 미디어"
+          ]
+        },
+        {
+          id: "time",
+          label: "생활문화 활동에 가장 자유롭게 시간을 쓸 수 있는 요일·시간대",
+          hint: "폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 10,
+          options: [
+            "월요일 오전",
+            "월요일 오후",
+            "화요일 오전",
+            "화요일 오후",
+            "수요일 오전",
+            "수요일 오후",
+            "목요일 오전",
+            "목요일 오후",
+            "금요일 오전",
+            "금요일 오후",
+            "토요일 오전",
+            "토요일 오후",
+            "일요일 오전",
+            "일요일 오후"
+          ],
+          personal: true
+        },
+        {
+          id: "barrier",
+          label: "생활문화 활동에 가장 장애가 되는 것",
+          hint: "폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 15,
+          options: [
+            "육아문제",
+            "이동문제",
+            "가족의 동의 및 이해",
+            "시간문제"
+          ],
+          personal: true
+        },
+        {
+          id: "visited",
+          label: "여수시 생활문화센터를 이용해 본 적이 있나요?",
+          hint: "'예'면 이용 경험 질문, '아니오'면 이용하지 않는 이유 질문이 이어져요.",
+          maxLength: 5,
+          options: [
+            "예",
+            "아니오"
+          ],
+          personal: true
+        },
+        {
+          id: "use",
+          label: "생활문화센터를 어떤 용도로 이용하나요?",
+          hint: "이용해 봤을 때만 답해요. 폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 20,
+          options: [
+            "공간 대관",
+            "교육 프로그램 참여",
+            "동아리 지원 사업 참여"
+          ],
+          optional: true,
+          personal: true
+        },
+        {
+          id: "freq",
+          label: "생활문화센터를 일주일에 얼마나 자주 이용하나요?",
+          hint: "이용해 봤을 때만 답해요.",
+          maxLength: 10,
+          options: [
+            "1번",
+            "2번~3번",
+            "4번~5번",
+            "6번 이상",
+            "비정기적으로 가끔"
+          ],
+          optional: true,
+          personal: true
+        },
+        {
+          id: "purpose",
+          label: "생활문화센터를 이용하는 주된 목적",
+          hint: "이용해 봤을 때만 답해요. 폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 40,
+          options: [
+            "여가를 활용하기 위해서",
+            "자녀들에게 정보 및 문화를 접하도록 하기 위해",
+            "단체 및 동호회 교류활동을 하기 위해서",
+            "문화자원봉사를 하기 위해서"
+          ],
+          optional: true,
+          personal: true
+        },
+        {
+          id: "facility",
+          label: "이용해 본 시설",
+          hint: "이용해 봤을 때만 답해요. 폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 20,
+          options: [
+            "2층 연습실 1,2",
+            "2층 연습실 3",
+            "3층 동아리실 1,2,3",
+            "3층 학습실",
+            "3층 프로그램실",
+            "4층 콘텐츠제작실1,2",
+            "4층 스튜디오",
+            "4층 다목적홀"
+          ],
+          optional: true,
+          personal: true
+        },
+        {
+          id: "route",
+          label: "시설을 알게 된 경로",
+          hint: "이용해 봤을 때만 답해요. 폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 40,
+          options: [
+            "여수시 생활문화센터 방문 경험(교육 프로그램 참여 등)",
+            "생활문화센터 자체 홍보물 또는 센터 소셜미디어(SNS)",
+            "여수시 누리집 또는 여수시 소셜미디어(SNS)",
+            "인터넷 검색",
+            "지인이나 친지의 소개"
+          ],
+          optional: true,
+          personal: true
+        },
+        {
+          id: "important",
+          label: "시설을 이용할 때 중요하게 생각하는 것",
+          hint: "이용해 봤을 때만 답해요. 폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 40,
+          options: [
+            "공간 규모 및 수용인원",
+            "기자재(비품 등)의 현황 및 상태",
+            "거리 접근성",
+            "시설의 운영주체(공공기관/사설기관 등)",
+            "시설의 공익 추구 목표",
+            "시설 이용 시 대응(직원의 친절도, 민원 해결 등)",
+            "신청 절차의 편의성",
+            "이용 금액"
+          ],
+          optional: true
+        },
+        {
+          id: "size",
+          label: "시설 규모(면적)가 충분하다고 생각하나요?",
+          hint: "이용해 봤을 때만 답해요.",
+          maxLength: 10,
+          options: [
+            "매우 그렇다",
+            "그렇다",
+            "보통이다",
+            "그렇지 않다",
+            "매우 그렇지 않다"
+          ],
+          optional: true
+        },
+        {
+          id: "equip",
+          label: "시설 장비(빔프로젝터, 책상 등)가 잘 갖춰져 있다고 생각하나요?",
+          hint: "이용해 봤을 때만 답해요.",
+          maxLength: 10,
+          options: [
+            "매우 그렇다",
+            "그렇다",
+            "보통이다",
+            "그렇지 않다",
+            "매우 그렇지 않다"
+          ],
+          optional: true
+        },
+        {
+          id: "sat",
+          label: "시설 운영에 전반적으로 만족하나요?",
+          hint: "이용해 봤을 때만 답해요. '보통이다' 이상이면 만족 이유, '그렇지 않다' 이하면 불만족 이유를 물어요.",
+          maxLength: 10,
+          options: [
+            "매우 그렇다",
+            "그렇다",
+            "보통이다",
+            "그렇지 않다",
+            "매우 그렇지 않다"
+          ],
+          optional: true
+        },
+        {
+          id: "satReason",
+          label: "시설 운영에 만족하는 이유",
+          hint: "위에서 '보통이다' 이상을 골랐을 때만 답해요. 폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 30,
+          options: [
+            "시설 및 규모 적절하다",
+            "접근성이 용이하다",
+            "대관 시설이 쾌적하다",
+            "직원의 응대가 신속하고 친절하다",
+            "시설이 지역사회에 도움이 된다"
+          ],
+          optional: true
+        },
+        {
+          id: "unsatReason",
+          label: "시설 운영에 만족하지 않는 이유",
+          hint: "위에서 '그렇지 않다'나 '매우 그렇지 않다'를 골랐을 때만 적어요.",
+          multiline: true,
+          maxLength: 2000,
+          optional: true
+        },
+        {
+          id: "notUse",
+          label: "생활문화센터를 이용하지 않는 이유",
+          hint: "이용해 본 적이 없을 때만 답해요. 폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          maxLength: 30,
+          options: [
+            "생활문화 활동에 관심이 없어서",
+            "홍보 부족으로 알지 못해서",
+            "운영 프로그램이 다양하지 않아서",
+            "비용이 비싸서",
+            "거리가 멀어서"
+          ],
+          optional: true,
+          personal: true
+        },
+        {
+          id: "opinion",
+          label: "여수시 생활문화센터 이용에 대한 의견",
+          hint: "필수 질문이에요. 짧게라도 적어 주세요.",
+          multiline: true,
+          maxLength: 2000
+        }
+      ],
+      consents: [
+        {
+          label: "여수시의 개인정보 수집·이용에 동의해요",
+          detail: "폼의 '개인정보 수집 및 이용에 동의합니다.'에 체크해요. 항목: 연락처. 목적: 이벤트 진행 및 당첨자 안내. 보관: 당첨자 발표 후 1개월. 동의하지 않으면 설문에 참여할 수 없어요."
+        }
+      ],
+      recipe: {
+        url: "https://form.naver.com/response/7cxngKkRZ1y",
+        pages: [
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "1/6"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "2026 여수시 생활문화센터 설문조사"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "여수시 생활문화센터를 이용해 본 경험이 있습니까?"
+              }
+            ],
+            fields: [
+              {
+                question: "귀하의 성별은 어떻게 되십니까?",
+                value: "answer.gender"
+              },
+              {
+                question: "귀하의 연령대는 어떻게 되십니까?",
+                value: "answer.age"
+              },
+              {
+                question: "거주지역은 어디입니까?",
+                value: "answer.area"
+              },
+              {
+                question: "거주지역은 어디입니까?",
+                value: "answer.region"
+              },
+              {
+                question: "생활문화 활동에 관심이 있는 편인가요?",
+                value: "answer.interest"
+              },
+              {
+                question: "생활문화 관심있는 분야는 무엇인가요?",
+                value: "answer.field"
+              },
+              {
+                question: "가장 자유롭게 시간을 쓸 수 있는 요일과 시간대는",
+                value: "answer.time"
+              },
+              {
+                question: "생활문화 활동할 때 가장 장애가 되는 요소는",
+                value: "answer.barrier"
+              },
+              {
+                question: "여수시 생활문화센터를 이용해 본 경험이 있습니까?",
+                value: "answer.visited"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "2/6"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "2026 여수시 생활문화센터 설문조사"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "생활문화센터를 어떤 용도로 이용하십니까?"
+              }
+            ],
+            fields: [
+              {
+                question: "생활문화센터를 어떤 용도로 이용하십니까?",
+                value: "answer.use"
+              },
+              {
+                question: "생활문화센터를 일주일에 얼마나 자주 이용하십니까?",
+                value: "answer.freq"
+              },
+              {
+                question: "생활문화센터를 이용하시는 주된 목적은 무엇입니까?",
+                value: "answer.purpose"
+              },
+              {
+                question: "귀하께서 이용해 본 시설은 무엇입니까?",
+                value: "answer.facility"
+              },
+              {
+                question: "시설을 알게 된 경로가 무엇입니까?",
+                value: "answer.route"
+              },
+              {
+                question: "평소 시설 이용 시 중요하게 생각하는 부분은",
+                value: "answer.important"
+              },
+              {
+                question: "시설의 규모(면적/평수)가 충분하다고",
+                value: "answer.size"
+              },
+              {
+                question: "시설의 장비(빔프로젝터, 책상 등)가 잘 갖춰져",
+                value: "answer.equip"
+              },
+              {
+                question: "시설운영에 대해 전반적으로 만족하십니까?",
+                value: "answer.sat"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "3/6"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "2026 여수시 생활문화센터 설문조사"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "시설운영에 대해 만족한다면 그 이유는 무엇입니까?"
+              }
+            ],
+            fields: [
+              {
+                question: "시설운영에 대해 만족한다면 그 이유는",
+                value: "answer.satReason"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "4/6"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "2026 여수시 생활문화센터 설문조사"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "시설운영에 대해 불만족한다면 그 이유는 무엇입니까?"
+              }
+            ],
+            fields: [
+              {
+                question: "시설운영에 대해 불만족한다면 그 이유는",
+                value: "answer.unsatReason"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          },
+          {
+            form: "form.nsv_survey_reply",
+            expect: [
+              {
+                selector: ".nsv_survey_reply_progress_bar_text",
+                text: "5/6"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "2026 여수시 생활문화센터 설문조사"
+              },
+              {
+                selector: "form.nsv_survey_reply",
+                text: "시설을 이용하지 않는 이유는 무엇입니까?"
+              }
+            ],
+            fields: [
+              {
+                question: "시설을 이용하지 않는 이유는 무엇입니까?",
+                value: "answer.notUse"
+              }
+            ],
+            checks: [],
+            next: "#nsv_page_control_next"
+          }
+        ],
+        form: "form.nsv_survey_reply",
+        expect: [
+          {
+            selector: ".nsv_survey_reply_progress_bar_text",
+            text: "6/6"
+          },
+          {
+            selector: "form.nsv_survey_reply",
+            text: "2026 여수시 생활문화센터 설문조사"
+          },
+          {
+            selector: "#nsv_page_control_submit",
+            text: "제출"
+          },
+          {
+            selector: "form.nsv_survey_reply",
+            text: "설문 응답자 경품 추첨을 위하여 연락처 기재 바랍니다."
+          },
+          {
+            selector: "form.nsv_survey_reply",
+            text: "당첨자 발표 후 1개월 보관"
+          }
+        ],
+        fields: [
+          {
+            question: "여수시 생활문화센터 이용에 대한 의견을 자유롭게",
+            value: "answer.opinion"
+          },
+          {
+            question: "설문 응답자 경품 추첨을 위하여 연락처 기재",
+            value: "profile.phone"
+          },
+          {
+            question: "개인정보 수집 및 이용 동의",
+            value: "text:개인정보 수집 및 이용에 동의합니다."
+          }
+        ],
+        checks: [],
+        submit: "#nsv_page_control_submit",
+        done: {
+          selector: "body",
+          text: "답변이 제출되었습니다"
+        }
+      }
+    },
+    note: "12월 31일(목) 밤 11시 30분까지. 여수시 생활문화센터에 관심 있는 지역 주민·이용자를 위한 설문이에요. 끝까지 답하고 연락처를 남기면 66명을 무작위로 뽑아 목 마사지기를 줘요. 당첨자는 2027년 1월 13일(수) 생활문화센터 홈페이지에 공고하고, 경품은 1월 14일~30일에 여수시 생활문화센터에 직접 가서 받아야 해요. 연락처 1개당 1번만 참여할 수 있어요.",
+    verifiedAt: "2026-12-25"
+  },
+  {
+    id: "yongin-2026-homepage-survey",
+    title: "2026년 용인시 대표 홈페이지 만족도 설문조사",
+    host: "용인특례시(정보통신과)",
+    url: "https://www.yongin.go.kr/citizen/qestnar/BD_selectQestnarList.do?q_domnCode=114",
+    applyUrl: "https://www.yongin.go.kr/citizen/qestnar/BD_selectQestnar.do?q_domnCode=114&q_sn=125&q_realmCode=ctznPropse",
+    prize: "모바일상품권 1만 원권(CU 150명, GS25 150명), 300명(추첨)",
+    deadline: "2026-12-27",
+    announceDate: "2026-12-29",
+    method: "survey",
+    fields: [
+      "phone"
+    ],
+    tasks: [
+      {
+        text: "용인시 홈페이지에 로그인하기(회원이 아니면 휴대폰 본인인증으로도 참여할 수 있어요)",
+        url: "https://www.yongin.go.kr/login/BD_login.do"
+      },
+      {
+        text: "설문조사 목록에서 '(회원전용)2026년 용인시 대표 홈페이지 만족도 설문조사'를 열어 10문항에 답하고 제출하기. 당첨 문자를 받을 휴대폰 번호가 맞는지 꼭 확인해요.",
+        url: "https://www.yongin.go.kr/citizen/qestnar/BD_selectQestnar.do?q_domnCode=114&q_sn=125&q_realmCode=ctznPropse"
+      }
+    ],
+    note: "12월 27일(일)까지. 용인시 홈페이지에 로그인(또는 휴대폰 본인인증)한 뒤 홈페이지 만족도 설문 10문항에 답하면, 300명을 추첨해 모바일상품권 1만 원권(CU 150명, GS25 150명)을 줘요. 당첨자는 12월 29일(화)에 문자로 알려 줘요.",
+    verifiedAt: "2026-12-25"
+  },
 ];
