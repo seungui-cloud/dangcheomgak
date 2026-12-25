@@ -15622,71 +15622,13 @@ export const CATALOG: CatalogEvent[] = [
       {
         text: "「인천의정소식」 166호 58~59쪽 '독자 이벤트' 사진 속 공간(본관 지하 1층, 의회 소식을 영상으로 담는 곳)의 이름과 역할 확인하기",
         url: "https://www.icouncil.go.kr/journal/ebook.do?seq=166"
+      },
+      {
+        text: "응모 페이지를 '브라우저로 열기'로 열어 이름·휴대폰 번호와 공간 이름·역할을 적고 개인정보 동의 뒤 응모하기",
+        url: "https://www.icouncil.go.kr/quiz/quizEntryRegForm.do?quiz_seq=80"
       }
     ],
-    auto: {
-      questions: [
-        {
-          id: "place",
-          label: "사진 속 공간의 이름과 역할",
-          hint: "소식지 166호 독자 이벤트 사진 속 공간(인천시의회 본관 지하 1층 ○○○○○)의 이름과 어떤 일을 하는 곳인지 적어요. 예: '공간 이름 – 의정활동을 영상으로 제작해 시민에게 알리는 곳'",
-          maxLength: 300
-        }
-      ],
-      consents: [
-        {
-          label: "인천광역시의회의 개인정보 수집·이용에 동의해요",
-          detail: "항목: 이름, 연락처. 목적: 독자 참여 업무 처리. 보관: 1년. 동의하지 않으면 응모할 수 없어요."
-        }
-      ],
-      recipe: {
-        url: "https://www.icouncil.go.kr/quiz/quizEntryRegForm.do?quiz_seq=80",
-        form: "form[action=\"/quiz/quizEntryReg.do\"]",
-        expect: [
-          {
-            selector: "form[action=\"/quiz/quizEntryReg.do\"]",
-            text: "독자 참여 업무처리를 위한 개인정보 수집·이용 동의서"
-          },
-          {
-            selector: "form[action=\"/quiz/quizEntryReg.do\"]",
-            text: "해당 장소 작성하기"
-          },
-          {
-            selector: "aside",
-            text: "의정소식지 166호"
-          }
-        ],
-        fields: [
-          {
-            selector: "#entry_nm",
-            value: "profile.name"
-          },
-          {
-            selector: "#tel_no1",
-            value: "phone.1"
-          },
-          {
-            selector: "#tel_no2",
-            value: "phone.2"
-          },
-          {
-            selector: "#tel_no3",
-            value: "phone.3"
-          },
-          {
-            selector: "#answ01",
-            value: "answer.place"
-          }
-        ],
-        checks: [
-          {
-            selector: "#agr_chk_y"
-          }
-        ],
-        submit: "input.btn_ok[type=submit]"
-      }
-    },
-    note: "2027년 1월 30일(토) 밤 11시 59분까지. 인천시의회 소식지 166호에 나온 '숨은 공간'의 이름과 역할을 맞히면 정답자 중 6명을 뽑아 소정의 상품을 줘요. 당첨자는 167호(1·2월호)가 나올 때 개별로 알려 줘요.",
+    note: "2027년 1월 30일(토) 밤 11시 59분까지. 인천시의회 소식지 166호에 나온 '숨은 공간'의 이름과 역할을 맞히면 정답자 중 6명을 뽑아 소정의 상품을 줘요. 당첨자는 167호(1·2월호)가 나올 때 개별로 알려 줘요. 인천시의회 사이트는 앱 화면에서 열리지 않을 수 있어요. '브라우저로 열기'로 열어 직접 응모해요.",
     verifiedAt: "2026-12-25"
   },
   {
@@ -16787,7 +16729,7 @@ export const CATALOG: CatalogEvent[] = [
           hint: "폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
           maxLength: 40,
           options: [
-            "최신 연구성과와 소식",
+            "최신 연구성과 소식",
             "일상 속 지질·자원 이야기",
             "연구자 인터뷰·연구 현장 비하인드",
             "캐릭터(지오·지하)가 등장하는 콘텐츠",

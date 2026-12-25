@@ -43,15 +43,17 @@
   /**
    * 구글 폼은 선택지를 잠근 채로 그린 뒤, 스크립트를 다 불러오면 푼다. 처음 여는 기기(새 로그인 공간)에서는 몇 초 걸린다.
    * 그동안은 아직 화면이 준비되지 않은 것으로 본다. 8초가 지나도 잠겨 있으면 정말 잠긴 칸이니 채우기에서 알린다.
+   * 기다리기 시작한 때는 window에 둔다. 앱은 부를 때마다 globalThis를 새 빈 객체로 가려서, 거기 두면 매번 처음부터 다시 기다린다
+   * (네이버 폼의 '주소 검색 전에는 잠긴 상세주소 칸'처럼 늘 잠긴 칸이 있는 폼은 앱에서 영영 시작하지 못했다).
    */
   function stillLoading(screen) {
     const form = document.querySelector(screen.form);
     if (!form || !lockedControl(form) || needsLogin()) {
-      delete globalThis.__dangcheomgakLockedSince;
+      delete window.__dangcheomgakLockedSince;
       return false;
     }
-    globalThis.__dangcheomgakLockedSince ??= Date.now();
-    return Date.now() - globalThis.__dangcheomgakLockedSince < 8000;
+    window.__dangcheomgakLockedSince ??= Date.now();
+    return Date.now() - window.__dangcheomgakLockedSince < 8000;
   }
 
   /** 화면이 설명서의 문구를 모두 담고 있는지 */
