@@ -8084,7 +8084,7 @@ export const CATALOG: CatalogEvent[] = [
         },
         done: {
           selector: "body",
-          text: "응답이 기록되었습니다"
+          text: "Thank you for your feedback"
         }
       }
     },
@@ -14452,7 +14452,7 @@ export const CATALOG: CatalogEvent[] = [
         },
         done: {
           selector: "body",
-          text: "응답이 기록되었습니다"
+          text: "제출이 완료되었습니다"
         }
       }
     },
@@ -14560,7 +14560,7 @@ export const CATALOG: CatalogEvent[] = [
         },
         done: {
           selector: "body",
-          text: "응답이 기록되었습니다"
+          text: "낱말 퀴즈에 참여해주셔서 감사합니다"
         }
       }
     },
@@ -15944,7 +15944,7 @@ export const CATALOG: CatalogEvent[] = [
         },
         done: {
           selector: "body",
-          text: "응답이 기록되었습니다"
+          text: "응모가 완료됐어요"
         }
       }
     },
@@ -16821,7 +16821,7 @@ export const CATALOG: CatalogEvent[] = [
         },
         done: {
           selector: "body",
-          text: "응답이 기록되었습니다"
+          text: "참여가 완료되었습니다"
         }
       }
     },
@@ -17849,7 +17849,7 @@ export const CATALOG: CatalogEvent[] = [
         },
         done: {
           selector: "body",
-          text: "응답이 기록되었습니다"
+          text: "구글폼이 제출되었습니다"
         }
       }
     },
