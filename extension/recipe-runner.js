@@ -125,8 +125,10 @@
     el.dispatchEvent(new Event("change", { bubbles: true }));
   }
 
+  // 글자 없이 value 속성에만 보기를 담는 선택 단추도 있다(왈라 설문: <button role=radio value="남성"><svg/></button>).
   const choiceText = (el) =>
-    clean(el.dataset.value ?? el.getAttribute("aria-label") ?? (isControl(el) ? el.labels?.[0]?.textContent : el.textContent));
+    clean(el.dataset.value ?? el.getAttribute("aria-label") ?? (isControl(el) ? el.labels?.[0]?.textContent : el.textContent)) ||
+    clean(isControl(el) ? "" : el.getAttribute("value"));
   const isChecked = (el) => (isControl(el) ? el.checked : el.getAttribute("aria-checked") === "true");
 
   /** 선택지를 누른다. 네이버 폼 별점은 click이 아니라 손을 뗄 때(mouseup) 고르므로 그 이벤트를 보낸다. */

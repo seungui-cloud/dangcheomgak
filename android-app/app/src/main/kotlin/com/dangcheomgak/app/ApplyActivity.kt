@@ -410,6 +410,11 @@ class ApplyActivity : ComponentActivity() {
             if (manual) "응모 폼이 보이지 않았어요. 제출하지 않았어요." else "이벤트 페이지가 열리지 않았어요. 제출하지 않았어요.",
         )
         web.loadUrl(url)
+        // 방문 집계 같은 스크립트가 끝나지 않아 '다 열림'(onPageFinished)이 끝내 오지 않는 누리집이 있다(국정원 추리퀴즈).
+        // 화면은 이미 그려져 있으니, 조금 기다려도 그대로면 폼 찾기를 먼저 시작한다. 폼이 아직 없으면 fill이 알아서 더 기다린다.
+        poll.postDelayed({
+            if (step == Step.OPENING && web.url?.toUri()?.origin == url.toUri().origin) fill()
+        }, 10_000)
     }
 
     /**
@@ -429,7 +434,7 @@ class ApplyActivity : ComponentActivity() {
         val values = JSONObject()
             .put("profile.name", "홍길동").put("profile.phone", "01012345678")
             .put("phone.1", "010").put("phone.2", "1234").put("phone.3", "5678")
-            .put("profile.email", "test@example.com").put("profile.address", "서울특별시 중구 세종대로 110")
+            .put("profile.email", "test@example.com").put("profile.zip", "04524").put("profile.address", "서울특별시 중구 세종대로 110")
             .put("profile.addressDetail", "1층").put("profile.instagram", "test_account")
             .put("profile.youtube", "@test_channel")
         val auto = event.getJSONObject("auto")
