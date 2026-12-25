@@ -5,6 +5,7 @@ import { useState } from "react";
 import { prizeEmoji } from "@/lib/categories";
 import { daysUntil, formatDate, formatTime, isClosed } from "@/lib/dates";
 import { changeStatus } from "@/lib/account";
+import { sourceHost } from "@/lib/app";
 import { noteManualApply } from "@/lib/manual";
 import { ME, recordKey } from "@/lib/store";
 import {
@@ -18,6 +19,29 @@ import {
 } from "@/lib/extension";
 import { checkReadiness, describeReadiness } from "@/lib/readiness";
 import { METHODS, PROFILE_LABELS, STATUSES, type EventItem, type Profile, type Status } from "@/lib/types";
+
+/**
+ * 주최 기관 공식 페이지(공고 원문)로 가는, 라벨 붙은 출처 링크.
+ * 응모 버튼과 별개로 상세·카드에 항상 보여 준다(정부 정보 출처 표시).
+ */
+export function SourceLink({ event, className = "" }: { event: EventItem; className?: string }) {
+  const host = sourceHost(event.url);
+  if (!host) return null;
+  return (
+    <a
+      href={event.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`link inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-ink ${className}`}
+    >
+      <span className="font-normal text-sub">출처</span>
+      {host} 공식 페이지에서 보기
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="size-3.5 fill-none stroke-current stroke-2">
+        <path d="M7 17 17 7M9 7h8v8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </a>
+  );
+}
 
 /** 마감일(응모함에서는 발표일)까지 남은 날. 하루 이내면 빨갛게 보인다. */
 export function Due({ event }: { event: EventItem }) {
@@ -242,6 +266,8 @@ export function EventTicket({
         <Announce event={event} className="mt-1" />
         <h1 className="mt-3 text-[15px] leading-snug font-semibold">{event.title}</h1>
         <p className="mt-0.5 text-sm text-sub">{facts.join(" · ")}</p>
+        {/* 주최 기관 공식 페이지로 가는 출처 링크를 응모 버튼과 별개로 항상 보여 준다. */}
+        <SourceLink event={event} className="mt-1.5" />
         {todo && <Readiness event={event} profile={profile} />}
         {/* 정답은 여기서 보여 주지 않는다. 직접 응모하러 가면 앱이 이벤트 페이지 아래에 하나씩 보여 준다. */}
         {todo && event.answers && event.answers.length > 0 && (

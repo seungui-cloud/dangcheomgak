@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "당첨각 앱" };
 const FEATURES = [
   {
     title: "마감일, 발표일, 경품을 한눈에",
-    text: "공공기관과 지자체가 여는 무료 이벤트(퀴즈, 설문, 투표)를 모아 마감이 급한 순서로 보여 줘요.",
+    text: "공공기관·지자체가 공개한 무료 이벤트(퀴즈, 설문, 투표)를 모아 마감이 급한 순서로 보여 줘요.",
   },
   {
     title: "확인하고 동의하면 대신 응모",
@@ -77,6 +77,21 @@ export default function InstallPage() {
           <li>폼이 조금이라도 바뀌었으면 제출하지 않고 멈춰요.</li>
           <li>사연 쓰기, 팔로우, 인증샷처럼 직접 해야 하는 일은 알려 드리고 직접 하게 해요.</li>
         </ul>
+      </section>
+
+      <section className="mt-4 rounded-xl bg-card p-5 text-sm leading-relaxed text-sub sm:p-7">
+        <h2 className="text-base font-bold text-ink">정보 출처 및 안내</h2>
+        <p className="mt-2">
+          당첨각은 정부·공공기관이 운영하거나 대표하는 앱이 아니며, 정부와 제휴 관계가 없는 민간 서비스입니다. 공공기관·지자체 등이
+          공개한 무료 이벤트 정보를 모아 보여 드립니다.
+        </p>
+        <p className="mt-2">
+          각 이벤트의 주최 기관·마감일·경품·당첨 발표일 등 원본 정보는 이벤트 상세 화면에 표시된 주최 기관 공식 페이지 링크에서
+          확인할 수 있습니다. 참여 전 공식 페이지에서 최신 내용을 확인해 주세요.
+        </p>
+        <p className="mt-2">
+          문의: <a href="mailto:nahee.help@gmail.com" className="link font-semibold text-ink">nahee.help@gmail.com</a>
+        </p>
       </section>
 
       <p className="mt-4 text-center">

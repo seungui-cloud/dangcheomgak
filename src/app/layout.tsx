@@ -35,16 +35,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <RefreshOnReturn />
         <main className="mx-auto w-full max-w-3xl px-4 pt-5 pb-12 sm:pt-8 sm:pb-20">{children}</main>
         <footer className="mx-auto max-w-3xl px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] text-sm text-sub sm:pb-10">
+          {/* 정부·공공기관 공식 서비스로 오인하지 않도록 민간 앱임을 전 화면 하단에 밝힌다. */}
+          <p className="mb-2 leading-relaxed">당첨각은 정부·공공기관과 무관한 민간 서비스입니다.</p>
           <Link href="/privacy" className="link">
             개인정보처리방침
           </Link>
           {/* 앱에서는 아래 메뉴의 계정에서 탈퇴한다. */}
-          <span className="web-only">
-            <span aria-hidden="true"> · </span>
-            <Link href="/account" className="link">
-              계정 삭제
-            </Link>
-          </span>
+          <span aria-hidden="true"> · </span>
+          <Link href="/account/delete" className="link">
+            계정·데이터 삭제
+          </Link>
         </footer>
       </body>
     </html>

@@ -75,7 +75,7 @@ export function SiteHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-20 border-b border-line bg-card/95 backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-line bg-card">
         <div className="mx-auto flex h-14 max-w-3xl items-center gap-x-6 px-4">
           <Link href="/" className="text-lg font-extrabold tracking-tight">
             당첨각
@@ -104,7 +104,7 @@ export function SiteHeader() {
 
       <nav
         aria-label="하단 메뉴"
-        className="app-only hide-while-typing fixed inset-x-0 bottom-0 z-20 border-t border-line bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
+        className="app-only hide-while-typing fixed inset-x-0 bottom-0 z-20 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] sm:hidden"
       >
         <ul className="grid grid-cols-3">
           {menu.map(({ href, label, icon }) => (
