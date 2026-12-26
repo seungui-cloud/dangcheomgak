@@ -19,6 +19,8 @@ import androidx.work.WorkManager
 import com.google.firebase.messaging.FirebaseMessaging
 import androidx.work.Worker
 import androidx.work.WorkerParameters
+import java.time.LocalTime
+import java.time.ZoneId
 import java.util.concurrent.TimeUnit
 
 /** 한 시간마다 공개 이벤트 목록을 읽고, 처음 보는 이벤트가 있으면 알린다. */
@@ -32,6 +34,8 @@ class NewEventsWorker(context: Context, params: WorkerParameters) : Worker(conte
         }
         val store = Store(applicationContext)
         val known = store.known
+        // 밤에는 알리지 않는다. '본 이벤트'도 넘기지 않아서, 아침 첫 확인 때 밤사이 올라온 이벤트를 한꺼번에 알린다.
+        if (known != null && isQuietHours()) return Result.success()
         store.known = events.map { it.getString("id") }.toSet()
         // 설치 직후에는 알리지 않는다.
         val fresh = if (known == null) emptyList() else events.filter { it.getString("id") !in known }
@@ -49,7 +53,7 @@ class NewEventsWorker(context: Context, params: WorkerParameters) : Worker(conte
             val release = Updater.latest(context) ?: return
             if (Updater.canInstall(context)) {
                 Updater.install(context, release)
-            } else if (!Updater.isSnoozed(context, release)) {
+            } else if (!Updater.isSnoozed(context, release) && !isQuietHours()) {
                 Updater.notify(context, context.getString(R.string.update_tap), Updater.openIntent(context))
             }
         } catch (error: Exception) {
@@ -59,6 +63,12 @@ class NewEventsWorker(context: Context, params: WorkerParameters) : Worker(conte
 
     companion object {
         private const val CHANNEL = "new-events"
+
+        /** 알림을 보내지 않는 밤 시간(한국 시각 21시~다음 날 8시). */
+        fun isQuietHours(): Boolean {
+            val hour = LocalTime.now(ZoneId.of("Asia/Seoul")).hour
+            return hour >= 21 || hour < 8
+        }
 
         /** 새 이벤트 알림. 한 시간마다 확인(이 작업)과 푸시(PushService)가 같이 쓴다. */
         fun notifyNewEvents(context: Context, titles: List<String>) {

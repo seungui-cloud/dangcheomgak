@@ -86,8 +86,11 @@ export async function POST(request: NextRequest) {
     const deadline = (events as CatalogEvent[]).find((event) => event.id === id)?.deadline ?? "";
     return deadline === "" || deadline >= today;
   });
-  const push = apply ? await pushNewEvents(open) : "skipped";
-  if (push !== "sent" && push !== "skipped") console.warn(`새 이벤트 푸시 실패: ${push}`);
+  // 밤(한국 시각 21시~8시)에는 푸시를 보내지 않는다. 앱이 아침 첫 확인 때 밤사이 올라온 이벤트를 알린다.
+  const hour = new Date(Date.now() + 9 * 3600_000).getUTCHours();
+  const night = hour >= 21 || hour < 8;
+  const push = !apply ? "skipped" : night ? "night" : await pushNewEvents(open);
+  if (push !== "sent" && push !== "skipped" && push !== "night") console.warn(`새 이벤트 푸시 실패: ${push}`);
   return Response.json({
     applied: apply,
     added,

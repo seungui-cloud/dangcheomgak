@@ -15,6 +15,8 @@ class PushService : FirebaseMessagingService() {
         val events = runCatching { JSONArray(message.data["events"] ?: return) }
             .onFailure { Log.w(TAG, "푸시 내용을 읽지 못했습니다.", it) }
             .getOrNull() ?: return
+        // 밤에 온 푸시는 버린다. '본 이벤트'로 넘기지 않으니 아침 첫 확인(NewEventsWorker) 때 알린다.
+        if (NewEventsWorker.isQuietHours()) return
         val store = Store(applicationContext)
         // 설치 뒤 한 번도 목록을 받지 않았으면 NewEventsWorker가 처음 받을 때 기준을 잡는다. 그 전에 온 푸시는 그대로 알린다.
         val known = store.known.orEmpty()

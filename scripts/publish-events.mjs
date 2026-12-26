@@ -80,5 +80,6 @@ if (preview.added.length + preview.updated.length === 0) {
   const result = await send(false);
   console.log(result.applied ? "올렸습니다. 사이트와 앱에 바로 반영됩니다." : "바뀐 것이 없어 올리지 않았습니다.");
   if (result.push === "sent") console.log("새 이벤트를 앱에 푸시로 알렸습니다.");
+  else if (result.push === "night") console.log("밤이라 푸시는 보내지 않았습니다. 앱이 아침 8시 뒤 첫 확인 때 알립니다.");
   else if (result.push && result.push !== "skipped") console.log(`푸시를 보내지 못했습니다: ${result.push} (앱은 한 시간 안에 스스로 확인합니다)`);
 }
