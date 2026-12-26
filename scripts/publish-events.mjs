@@ -4,6 +4,7 @@
 //   npm run events:publish -- --yes   실제로 올린다
 // 관리자 토큰은 환경 변수 ADMIN_TOKEN이나 .env.local의 ADMIN_TOKEN=에서 읽고, 화면에 출력하지 않는다.
 // 다른 주소에 올릴 때(테스트): --site http://localhost:3211
+// 몇 건만 올릴 때: --only id1,id2 (올리지 않은 이벤트는 DB에 그대로 남는다. 밤에 새 이벤트 알림 없이 기존 이벤트만 고칠 때 쓴다)
 // 관리 화면(/admin)에서 고친 이벤트는 덮어쓰지 않고 '건너뜀'으로 알려 준다. 그래도 덮어쓰려면 --overwrite-admin
 import { readFileSync } from "node:fs";
 import { CATALOG } from "../src/data/events.ts";
@@ -12,6 +13,13 @@ import { checkCatalog } from "../src/lib/event-check.ts";
 const args = process.argv.slice(2);
 const apply = args.includes("--yes");
 const overwriteAdmin = args.includes("--overwrite-admin");
+const onlyIndex = args.indexOf("--only");
+const only = onlyIndex >= 0 ? new Set(args[onlyIndex + 1]?.split(",").filter(Boolean)) : null;
+const EVENTS = only ? CATALOG.filter(({ id }) => only.has(id)) : CATALOG;
+if (only && EVENTS.length !== only.size) {
+  console.error(`events.ts에 없는 id가 있습니다: ${[...only].filter((id) => !EVENTS.some((event) => event.id === id)).join(", ")}`);
+  process.exit(1);
+}
 const siteIndex = args.indexOf("--site");
 const site = new URL(siteIndex >= 0 ? args[siteIndex + 1] : "https://dangcheomgak.vercel.app");
 if (site.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(site.hostname)) {
@@ -46,7 +54,7 @@ async function send(dryRun) {
   const response = await fetch(new URL("/api/admin/events", site), {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
-    body: JSON.stringify({ events: CATALOG, dryRun, overwriteAdmin }),
+    body: JSON.stringify({ events: EVENTS, dryRun, overwriteAdmin }),
   });
   const result = await response.json().catch(() => ({ error: `응답 ${response.status}` }));
   if (!response.ok) {
