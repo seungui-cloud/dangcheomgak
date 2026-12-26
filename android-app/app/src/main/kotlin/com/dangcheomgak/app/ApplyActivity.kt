@@ -97,7 +97,7 @@ class ApplyActivity : ComponentActivity() {
         web = views.page.web
         setUpEventPage()
         onBackPressedDispatcher.addCallback(this) {
-            if (step == Step.IDLE) finish() else stopWatching()
+            if (step == Step.IDLE) leaveConfirm() else stopWatching()
         }
         if (preview) {
             startPreview(intent.getStringExtra(EVENT_ID).orEmpty())
@@ -113,6 +113,23 @@ class ApplyActivity : ComponentActivity() {
         poll.removeCallbacksAndMessages(null)
         countdown.removeCallbacksAndMessages(null)
         super.onDestroy()
+    }
+
+    /** 확인 화면에서 뒤로 가기. 주관식 칸에 직접 쓴 답이 있으면 사라진다고 한 번 묻는다. */
+    private fun leaveConfirm() {
+        views.confirm.evaluateJavascript("window.__dangcheomgakTyped === true") { typed ->
+            if (typed != "true" || step != Step.IDLE) return@evaluateJavascript finish()
+            Sheet.show(
+                this,
+                icon = "✍️",
+                title = getString(R.string.leave_typed_title),
+                message = getString(R.string.leave_typed_message),
+                primary = getString(R.string.leave_typed_stay),
+                onPrimary = {},
+                secondary = getString(R.string.leave_typed_leave),
+                onSecondary = { finish() },
+            )
+        }
     }
 
     private fun setUpConfirm() {

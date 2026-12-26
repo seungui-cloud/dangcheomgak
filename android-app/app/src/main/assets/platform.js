@@ -19,6 +19,17 @@
       DangcheomgakApp.postMessage(JSON.stringify({ id: lastId, type, ...data }));
     });
 
+  // 주관식 칸에 사용자가 직접 쓴 글자가 있는지. 뒤로 가기로 나갈 때 앱이 확인하고 '쓴 답이 사라져요'를 묻는다.
+  // input 이벤트는 사용자가 쓸 때만 나서, 내 정보로 미리 채운 칸은 세지 않는다. 응모를 시작하면 다 쓴 것이니 지운다.
+  window.__dangcheomgakTyped = false;
+  document.addEventListener(
+    "input",
+    ({ target }) => {
+      if (target.matches?.("input[type=text], textarea") && target.value.trim()) window.__dangcheomgakTyped = true;
+    },
+    true,
+  );
+
   globalThis.Platform = {
     load: (eventId) => call("load", { eventId }),
     // 한 번에 응모: 사이트가 고른 이벤트들과 내 정보, 누구로 응모할지, 이미 제출한 기록
@@ -41,7 +52,10 @@
       const used = credits > 0 ? ` 남은 ${credits}번을 먼저 써요.` : "";
       return { title, detail: `${offer}${used} 광고 수익은 당첨각 운영에 쓰여요.` };
     },
-    apply: (event, values, key) => call("apply", { eventId: event.id, values, key }),
+    apply: (event, values, key) => {
+      window.__dangcheomgakTyped = false;
+      return call("apply", { eventId: event.id, values, key });
+    },
     // 전에 제출한 이벤트가 실제로는 접수됐다고 사용자가 확인했다. 응모 완료 탭으로 옮긴다.
     markAccepted: (event, key) => call("accepted", { eventId: event.id, key }),
     goHome: () => call("home"),

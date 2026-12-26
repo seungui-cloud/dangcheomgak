@@ -75,4 +75,8 @@
     <string name="update_required_text">이 버전으로는 응모할 수 없어요.\n새 버전으로 업데이트해 주세요.\n내 정보와 기록은 그대로 남아요.</string>
     <string name="update_required_button">업데이트하기</string>
     <string name="update_required_later">이벤트만 둘러볼게요</string>
+    <string name="leave_typed_title">쓴 답이 사라져요</string>
+    <string name="leave_typed_message">직접 쓴 답은 저장되지 않아요.\n지금 나가면 다시 써야 해요.</string>
+    <string name="leave_typed_stay">계속 쓰기</string>
+    <string name="leave_typed_leave">나가기</string>
 </resources>

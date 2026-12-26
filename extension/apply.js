@@ -231,6 +231,8 @@ function isBlankQuestion(node) {
 function nextBlankGuide({ blanks, finish }) {
   let current = null;
   let primaryInView = false;
+  // 보기를 처음 고른 질문들(다시 바꿀 때는 자동으로 넘기지 않으려고 기억한다).
+  const answered = new WeakSet();
   const button = element("button", { type: "button", className: "next-blank", hidden: true, onclick: () => move() });
   button.addEventListener("pointerdown", (pointer) => pointer.preventDefault());
   document.body.append(button);
@@ -273,7 +275,16 @@ function nextBlankGuide({ blanks, finish }) {
     update();
   };
   scope.addEventListener("input", update);
-  scope.addEventListener("change", follow);
+  scope.addEventListener("change", (event) => {
+    follow(event);
+    // 보기(라디오)를 처음 고르면 스크롤 없이 다음 빈칸으로(마지막이면 동의·응모 버튼으로).
+    // 주관식은 글자를 쓰는 중이라 넘기지 않고, 이미 고른 보기를 바꿀 때도 넘기지 않는다.
+    const question = event.target.closest?.(".question");
+    if (event.target.matches?.("input[type=radio]") && question && !answered.has(question)) {
+      answered.add(question);
+      setTimeout(() => move(), 200);
+    }
+  });
   scope.addEventListener("focusin", follow);
   scope.addEventListener("keydown", (key) => {
     if (key.key !== "Enter" || key.isComposing || !key.target.matches(".question input[type=text]")) return;

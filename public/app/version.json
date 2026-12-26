@@ -1,8 +1,8 @@
 {
-  "versionCode": 23,
-  "versionName": "0.8.9",
+  "versionCode": 24,
+  "versionName": "0.9.0",
   "url": "/app/dangcheomgak.apk",
-  "sha256": "7d4bbda07e277361756f83fb7303ee9d96077c473fa11bb8ef1a0feef481a0a2",
+  "sha256": "5b354ee9e33f6a86a96e26e17ed939f5bdeee3141309aab6970b66ff7902a93a",
   "minVersionCode": 14,
   "ads": {
     "perView": 5,
