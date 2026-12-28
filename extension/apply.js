@@ -994,7 +994,17 @@ async function startBulk() {
     }
     const left = list.length - status.size;
     $("title").textContent = `자동 응모 결과 (${list.length}건 중 ${accepted}건 응모)`;
-    listHeading.textContent = "응모 결과";
+    // 끝나면 이벤트 목록은 접어 두고, 눌러야 펼친다. 실패한 이벤트와 이유는 위 안내에 따로 나온다.
+    const bulkList = $("questions").querySelector(".bulk-list");
+    const failedCount = [...status.values()].filter((mark) => mark === "⚠️").length;
+    const summary = `응모한 이벤트 ${status.size}건` + (failedCount > 0 ? ` (✅ ${status.size - failedCount} · ⚠️ ${failedCount})` : "");
+    const toggle = element("button", { type: "button", className: "result-toggle", textContent: `${summary} 보기 ▾` });
+    toggle.onclick = () => {
+      bulkList.hidden = !bulkList.hidden;
+      toggle.textContent = `${summary} ${bulkList.hidden ? "보기 ▾" : "접기 ▴"}`;
+    };
+    bulkList.hidden = true;
+    listHeading.replaceWith(toggle);
     say(
       [
         `${accepted > 0 ? "✅ " : ""}${accepted}건 응모했고 응모 완료 탭에 기록했어요.`,

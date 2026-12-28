@@ -97,3 +97,5 @@ button.next-blank:disabled { background: #8d93ab; border-color: #8d93ab; color: 
 .task { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
 .task span { flex: 1; min-width: 0; font-size: 15px; }
 button.task-open { flex: none; width: auto; min-height: 40px; padding: 0 14px; border-color: #1c2140; background: #1c2140; color: #fff; font-size: 14px; }
+/* 한 번에 응모가 끝난 뒤 접어 둔 이벤트 목록을 펼치는 버튼 */
+button.result-toggle { width: 100%; min-height: 48px; margin: 4px 0 12px; border: 1.5px solid #c5cbdb; background: #fff; color: #1c2140; font-size: 15px; font-weight: 700; }
