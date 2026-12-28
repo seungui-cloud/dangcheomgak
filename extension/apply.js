@@ -954,7 +954,9 @@ async function startBulk() {
     }
     document.body.classList.add("running");
     listHeading.textContent = "응모하는 이벤트";
-    $("profile").previousElementSibling.textContent = "보내는 내 정보";
+    // 응모를 시작하면 결과만 본다: 보낼 내 정보와 누구로 응모할지는 숨긴다(뺀 이벤트, 먼저 할 일은 apply.css에서 숨김).
+    $("profile").closest("section").hidden = true;
+    $("people").hidden = true;
     guide.update();
     $("consents").closest("section").hidden = true;
     $("primary").hidden = true;
@@ -993,7 +995,6 @@ async function startBulk() {
     const left = list.length - status.size;
     $("title").textContent = `자동 응모 결과 (${list.length}건 중 ${accepted}건 응모)`;
     listHeading.textContent = "응모 결과";
-    $("profile").previousElementSibling.textContent = "보낸 내 정보";
     say(
       [
         `${accepted > 0 ? "✅ " : ""}${accepted}건 응모했고 응모 완료 탭에 기록했어요.`,
