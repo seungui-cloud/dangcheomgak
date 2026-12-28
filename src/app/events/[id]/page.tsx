@@ -6,6 +6,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { EventDetail } from "@/components/event-detail";
 import { PublicEventDetail } from "@/components/public-view";
+import { toListEvent } from "@/lib/event-list";
 import { getCatalog } from "@/server/catalog";
 
 const findEvent = async (id: string) => (await getCatalog()).find((event) => event.id === id);
@@ -40,7 +41,7 @@ async function EventContent({ params }: { params: PageProps<"/events/[id]">["par
       <Link href="/" className="link inline-flex min-h-11 items-center text-sm font-semibold text-sub">
         ‹ 이벤트 목록
       </Link>
-      <EventDetail event={event} />
+      <EventDetail event={toListEvent(event)} />
     </>
   );
 }

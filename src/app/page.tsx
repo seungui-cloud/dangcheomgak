@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { EventBoard } from "@/components/event-board";
 import { PublicHome } from "@/components/public-view";
+import { toListEvents } from "@/lib/event-list";
 import { getCatalog } from "@/server/catalog";
 
 export default function HomePage() {
@@ -21,5 +22,5 @@ async function HomeContent() {
   await connection();
   const catalog = await getCatalog();
   const isApp = ((await headers()).get("user-agent") ?? "").includes("DangcheomgakApp");
-  return isApp ? <EventBoard catalog={catalog} /> : <PublicHome catalog={catalog} />;
+  return isApp ? <EventBoard catalog={toListEvents(catalog)} /> : <PublicHome catalog={catalog} />;
 }

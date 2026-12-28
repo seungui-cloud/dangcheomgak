@@ -21,7 +21,7 @@ import { usePeople, type Person } from "@/lib/people";
 import { checkReadiness } from "@/lib/readiness";
 import { useReward } from "@/lib/reward";
 import { choosePerson, recordKey, useProfile, useRecords } from "@/lib/store";
-import { METHODS, type CatalogEvent, type EventItem, type Method } from "@/lib/types";
+import { METHODS, type EventItem, type ListEvent, type Method } from "@/lib/types";
 import { AnnounceCalendar } from "./announce-calendar";
 import { EventCard } from "./event-card";
 import { HEADER_SEARCH_ID } from "./site-header";
@@ -130,7 +130,7 @@ function SetupNotice() {
   );
 }
 
-export function EventBoard({ catalog }: { catalog: CatalogEvent[] }) {
+export function EventBoard({ catalog }: { catalog: ListEvent[] }) {
   const records = useRecords();
   const loaded = usePeople();
   const [tab, setTab] = useState<TabId>("todo");

@@ -1,4 +1,4 @@
-import type { CatalogEvent } from "./types";
+import type { ListEvent } from "./types";
 
 /**
  * 직접 응모하러 갈 때 남기는 표시. 앱(0.8.1부터)이 이벤트 페이지를 열 때 내 정보와 함께 읽어,
@@ -18,9 +18,9 @@ export type ManualApply = {
 /** 네이버 폼이 접수 뒤 기본으로 보여 주는 문구. 폼마다 바꿀 수 있어, 설명서에 적힌 문구가 있으면 그것도 본다. */
 const NAVER_DONE = { selector: "body", text: "답변이 제출되었습니다" };
 
-export function doneMarkers(event: CatalogEvent, url: string): ManualApply["done"] {
+export function doneMarkers(event: Pick<ListEvent, "auto">, url: string): ManualApply["done"] {
   const markers: ManualApply["done"] = [];
-  const recipeDone = event.auto?.recipe.done;
+  const recipeDone = event.auto?.done;
   if (recipeDone) markers.push(recipeDone);
   let host = "";
   try {
@@ -30,7 +30,7 @@ export function doneMarkers(event: CatalogEvent, url: string): ManualApply["done
   return markers;
 }
 
-export function noteManualApply(event: CatalogEvent, key: string, url: string) {
+export function noteManualApply(event: Pick<ListEvent, "auto">, key: string, url: string) {
   const note: ManualApply = { key, url, at: Date.now(), done: doneMarkers(event, url) };
   try {
     localStorage.setItem(MANUAL_KEY, JSON.stringify(note));

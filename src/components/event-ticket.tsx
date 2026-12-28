@@ -12,7 +12,6 @@ import {
   askAppUpdate,
   canAskAppUpdate,
   openAutoApply,
-  requiredRunner,
   useAutoApplyState,
   useIsApp,
   useVersion,
@@ -186,12 +185,12 @@ function Details({ event, profile }: { event: EventItem; profile: Profile | null
 }
 
 function AutoApplyButton({ event, personId }: { event: EventItem; personId: string }) {
-  const state = useAutoApplyState(requiredRunner(event.auto));
+  const state = useAutoApplyState(event.auto?.runner ?? [0, 2, 0]);
   const isApp = useIsApp();
   const version = useVersion();
   const wide = "col-span-2 h-12 text-base";
   // 채우고 멈추기: 아는 칸만 채우고 제출은 사용자가 한다.
-  const label = event.auto?.recipe.stopBeforeSubmit ? "자동으로 채우기" : "자동 응모하기";
+  const label = event.auto?.fillOnly ? "자동으로 채우기" : "자동 응모하기";
 
   if (state === "ready") {
     return (

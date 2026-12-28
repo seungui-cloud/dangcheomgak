@@ -193,7 +193,27 @@ export type CatalogEvent = {
   verifiedAt: string;
 };
 
+/**
+ * 목록 화면이 쓰는 자동 응모 요약. 설명서 전체(AutoApply)는 응모할 때 앱이 events.json에서 받으므로,
+ * 화면에는 버튼과 한 번에 응모를 고르는 데 필요한 것만 보낸다(src/lib/event-list.ts).
+ */
+export type AutoSummary = {
+  /** 이 설명서를 처리할 수 있는 실행기의 최소 버전(requiredRunner) */
+  runner: number[];
+  /** 채우고 멈추기: 아는 칸만 채우고 제출은 사용자가 한다 */
+  fillOnly: boolean;
+  /** 직접 답할 칸을 받지 못하는 예전 앱도 한 번에 응모에 넣을 수 있는지 */
+  bulkWithoutInputs: boolean;
+  /** 한 번에 응모 전에 직접 답할 칸이 있는지 */
+  bulkInputs: boolean;
+  /** 접수됐을 때 보이는 문구 */
+  done?: { selector: string; text: string };
+};
+
+/** 화면에 보내는 이벤트. auto는 요약만 담는다. */
+export type ListEvent = Omit<CatalogEvent, "auto"> & { auto?: AutoSummary };
+
 /** 이벤트별 응모 상태와 마지막으로 바꾼 시각(ms) */
 export type Records = Record<string, { status: Status; at: number }>;
 
-export type EventItem = CatalogEvent & { status: Status };
+export type EventItem = ListEvent & { status: Status };

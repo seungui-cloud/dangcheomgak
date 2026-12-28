@@ -1,4 +1,4 @@
-import type { AutoApply } from "./types";
+import type { AutoApply, AutoSummary } from "./types";
 
 /**
  * 표시(personal)가 없던 이벤트를 위해 질문 제목으로도 그 사람에 대한 질문인지 본다.
@@ -25,13 +25,16 @@ export const needsInput = (question: Question) =>
  * - withInputs(앱 BULK_INPUT_VERSION부터): 직접 답할 질문(needsInput)이 있어도 넣는다. 확인 화면이 이벤트마다 그 칸을 받는다.
  * - 그 전 앱: 필수 질문은 보기가 있고 그 사람에 대한 질문이 아니어야 한다(예전 확인 화면의 canBulk와 같은 기준).
  */
-export function canApplyInBulk(auto: AutoApply | undefined, withInputs = false): boolean {
-  if (!auto || auto.recipe.stopBeforeSubmit) return false;
-  if (withInputs) return true;
-  return auto.questions.every(
-    (question) => question.optional === true || ((question.options?.length ?? 0) > 0 && !isPersonal(question)),
-  );
+export function canApplyInBulk(auto: AutoSummary | undefined, withInputs = false): boolean {
+  if (!auto || auto.fillOnly) return false;
+  return withInputs || auto.bulkWithoutInputs;
 }
 
+/** 예전 앱의 기준: 필수 질문은 보기가 있고 그 사람에 대한 질문이 아니어야 한다. 목록 요약(AutoSummary)을 만들 때 쓴다. */
+export const canBulkWithoutInputs = (auto: AutoApply) =>
+  auto.questions.every(
+    (question) => question.optional === true || ((question.options?.length ?? 0) > 0 && !isPersonal(question)),
+  );
+
 /** 한 번에 응모할 때 직접 답할 칸이 있는 이벤트인지 */
-export const hasBulkInputs = (auto: AutoApply | undefined) => Boolean(auto?.questions.some(needsInput));
+export const hasBulkInputs = (auto: AutoSummary | undefined) => auto?.bulkInputs === true;

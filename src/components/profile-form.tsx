@@ -5,6 +5,9 @@ import { isClosed } from "@/lib/dates";
 import { checkReadiness } from "@/lib/readiness";
 import { deleteProfile, saveCompanions, saveProfile, useCompanions, useProfile } from "@/lib/store";
 import { PROFILE_LABELS, type CatalogEvent, type Companion, type Profile } from "@/lib/types";
+
+/** 내 정보 화면은 몇 건이 준비되는지만 센다. 그에 필요한 것만 받는다. */
+export type ReadinessEvent = Pick<CatalogEvent, "id" | "fields" | "target" | "deadline" | "deadlineTime">;
 import { AddressSearch } from "./address-search";
 
 const EMPTY: Profile = {
@@ -90,7 +93,7 @@ function today() {
   return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
 }
 
-export function ProfileForm({ catalog }: { catalog: CatalogEvent[] }) {
+export function ProfileForm({ catalog }: { catalog: ReadinessEvent[] }) {
   const profile = useProfile();
   const companions = useCompanions();
   // "me" 또는 함께 응모할 사람의 id. 새로 추가할 때는 미리 만든 id를 쓴다.
@@ -165,7 +168,7 @@ function ProfileEditor({
   onRemove,
 }: {
   saved: Profile | null;
-  catalog: CatalogEvent[];
+  catalog: ReadinessEvent[];
   /** 함께 응모할 사람을 고칠 때만 */
   companion?: { relation: string; agreed: boolean };
   onSave: (profile: Profile, relation?: string) => void;

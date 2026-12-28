@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { EVENT_PROBLEMS, sendReport } from "@/lib/reports";
 import { askReporter, REWARD_OFFER, useReward } from "@/lib/reward";
 import { useIsApp } from "@/lib/extension";
-import type { CatalogEvent } from "@/lib/types";
+import type { ListEvent } from "@/lib/types";
 import { Sheet } from "./sheet";
 
 type State = { step: "pick" | "write" | "sending" | "sent"; error?: string; note?: string };
@@ -27,7 +27,7 @@ function Sent({ text }: { text: string }) {
 }
 
 /** 이벤트 상세 아래: 문제 하나를 누르면 바로 제보된다. '다른 문제'만 글을 적는다. */
-export function ReportEventProblem({ event }: { event: CatalogEvent }) {
+export function ReportEventProblem({ event }: { event: ListEvent }) {
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<State>({ step: "pick" });
   const [body, setBody] = useState("");

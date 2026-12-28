@@ -1,4 +1,4 @@
-import type { AutoApply } from "./types";
+import type { AutoSummary } from "./types";
 import { useSyncExternalStore } from "react";
 
 /** 연결된 확장 프로그램의 버전. 연결되지 않았으면 빈 문자열 */
@@ -44,41 +44,8 @@ function subscribeSubmitted(listener: () => void) {
 
 export const useSubmitted = () => useSyncExternalStore(subscribeSubmitted, () => submitted, () => NONE);
 
-/**
- * 선택 동의(consent. 값)와 한 번에 응모(묶음)가 들어간 앱·확장 버전.
- * 배포할 때 이 버전 이상으로 올려야 두 기능이 켜진다. 다른 번호로 배포하면 여기도 바꾼다.
- */
-export const CONSENT_AND_BULK_VERSION = [0, 8, 0];
-
-/** 실행기가 목록에서 고르는 칸(네이버 폼 드롭다운)을 채우는 것은 이 버전부터다. */
-export const DROPDOWN_VERSION = [0, 8, 6];
-/** 표 문항(구글 폼 객관식 그리드, 네이버 폼 표형)을 모든 행에서 고르고, 네이버 폼 별점을 고르는 실행기 */
-export const GRID_VERSION = [0, 8, 6];
-
-/** 자동 응모는 0.2.0부터 된다. */
-/** 이 설명서를 처리할 수 있는 실행기의 최소 버전 */
-export function requiredRunner(auto: AutoApply | undefined): number[] {
-  const recipe = auto?.recipe;
-  const consents = auto?.consents;
-  // 채우고 멈추기, 질문 제목으로 찾는 칸, 글자로 찾는 체크는 0.7.0부터다.
-  const screens = recipe ? [...(recipe.pages ?? []), recipe] : [];
-  // 목록에서 고르는 칸(드롭다운)은 DROPDOWN_VERSION부터다. 그 전 실행기는 칸을 못 찾아 멈춘다.
-  if (screens.some((screen) => screen.fields.some((field) => field.dropdown))) return DROPDOWN_VERSION;
-  // 표 문항과 별점은 GRID_VERSION부터다. 그 전 실행기는 표의 첫 행만 고르고 별점은 고르지 못한다.
-  if (screens.some((screen) => screen.fields.some((field) => field.grid || field.star))) return GRID_VERSION;
-  // 선택 동의와 동의에 따라 넣는 값(consent.)은 CONSENT_AND_BULK_VERSION부터다. 그 전 버전은 선택 동의까지 모두 체크하게 하고 이 값을 모른다.
-  const usesConsents = screens.some((screen) => screen.fields.some(({ value }) => value.startsWith("consent.")));
-  if (usesConsents || consents?.some((consent) => consent.optional)) return CONSENT_AND_BULK_VERSION;
-  const usesTitles = screens.some(
-    (screen) => screen.fields.some((field) => "question" in field) || screen.checks.some((check) => check.text !== undefined),
-  );
-  if (recipe?.stopBeforeSubmit || usesTitles) return [0, 7, 0];
-  if (recipe?.pages || recipe?.url || recipe?.fields.some((field) => field.optional)) return [0, 5, 0];
-  if (typeof recipe?.submit === "object") return [0, 5, 0];
-  if (recipe?.fields.some(({ value }) => value.startsWith("text:"))) return [0, 4, 0];
-  if (recipe?.confirm || recipe?.done) return [0, 3, 0];
-  return [0, 2, 0];
-}
+export { CONSENT_AND_BULK_VERSION, DROPDOWN_VERSION, GRID_VERSION, requiredRunner } from "./runner";
+import { CONSENT_AND_BULK_VERSION } from "./runner";
 
 const atLeast = (version: string, min: number[]) => {
   const parts = version.split(".").map(Number);
@@ -128,7 +95,8 @@ export const BULK_INPUT_VERSION = [0, 8, 5];
 export const canBulkWithInputs = (version: string) => atLeast(version, BULK_INPUT_VERSION);
 
 /** 이 버전의 실행기가 이 설명서를 처리할 수 있는지 */
-export const runnerSupports = (version: string, auto: AutoApply | undefined) => atLeast(version, requiredRunner(auto));
+/** 자동 응모가 없는 이벤트는 0.2.0을 요구하는 것으로 본다(requiredRunner(undefined)와 같다). */
+export const runnerSupports = (version: string, auto: AutoSummary | undefined) => atLeast(version, auto?.runner ?? [0, 2, 0]);
 
 /** 앱에 한 번에 응모할 이벤트들을 넘긴다. 앱이 확인 화면에서 목록과 동의를 보여 주고, 동의하면 차례로 응모한다. */
 export const openBulkApply = (ids: string[], personId: string) =>
