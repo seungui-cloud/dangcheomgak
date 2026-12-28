@@ -842,9 +842,11 @@ async function startBulk() {
   }
 
   const inputCount = events.filter((event) => plans.get(event.id).inputs.length > 0).length;
+  // 응모를 시작하면 '응모하는 이벤트', 끝나면 '응모 결과'로 바꾼다.
+  const listHeading = element("h2", { textContent: "응모할 이벤트" });
   const choosing = events.filter((event) => plans.get(event.id).inputs.some((question) => question.options?.length > 0));
   $("questions").replaceChildren(
-    element("h2", { textContent: "응모할 이벤트" }),
+    listHeading,
     ...(inputCount > 0
       ? [element("p", { className: "hint bulk-note", textContent: `✍️ 표시한 ${inputCount}건은 직접 답할 칸이 있어요. 답을 적거나 '이번엔 빼기'를 눌러 주세요.` })]
       : []),
@@ -951,6 +953,8 @@ async function startBulk() {
       return;
     }
     document.body.classList.add("running");
+    listHeading.textContent = "응모하는 이벤트";
+    $("profile").previousElementSibling.textContent = "보내는 내 정보";
     guide.update();
     $("consents").closest("section").hidden = true;
     $("primary").hidden = true;
@@ -987,6 +991,9 @@ async function startBulk() {
       marks.get(event.id).textContent = status.get(event.id);
     }
     const left = list.length - status.size;
+    $("title").textContent = `자동 응모 결과 (${list.length}건 중 ${accepted}건 응모)`;
+    listHeading.textContent = "응모 결과";
+    $("profile").previousElementSibling.textContent = "보낸 내 정보";
     say(
       [
         `${accepted > 0 ? "✅ " : ""}${accepted}건 응모했고 응모 완료 탭에 기록했어요.`,
