@@ -336,6 +336,11 @@
     },
     submit(recipe, values = {}) {
       if (recipe.stopBeforeSubmit) return { pressed: false, problem: "직접 제출하는 폼이에요." };
+      // 폼이 이미 내려갔으면(제출 처리 중이거나 접수 화면으로 바뀜, 예: 기다리는 동안 사용자가 페이지의 '제출'을 누름) 누르지 않고 알린다.
+      // '버튼을 못 찾아 제출하지 않았다'가 아니라 이미 냈을 수 있다는 뜻이라, 부르는 쪽은 접수 안내를 확인한다.
+      if (recipe.form && !document.querySelector(recipe.form)) {
+        return { pressed: false, formGone: true, problem: "폼이 이미 제출됐거나 접수 화면으로 바뀌었어요." };
+      }
       const problem = unchecked(recipe, values);
       if (problem) return { pressed: false, problem };
       return { pressed: press(recipe, recipe.submit), problem: "제출 버튼을 찾지 못했어요." };

@@ -645,6 +645,8 @@ class ApplyActivity : ComponentActivity() {
     }
 
     private fun submit() {
+        // '바로 제출'로 먼저 내면 기다림 끝에 걸어 둔 제출 예약이 남는다. 거절 뒤 다시 채울 때 그 예약이 끼어들지 않게 지운다.
+        poll.removeCallbacksAndMessages(null)
         countdown.removeCallbacksAndMessages(null)
         hideSubmitNow()
         views.page.status.setText(R.string.working)
@@ -661,10 +663,15 @@ class ApplyActivity : ComponentActivity() {
             else "제출 결과를 확인하지 못했어요. 이벤트 페이지에서 접수됐는지 직접 확인해 주세요.",
         )
         web.runScript("recipe-runner.js", "DangcheomgakRecipe.submit(${recipe()}, ${neededValues()})") { pressed ->
-            if (step == Step.SUBMITTING && pressed?.optBoolean("pressed") != true) {
-                val problem = pressed?.optString("problem")?.ifEmpty { null } ?: "제출 버튼을 찾지 못했어요."
-                finishWith(null, "$problem 제출하지 않았어요.")
+            if (step != Step.SUBMITTING || pressed?.optBoolean("pressed") == true) return@runScript
+            if (pressed?.optBoolean("formGone") == true) {
+                // 폼이 이미 내려갔다: 기다리는 동안 사용자가 페이지의 '제출'을 눌렀을 수 있다.
+                // 접수 안내를 보는 폼이면 checkDone이 이어서 확인하고, 아니면 접수됐는지 직접 확인해 달라고 한다(제출 기록은 남겨 둔다).
+                if (!waitsForDone) finishWith(null, "폼이 이미 제출됐거나 접수 화면으로 바뀌었어요. 이벤트 페이지에서 접수됐는지 확인해 주세요.")
+                return@runScript
             }
+            val problem = pressed?.optString("problem")?.ifEmpty { null } ?: "제출 버튼을 찾지 못했어요."
+            finishWith(null, "$problem 제출하지 않았어요.")
         }
         if (waitsForDone) checkDone()
     }

@@ -155,10 +155,18 @@ function renderPeople(event, people, submitted, selected, onPick) {
  * 보기가 있는 질문마다 보기 하나를 무작위로 고른다. 누를 때마다 다시 고른다.
  * 보기가 똑같은 질문들(예: '뉴스 3개 고르기')은 서로 다른 보기를 고른다.
  */
+/**
+ * 사는 곳·자격(도민·구민 여부)이나 이용해 본 적이 있는지처럼 그 사람에 대한 사실을 묻는 질문.
+ * 무작위로 고르면 사실과 다른 답(예: 용인에 사는데 '여수시')이 들어가므로 무작위 고르기는 건드리지 않고 직접 고르게 한다.
+ * 내 정보로 고를 수 있는 질문(성별·연령대·시·도)은 그 전에 미리 골라진다.
+ */
+const FACT_WORDS = /거주|사는 곳|사는 지역|사는 동네|사나요|살고|사시는|도민|구민|시민인|생활권|이용한 적|이용해 본 적|써 본 적|가 본 적|방문한 적|참여한 적|본 적이/;
+const isFactQuestion = (question) => FACT_WORDS.test(question.label);
+
 function pickRandomly(questions) {
-  // 내 정보로 고른 질문(성별·연령대·거주 지역)은 그대로 둔다.
+  // 내 정보로 고른 질문(성별·연령대·거주 지역)과 사실을 묻는 질문은 그대로 둔다.
   const mine = (id) => document.querySelector(`fieldset[data-profile][data-id="${CSS.escape(id)}"]`);
-  for (const [id, value] of Object.entries(randomAnswers(questions.filter(({ id }) => !mine(id))))) {
+  for (const [id, value] of Object.entries(randomAnswers(questions.filter((question) => !mine(question.id) && !isFactQuestion(question))))) {
     const radio = [...document.getElementsByName(id)].find((input) => input.value === value);
     if (radio) radio.checked = true;
   }
@@ -462,7 +470,12 @@ function render(event) {
     textContent: "🎲 보기 무작위로 고르기",
     onclick: () => {
       pickRandomly(auto.questions);
-      say("보기를 무작위로 골랐어요. 확인하고 원하면 바꿔 주세요. 다시 누르면 새로 골라요.");
+      const facts = auto.questions.filter((question) => question.options?.length > 0 && isFactQuestion(question));
+      say(
+        facts.length > 0
+          ? "보기를 무작위로 골랐어요. 사는 곳·이용 경험처럼 사실을 묻는 질문은 직접 골라 주세요. 다시 누르면 새로 골라요."
+          : "보기를 무작위로 골랐어요. 확인하고 원하면 바꿔 주세요. 다시 누르면 새로 골라요.",
+      );
       moveToNext();
     },
   });
@@ -798,7 +811,7 @@ async function startBulk() {
     for (const event of list) {
       const questions = plans
         .get(event.id)
-        .inputs.filter((question) => question.options?.length > 0 && !profileAnswer(question, person.profile));
+        .inputs.filter((question) => question.options?.length > 0 && !profileAnswer(question, person.profile) && !isFactQuestion(question));
       for (const [id, value] of Object.entries(randomAnswers(questions))) {
         const name = inputName(event, { id });
         const radio = [...document.getElementsByName(name)].find((input) => input.value === value);
@@ -809,7 +822,7 @@ async function startBulk() {
     const left = guide.move({ fromStart: true });
     say(
       left > 0
-        ? `보기를 무작위로 골랐어요. 직접 적을 칸 ${left}개가 남아서 그리로 옮겼어요. 다시 누르면 보기를 새로 골라요.`
+        ? `보기를 무작위로 골랐어요. 사는 곳·이용 경험처럼 직접 고를 질문과 적을 칸 ${left}개가 남아서 그리로 옮겼어요. 다시 누르면 보기를 새로 골라요.`
         : "보기를 무작위로 골랐어요. 확인하고 원하면 바꿔 주세요. 다시 누르면 새로 골라요.",
     );
   }
