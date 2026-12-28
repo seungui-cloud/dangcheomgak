@@ -18759,9 +18759,8 @@ export const CATALOG: CatalogEvent[] = [
         },
         {
           id: "igSat",
-          optional: true,
           label: "인스타그램 이용 만족도",
-          hint: "5 매우 만족, 4 만족, 3 보통, 2 불만족, 1 매우 불만족. 기억나지 않으면 '모름'이에요. 인스타그램 이용에 '예'를 골랐을 때만 써요.",
+          hint: "5 매우 만족, 4 만족, 3 보통, 2 불만족, 1 매우 불만족. 기억나지 않으면 '모름'이에요. 인스타그램 이용에 '예'를 골랐을 때만 써요. '아니요'를 골랐다면 아무거나 둬도 돼요(폼에 넣지 않아요).",
           maxLength: 5,
           options: [
             "5",
@@ -18774,9 +18773,8 @@ export const CATALOG: CatalogEvent[] = [
         },
         {
           id: "igImpression",
-          optional: true,
           label: "인스타그램 프로필 피드의 첫인상",
-          hint: "폼은 3개까지 고를 수 있어요. 여기서는 하나만 골라요. 인스타그램 이용에 '예'를 골랐을 때만 써요.",
+          hint: "폼은 3개까지 고를 수 있어요. 여기서는 하나만 골라요. 인스타그램 이용에 '예'를 골랐을 때만 써요. '아니요'를 골랐다면 아무거나 둬도 돼요(폼에 넣지 않아요).",
           maxLength: 40,
           options: [
             "깔끔하게 정돈돼 있다",
@@ -18802,9 +18800,8 @@ export const CATALOG: CatalogEvent[] = [
         },
         {
           id: "fbSat",
-          optional: true,
           label: "페이스북 이용 만족도",
-          hint: "5 매우 만족, 4 만족, 3 보통, 2 불만족, 1 매우 불만족. 기억나지 않으면 '모름'이에요. 페이스북 이용에 '예'를 골랐을 때만 써요.",
+          hint: "5 매우 만족, 4 만족, 3 보통, 2 불만족, 1 매우 불만족. 기억나지 않으면 '모름'이에요. 페이스북 이용에 '예'를 골랐을 때만 써요. '아니요'를 골랐다면 아무거나 둬도 돼요(폼에 넣지 않아요).",
           maxLength: 5,
           options: [
             "5",
@@ -18817,9 +18814,8 @@ export const CATALOG: CatalogEvent[] = [
         },
         {
           id: "fbReason",
-          optional: true,
           label: "페이스북에서 재단 소식을 보는 가장 큰 이유",
-          hint: "페이스북 이용에 '예'를 골랐을 때만 써요.",
+          hint: "페이스북 이용에 '예'를 골랐을 때만 써요. '아니요'를 골랐다면 아무거나 둬도 돼요(폼에 넣지 않아요).",
           maxLength: 30,
           options: [
             "평소 페이스북을 주로 이용해서",
@@ -18843,9 +18839,8 @@ export const CATALOG: CatalogEvent[] = [
         },
         {
           id: "blogSat",
-          optional: true,
           label: "네이버 블로그 이용 만족도",
-          hint: "5 매우 만족, 4 만족, 3 보통, 2 불만족, 1 매우 불만족. 기억나지 않으면 '모름'이에요. 네이버 블로그 이용에 '예'를 골랐을 때만 써요.",
+          hint: "5 매우 만족, 4 만족, 3 보통, 2 불만족, 1 매우 불만족. 기억나지 않으면 '모름'이에요. 네이버 블로그 이용에 '예'를 골랐을 때만 써요. '아니요'를 골랐다면 아무거나 둬도 돼요(폼에 넣지 않아요).",
           maxLength: 5,
           options: [
             "5",
@@ -18858,9 +18853,8 @@ export const CATALOG: CatalogEvent[] = [
         },
         {
           id: "blogWant",
-          optional: true,
           label: "블로그에서 가장 읽고 싶은 글",
-          hint: "네이버 블로그 이용에 '예'를 골랐을 때만 써요.",
+          hint: "네이버 블로그 이용에 '예'를 골랐을 때만 써요. '아니요'를 골랐다면 아무거나 둬도 돼요(폼에 넣지 않아요).",
           maxLength: 40,
           options: [
             "문화시민기자단이 직접 다녀온 후기",
@@ -18885,9 +18879,8 @@ export const CATALOG: CatalogEvent[] = [
         },
         {
           id: "ytSat",
-          optional: true,
           label: "유튜브 이용 만족도",
-          hint: "5 매우 만족, 4 만족, 3 보통, 2 불만족, 1 매우 불만족. 기억나지 않으면 '모름'이에요. 유튜브 이용에 '예'를 골랐을 때만 써요.",
+          hint: "5 매우 만족, 4 만족, 3 보통, 2 불만족, 1 매우 불만족. 기억나지 않으면 '모름'이에요. 유튜브 이용에 '예'를 골랐을 때만 써요. '아니요'를 골랐다면 아무거나 둬도 돼요(폼에 넣지 않아요).",
           maxLength: 5,
           options: [
             "5",
@@ -18900,9 +18893,8 @@ export const CATALOG: CatalogEvent[] = [
         },
         {
           id: "ytTopic",
-          optional: true,
           label: "유튜브에서 가장 보고 싶은 주제",
-          hint: "폼은 3개까지 고를 수 있어요. 여기서는 하나만 골라요. 유튜브 이용에 '예'를 골랐을 때만 써요.",
+          hint: "폼은 3개까지 고를 수 있어요. 여기서는 하나만 골라요. 유튜브 이용에 '예'를 골랐을 때만 써요. '아니요'를 골랐다면 아무거나 둬도 돼요(폼에 넣지 않아요).",
           maxLength: 40,
           options: [
             "업무를 직접 체험해보는 예능",
@@ -18917,9 +18909,8 @@ export const CATALOG: CatalogEvent[] = [
         },
         {
           id: "ytSeries",
-          optional: true,
           label: "2026년 재단 유튜브 기획 시리즈(<수작UP>, <대표님은 신입사원>, <무엇이든 물어보세요>, <알려줘요 GGC> 등, 쇼츠 포함)를 봤나요?",
-          hint: "고른 답에 따라 다음 질문(지난해와 비교, 보고 난 뒤 경험)이 달라져요. 유튜브 이용에 '예'를 골랐을 때만 써요.",
+          hint: "고른 답에 따라 다음 질문(지난해와 비교, 보고 난 뒤 경험)이 달라져요. 유튜브 이용에 '예'를 골랐을 때만 써요. '아니요'를 골랐다면 아무거나 둬도 돼요(폼에 넣지 않아요).",
           maxLength: 60,
           options: [
             "올해 기획 시리즈를 봤고, 2025년에 본 재단 유튜브 영상도 기억나요.",
@@ -18930,9 +18921,8 @@ export const CATALOG: CatalogEvent[] = [
         },
         {
           id: "ytCompare",
-          optional: true,
           label: "2025년 재단 유튜브 영상과 비교한 2026년 기획 시리즈",
-          hint: "만족도·다양성·참신함·재미·이해하기 쉬운 정도·친근감·기대감 7개 항목 모두 같은 답으로 넣어요. 5 훨씬 높다, 4 조금 높다, 3 비슷하다, 2 조금 낮다, 1 훨씬 낮다. 기획 시리즈 질문에서 첫째 답(2025년 영상도 기억나요)을 골랐을 때만 써요.",
+          hint: "만족도·다양성·참신함·재미·이해하기 쉬운 정도·친근감·기대감 7개 항목 모두 같은 답으로 넣어요. 5 훨씬 높다, 4 조금 높다, 3 비슷하다, 2 조금 낮다, 1 훨씬 낮다. 기획 시리즈 질문에서 첫째 답(2025년 영상도 기억나요)을 골랐을 때만 써요. 아니면 아무거나 둬도 돼요(폼에 넣지 않아요).",
           maxLength: 5,
           options: [
             "5",
@@ -18945,9 +18935,8 @@ export const CATALOG: CatalogEvent[] = [
         },
         {
           id: "ytEffect",
-          optional: true,
           label: "올해 기획 시리즈를 보고 한 경험",
-          hint: "폼은 3개까지 고를 수 있어요. 여기서는 하나만 골라요. 기획 시리즈를 봤다고 골랐을 때만 써요.",
+          hint: "폼은 3개까지 고를 수 있어요. 여기서는 하나만 골라요. 기획 시리즈를 봤다고 골랐을 때만 써요. 아니면 아무거나 둬도 돼요(폼에 넣지 않아요).",
           maxLength: 40,
           options: [
             "경기문화재단이 어떤 일을 하는지 알게 됐다",
@@ -18975,9 +18964,8 @@ export const CATALOG: CatalogEvent[] = [
         },
         {
           id: "ggcSat",
-          optional: true,
           label: "지지씨플랫폼 이용 만족도",
-          hint: "5 매우 만족, 4 만족, 3 보통, 2 불만족, 1 매우 불만족. 기억나지 않으면 '모름'이에요. 지지씨 이용에 '예'를 골랐을 때만 써요.",
+          hint: "5 매우 만족, 4 만족, 3 보통, 2 불만족, 1 매우 불만족. 기억나지 않으면 '모름'이에요. 지지씨 이용에 '예'를 골랐을 때만 써요. '아니요'를 골랐다면 아무거나 둬도 돼요(폼에 넣지 않아요).",
           maxLength: 5,
           options: [
             "5",
@@ -18990,9 +18978,8 @@ export const CATALOG: CatalogEvent[] = [
         },
         {
           id: "ggcImprove",
-          optional: true,
           label: "지지씨에서 가장 먼저 개선했으면 하는 점",
-          hint: "지지씨 이용에 '예'를 골랐을 때만 써요.",
+          hint: "지지씨 이용에 '예'를 골랐을 때만 써요. '아니요'를 골랐다면 아무거나 둬도 돼요(폼에 넣지 않아요).",
           maxLength: 30,
           options: [
             "첫 화면과 메뉴 구성",
@@ -19140,13 +19127,11 @@ export const CATALOG: CatalogEvent[] = [
             fields: [
               {
                 selector: "[data-params*=\"[1750975998,\"]",
-                value: "answer.igSat",
-                optional: true
+                value: "answer.igSat"
               },
               {
                 selector: "[data-params*=\"[53126051,\"]",
-                value: "answer.igImpression",
-                optional: true
+                value: "answer.igImpression"
               }
             ],
             checks: [],
@@ -19190,13 +19175,11 @@ export const CATALOG: CatalogEvent[] = [
             fields: [
               {
                 selector: "[data-params*=\"[171902445,\"]",
-                value: "answer.fbSat",
-                optional: true
+                value: "answer.fbSat"
               },
               {
                 selector: "[data-params*=\"[151467481,\"]",
-                value: "answer.fbReason",
-                optional: true
+                value: "answer.fbReason"
               }
             ],
             checks: [],
@@ -19240,13 +19223,11 @@ export const CATALOG: CatalogEvent[] = [
             fields: [
               {
                 selector: "[data-params*=\"[1220820948,\"]",
-                value: "answer.blogSat",
-                optional: true
+                value: "answer.blogSat"
               },
               {
                 selector: "[data-params*=\"[1851497346,\"]",
-                value: "answer.blogWant",
-                optional: true
+                value: "answer.blogWant"
               }
             ],
             checks: [],
@@ -19290,18 +19271,15 @@ export const CATALOG: CatalogEvent[] = [
             fields: [
               {
                 selector: "[data-params*=\"[407712365,\"]",
-                value: "answer.ytSat",
-                optional: true
+                value: "answer.ytSat"
               },
               {
                 selector: "[data-params*=\"[1775059194,\"]",
-                value: "answer.ytTopic",
-                optional: true
+                value: "answer.ytTopic"
               },
               {
                 selector: "[data-params*=\"[868385005,\"]",
-                value: "answer.ytSeries",
-                optional: true
+                value: "answer.ytSeries"
               }
             ],
             checks: [],
@@ -19321,8 +19299,7 @@ export const CATALOG: CatalogEvent[] = [
             fields: [
               {
                 selector: "[data-params*=\"[2118749459,\"]",
-                value: "answer.ytCompare",
-                optional: true
+                value: "answer.ytCompare"
               }
             ],
             checks: [],
@@ -19342,8 +19319,7 @@ export const CATALOG: CatalogEvent[] = [
             fields: [
               {
                 selector: "[data-params*=\"[704140062,\"]",
-                value: "answer.ytEffect",
-                optional: true
+                value: "answer.ytEffect"
               }
             ],
             checks: [],
@@ -19387,13 +19363,11 @@ export const CATALOG: CatalogEvent[] = [
             fields: [
               {
                 selector: "[data-params*=\"[1559829185,\"]",
-                value: "answer.ggcSat",
-                optional: true
+                value: "answer.ggcSat"
               },
               {
                 selector: "[data-params*=\"[2081836834,\"]",
-                value: "answer.ggcImprove",
-                optional: true
+                value: "answer.ggcImprove"
               }
             ],
             checks: [],
@@ -21473,8 +21447,8 @@ export const CATALOG: CatalogEvent[] = [
         },
         {
           id: "area",
-          label: "사는 곳(여수시 / 타지역)",
-          hint: "아래 '사는 동네'와 맞게 골라 주세요.",
+          label: "여수시에 사나요? (여수시 / 타지역)",
+          hint: "여수시 밖에 살면 '타지역'을 골라요. 아래 '거주 시·도·동네'와 짝이 맞아야 응모돼요(여수시 → 읍·면·동, 타지역 → 시·도).",
           maxLength: 5,
           options: [
             "여수시",
@@ -21484,8 +21458,8 @@ export const CATALOG: CatalogEvent[] = [
         },
         {
           id: "region",
-          label: "사는 동네",
-          hint: "여수시면 읍·면·동을, 타지역이면 시·도를 골라요.",
+          label: "거주 시·도·동네",
+          hint: "위에서 '타지역'을 골랐으면 시·도(목록 아래쪽 서울특별시~제주특별자치도)를, '여수시'를 골랐으면 읍·면·동(목록 위쪽)을 골라요. 짝이 안 맞으면 응모가 멈춰요.",
           maxLength: 10,
           options: [
             "광림동",
@@ -21612,20 +21586,18 @@ export const CATALOG: CatalogEvent[] = [
         {
           id: "use",
           label: "생활문화센터를 어떤 용도로 이용하나요?",
-          hint: "이용해 봤을 때만 답해요. 폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          hint: "이용해 봤다고 답했을 때만 폼에 들어가요(아니면 아무거나 둬도 보내지지 않아요). 폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
           maxLength: 20,
           options: [
             "공간 대관",
             "교육 프로그램 참여",
             "동아리 지원 사업 참여"
-          ],
-          optional: true,
-          personal: true
+          ]
         },
         {
           id: "freq",
           label: "생활문화센터를 일주일에 얼마나 자주 이용하나요?",
-          hint: "이용해 봤을 때만 답해요.",
+          hint: "이용해 봤다고 답했을 때만 폼에 들어가요(아니면 아무거나 둬도 보내지지 않아요).",
           maxLength: 10,
           options: [
             "1번",
@@ -21633,28 +21605,24 @@ export const CATALOG: CatalogEvent[] = [
             "4번~5번",
             "6번 이상",
             "비정기적으로 가끔"
-          ],
-          optional: true,
-          personal: true
+          ]
         },
         {
           id: "purpose",
           label: "생활문화센터를 이용하는 주된 목적",
-          hint: "이용해 봤을 때만 답해요. 폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          hint: "이용해 봤다고 답했을 때만 폼에 들어가요(아니면 아무거나 둬도 보내지지 않아요). 폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
           maxLength: 40,
           options: [
             "여가를 활용하기 위해서",
             "자녀들에게 정보 및 문화를 접하도록 하기 위해",
             "단체 및 동호회 교류활동을 하기 위해서",
             "문화자원봉사를 하기 위해서"
-          ],
-          optional: true,
-          personal: true
+          ]
         },
         {
           id: "facility",
           label: "이용해 본 시설",
-          hint: "이용해 봤을 때만 답해요. 폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          hint: "이용해 봤다고 답했을 때만 폼에 들어가요(아니면 아무거나 둬도 보내지지 않아요). 폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
           maxLength: 20,
           options: [
             "2층 연습실 1,2",
@@ -21665,14 +21633,12 @@ export const CATALOG: CatalogEvent[] = [
             "4층 콘텐츠제작실1,2",
             "4층 스튜디오",
             "4층 다목적홀"
-          ],
-          optional: true,
-          personal: true
+          ]
         },
         {
           id: "route",
           label: "시설을 알게 된 경로",
-          hint: "이용해 봤을 때만 답해요. 폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          hint: "이용해 봤다고 답했을 때만 폼에 들어가요(아니면 아무거나 둬도 보내지지 않아요). 폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
           maxLength: 40,
           options: [
             "여수시 생활문화센터 방문 경험(교육 프로그램 참여 등)",
@@ -21680,14 +21646,12 @@ export const CATALOG: CatalogEvent[] = [
             "여수시 누리집 또는 여수시 소셜미디어(SNS)",
             "인터넷 검색",
             "지인이나 친지의 소개"
-          ],
-          optional: true,
-          personal: true
+          ]
         },
         {
           id: "important",
           label: "시설을 이용할 때 중요하게 생각하는 것",
-          hint: "이용해 봤을 때만 답해요. 폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          hint: "이용해 봤다고 답했을 때만 폼에 들어가요(아니면 아무거나 둬도 보내지지 않아요). 폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
           maxLength: 40,
           options: [
             "공간 규모 및 수용인원",
@@ -21698,13 +21662,12 @@ export const CATALOG: CatalogEvent[] = [
             "시설 이용 시 대응(직원의 친절도, 민원 해결 등)",
             "신청 절차의 편의성",
             "이용 금액"
-          ],
-          optional: true
+          ]
         },
         {
           id: "size",
           label: "시설 규모(면적)가 충분하다고 생각하나요?",
-          hint: "이용해 봤을 때만 답해요.",
+          hint: "이용해 봤다고 답했을 때만 폼에 들어가요(아니면 아무거나 둬도 보내지지 않아요).",
           maxLength: 10,
           options: [
             "매우 그렇다",
@@ -21712,13 +21675,12 @@ export const CATALOG: CatalogEvent[] = [
             "보통이다",
             "그렇지 않다",
             "매우 그렇지 않다"
-          ],
-          optional: true
+          ]
         },
         {
           id: "equip",
           label: "시설 장비(빔프로젝터, 책상 등)가 잘 갖춰져 있다고 생각하나요?",
-          hint: "이용해 봤을 때만 답해요.",
+          hint: "이용해 봤다고 답했을 때만 폼에 들어가요(아니면 아무거나 둬도 보내지지 않아요).",
           maxLength: 10,
           options: [
             "매우 그렇다",
@@ -21726,13 +21688,12 @@ export const CATALOG: CatalogEvent[] = [
             "보통이다",
             "그렇지 않다",
             "매우 그렇지 않다"
-          ],
-          optional: true
+          ]
         },
         {
           id: "sat",
           label: "시설 운영에 전반적으로 만족하나요?",
-          hint: "이용해 봤을 때만 답해요. '보통이다' 이상이면 만족 이유, '그렇지 않다' 이하면 불만족 이유를 물어요.",
+          hint: "이용해 봤다고 답했을 때만 폼에 들어가요(아니면 아무거나 둬도 보내지지 않아요). '보통이다' 이상이면 만족 이유, '그렇지 않다' 이하면 불만족 이유를 물어요.",
           maxLength: 10,
           options: [
             "매우 그렇다",
@@ -21740,13 +21701,12 @@ export const CATALOG: CatalogEvent[] = [
             "보통이다",
             "그렇지 않다",
             "매우 그렇지 않다"
-          ],
-          optional: true
+          ]
         },
         {
           id: "satReason",
           label: "시설 운영에 만족하는 이유",
-          hint: "위에서 '보통이다' 이상을 골랐을 때만 답해요. 폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          hint: "위에서 '보통이다' 이상을 골랐을 때만 폼에 들어가요(아니면 아무거나 둬도 돼요). 폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
           maxLength: 30,
           options: [
             "시설 및 규모 적절하다",
@@ -21754,21 +21714,19 @@ export const CATALOG: CatalogEvent[] = [
             "대관 시설이 쾌적하다",
             "직원의 응대가 신속하고 친절하다",
             "시설이 지역사회에 도움이 된다"
-          ],
-          optional: true
+          ]
         },
         {
           id: "unsatReason",
           label: "시설 운영에 만족하지 않는 이유",
-          hint: "위에서 '그렇지 않다'나 '매우 그렇지 않다'를 골랐을 때만 적어요.",
+          hint: "위에서 '그렇지 않다'나 '매우 그렇지 않다'를 골랐을 때만 폼에 들어가요. 아니면 '없음'이라고 적어도 돼요.",
           multiline: true,
-          maxLength: 2000,
-          optional: true
+          maxLength: 2000
         },
         {
           id: "notUse",
           label: "생활문화센터를 이용하지 않는 이유",
-          hint: "이용해 본 적이 없을 때만 답해요. 폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
+          hint: "이용해 본 적이 없다고 답했을 때만 폼에 들어가요(아니면 아무거나 둬도 보내지지 않아요). 폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요.",
           maxLength: 30,
           options: [
             "생활문화 활동에 관심이 없어서",
@@ -21776,9 +21734,7 @@ export const CATALOG: CatalogEvent[] = [
             "운영 프로그램이 다양하지 않아서",
             "비용이 비싸서",
             "거리가 멀어서"
-          ],
-          optional: true,
-          personal: true
+          ]
         },
         {
           id: "opinion",
@@ -24743,7 +24699,7 @@ export const CATALOG: CatalogEvent[] = [
         {
           id: "who",
           label: "참여하려는 대상",
-          hint: "성인과 자녀 강좌 둘 다라면 더 원하는 쪽 하나를 골라요. 고른 쪽 질문만 답하면 돼요.",
+          hint: "성인과 자녀 강좌 둘 다라면 더 원하는 쪽 하나를 골라요. 고르지 않은 쪽 질문의 답은 폼에 넣지 않아요.",
           maxLength: 30,
           options: [
             "• 성인 본인 (야간·주말 강좌)",
@@ -24754,20 +24710,19 @@ export const CATALOG: CatalogEvent[] = [
         {
           id: "adultReason",
           label: "[성인] 평일 낮에 수강하기 어려운 주된 이유",
-          hint: "성인 강좌를 고른 사람만 답해요(그때는 꼭 필요해요).",
+          hint: "어린이·청소년 강좌를 골랐다면 아무거나 골라도 돼요(폼에 넣지 않아요).",
           maxLength: 30,
           options: [
             "• ① 직장 근무(자영업 포함)",
             "• ② 육아 및 가사",
             "• ③ 학업 및 기타 개인 일정"
           ],
-          optional: true,
           personal: true
         },
         {
           id: "adultTime",
           label: "[성인] 실제 출석할 수 있는 요일·시간대",
-          hint: "폼은 여러 개 고를 수 있어요. 여기서는 가장 좋은 하나만 골라요. 성인 강좌를 고른 사람만 답해요(그때는 꼭 필요해요).",
+          hint: "폼은 여러 개 고를 수 있어요. 여기서는 가장 좋은 하나만 골라요. 어린이·청소년 강좌를 골랐다면 아무거나 골라도 돼요(폼에 넣지 않아요).",
           maxLength: 40,
           options: [
             "• 평일 야간 (18:30 ~ 20:30)",
@@ -24776,31 +24731,28 @@ export const CATALOG: CatalogEvent[] = [
             "• 일요일 오전 (10:00 ~ 12:00)",
             "• 일요일 오후 (14:00 ~ 16:00)"
           ],
-          optional: true,
           personal: true
         },
         {
           id: "adultPeriod",
           label: "[성인] 끝까지 다닐 수 있는 운영 기간",
-          hint: "성인 강좌를 고른 사람만 답해요(그때는 꼭 필요해요).",
+          hint: "어린이·청소년 강좌를 골랐다면 아무거나 골라도 돼요(폼에 넣지 않아요).",
           maxLength: 30,
           options: [
             "• 원데이 특강 (1회성 체험)",
             "• 정규 과정 (12주 / 주 1회)"
-          ],
-          optional: true
+          ]
         },
         {
           id: "adultField1",
           label: "[성인] 바로 신청할 강좌 분야 1",
-          hint: "폼은 꼭 2개를 골라야 해요. 아래 '분야 2'와 서로 다르게 골라요. 성인 강좌를 고른 사람만 답해요(그때는 꼭 필요해요).",
+          hint: "폼은 꼭 2개를 골라야 해요. 아래 '분야 2'와 서로 다르게 골라요. 어린이·청소년 강좌를 골랐다면 아무거나 골라도 돼요(폼에 넣지 않아요).",
           maxLength: 60,
           options: [
             "• 디지털·AI 실무 (챗GPT·생성형 AI 활용, 엑셀·PPT, 스마트폰·영상편집 등)",
             "• 재테크·생활경제 (부동산, 세무·연말정산, 자산관리, 생활법률 등)",
             "• 자격증·취창업 (바리스타, 정리수납, 공예지도사 등)"
-          ],
-          optional: true
+          ]
         },
         {
           id: "adultField2",
@@ -24811,20 +24763,18 @@ export const CATALOG: CatalogEvent[] = [
             "• 문화·예술·취미 (악기, 드로잉·캘리그라피, 홈베이킹 등)",
             "• 건강·운동 (요가, 필라테스, 바른자세 교정, 생활체육 등)",
             "• 인문·교양 (독서토론, 글쓰기, 심리상담, 역사·철학 등)"
-          ],
-          optional: true
+          ]
         },
         {
           id: "adultCourse",
           label: "[성인] 듣고 싶은 구체적인 강좌명",
-          hint: "예: 퇴근 후 통기타, 챗GPT 업무 자동화, 토요일 오전 필라테스. 성실하게 적어야 추첨 대상이 돼요. 성인 강좌를 고른 사람만 답해요(그때는 꼭 필요해요).",
-          maxLength: 200,
-          optional: true
+          hint: "예: 퇴근 후 통기타, 챗GPT 업무 자동화, 토요일 오전 필라테스. 성실하게 적어야 추첨 대상이 돼요. 어린이·청소년 강좌를 골랐다면 '없음'이라고 적어도 돼요(폼에 넣지 않아요).",
+          maxLength: 200
         },
         {
           id: "childAge",
           label: "[어린이·청소년] 참여할 아이의 2027년 기준 연령(학년)",
-          hint: "폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요. 어린이·청소년 강좌를 고른 사람만 답해요(그때는 꼭 필요해요).",
+          hint: "폼은 여러 개 고를 수 있어요. 여기서는 하나만 골라요. 성인 강좌를 골랐다면 아무거나 골라도 돼요(폼에 넣지 않아요).",
           maxLength: 30,
           options: [
             "• 미취학 아동 (6~7세)",
@@ -24833,13 +24783,12 @@ export const CATALOG: CatalogEvent[] = [
             "• 중학생",
             "• 고등학생"
           ],
-          optional: true,
           personal: true
         },
         {
           id: "childTime",
           label: "[어린이·청소년] 실제 출석할 수 있는 시간대",
-          hint: "폼은 여러 개 고를 수 있어요. 여기서는 가장 좋은 하나만 골라요. 어린이·청소년 강좌를 고른 사람만 답해요(그때는 꼭 필요해요).",
+          hint: "폼은 여러 개 고를 수 있어요. 여기서는 가장 좋은 하나만 골라요. 성인 강좌를 골랐다면 아무거나 골라도 돼요(폼에 넣지 않아요).",
           maxLength: 40,
           options: [
             "• 학기 중 평일 방과 후 (16:00 ~ 18:00)",
@@ -24848,20 +24797,18 @@ export const CATALOG: CatalogEvent[] = [
             "• 방학 기간 평일 오전 (10:00 ~ 12:00)",
             "• 방학 기간 평일 오후 (14:00 ~ 16:00)"
           ],
-          optional: true,
           personal: true
         },
         {
           id: "childField1",
           label: "[어린이·청소년] 실제로 보낼(참여할) 분야 1",
-          hint: "폼은 꼭 2개를 골라야 해요. 아래 '분야 2'와 서로 다르게 골라요. 어린이·청소년 강좌를 고른 사람만 답해요(그때는 꼭 필요해요).",
+          hint: "폼은 꼭 2개를 골라야 해요. 아래 '분야 2'와 서로 다르게 골라요. 성인 강좌를 골랐다면 아무거나 골라도 돼요(폼에 넣지 않아요).",
           maxLength: 60,
           options: [
             "• AI·코딩·과학 (스크래치·파이썬 코딩, 로봇·드론, 3D펜, 창의과학실험 등)",
             "• 문해력·인문·경제 (독서논술, 글쓰기·스피치, 어린이 경제금융, 역사탐방 등)",
             "• 문화·예술·체육 (웹툰·디지털드로잉, 방송댄스, 악기, 공예·요리 등)"
-          ],
-          optional: true
+          ]
         },
         {
           id: "childField2",
@@ -24871,15 +24818,13 @@ export const CATALOG: CatalogEvent[] = [
           options: [
             "• 진로·학습역량 (자기주도학습법, 진로적성 탐색, 집중력 향상 등)",
             "• 부모-자녀 동반 프로그램 (주말 가족 쿠킹, 부모와 함께하는 보드게임·공예 등)"
-          ],
-          optional: true
+          ]
         },
         {
           id: "childCourse",
           label: "[어린이·청소년] 참여하고 싶은 구체적인 강좌명",
-          hint: "예: 초등 고학년 주말 파이썬 코딩, 토요일 부모-자녀 베이킹 클래스. 성실하게 적어야 추첨 대상이 돼요. 어린이·청소년 강좌를 고른 사람만 답해요(그때는 꼭 필요해요).",
-          maxLength: 200,
-          optional: true
+          hint: "예: 초등 고학년 주말 파이썬 코딩, 토요일 부모-자녀 베이킹 클래스. 성실하게 적어야 추첨 대상이 돼요. 성인 강좌를 골랐다면 '없음'이라고 적어도 돼요(폼에 넣지 않아요).",
+          maxLength: 200
         },
         {
           id: "route",
