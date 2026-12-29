@@ -11992,6 +11992,8 @@ export const CATALOG: CatalogEvent[] = [
       ],
       recipe: {
         url: "https://docs.google.com/forms/d/e/1FAIpQLSexYEPikhLbbbAys4K_UfFzZ0Aefb_NIMwJ9pQpbVC2iDSvAQ/viewform",
+        // 12/29부터 구글 계정 이메일을 꼭 기록하게 바뀌어 구글 로그인 없이는 낼 수 없다. 채우고 멈춘다.
+        stopBeforeSubmit: true,
         form: "#mG61Hd",
         expect: [
           {
@@ -12051,8 +12053,8 @@ export const CATALOG: CatalogEvent[] = [
         text: "에이전틱 워크플로"
       }
     ],
-    note: "2027년 1월 3일(일)까지. 정답자 중 6명을 추첨해 도미노피자 기프티콘을 줘요. 당첨자에게 따로 연락해요.",
-    verifiedAt: "2026-12-23"
+    note: "2027년 1월 3일(일)까지. 정답자 중 6명을 추첨해 도미노피자 기프티콘을 줘요. 당첨자에게 따로 연락해요. 구글 계정으로 로그인해야 낼 수 있어요: 앱이 정답과 내 정보를 채우면 '응답과 함께 이메일 주소 기록'을 체크하고 직접 제출해 주세요.",
+    verifiedAt: "2026-12-29"
   },
   {
     id: "gunsan-2026-pr-channel-survey",
