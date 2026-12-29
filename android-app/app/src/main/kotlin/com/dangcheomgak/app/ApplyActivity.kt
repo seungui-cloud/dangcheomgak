@@ -371,7 +371,10 @@ class ApplyActivity : ComponentActivity() {
                 Log.w(TAG, "이벤트 페이지를 열지 못했습니다: ${request.url} $reason")
                 when (step) {
                     // 제출 뒤 넘어간 페이지가 열리지 않았다. 제출은 됐을 수 있으니 접수됐는지 묻는다.
-                    Step.SUBMITTING -> askResult()
+                    // 한 번에 응모는 묻지 않고 확인하지 못한 것으로 넘어간다(결과 화면에서 '접수됐어요'로 고칠 수 있다).
+                    Step.SUBMITTING ->
+                        if (bulkEvents.isNotEmpty()) finishWith(null, "제출한 뒤 페이지가 열리지 않아 접수됐는지 확인하지 못했어요. 이벤트 페이지에서 직접 확인해 주세요.")
+                        else askResult()
                     // 채우기 전에 페이지가 안 열리면 기다리지 않고 알린다(예: 암호화되지 않은 http 페이지).
                     Step.OPENING, Step.FILLING -> finishWith(null, getString(R.string.page_error, reason))
                     else -> Unit
@@ -846,6 +849,12 @@ class ApplyActivity : ComponentActivity() {
     }
 
     private fun askResult() {
+        // 한 번에 응모는 사용자가 지켜보지 않으니 묻지 않는다. 물으면 대답할 때까지 남은 이벤트가 모두 멈춘다.
+        // 제출 뒤 페이지가 바뀌었고 거절 안내 창도 없었으니 접수된 것으로 기록하고 다음 이벤트로 넘어간다.
+        if (bulkEvents.isNotEmpty()) {
+            store.addApplied(personKey)
+            return finishWith(true, null)
+        }
         timer.removeCallbacksAndMessages(null)
         step = Step.ASKING
         userSubmits = false
