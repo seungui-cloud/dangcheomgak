@@ -30620,4 +30620,356 @@ export const CATALOG: CatalogEvent[] = [
     note: "12월 31일(목) 오후 5시까지 삼성닷컴에서 '삼성전자 세일 페스타' 알림을 신청하면, 추첨으로 1,000명에게 투썸플레이스 아메리카노 R 모바일 상품권을 줘요. 구매하지 않아도 돼요. 당첨자 발표는 따로 없고 2027년 2월 18일(목)부터 순차로 보내요. 삼성닷컴 회원만 참여할 수 있고(만 14세 이상), 개인정보 수집·이용, 마케팅 활용, 광고성 정보 수신에 모두 동의해야 경품 대상이 돼요. 신청하면 세일 기간 동안 광고 알림톡이 와요. 알림 신청 뒤 1월에 300만 원 이상 사면 올리브영 상품권을 주는 선착순 혜택도 따로 있어요.",
     verifiedAt: "2026-12-28",
   },
+  {
+    id: "bravo-2027-yojeummal-quiz-1",
+    title: "브라보 마이 라이프 '요즘말 능력고사 1탄, 나는 몇 점?'",
+    host: "브라보 마이 라이프(이투데이피엔씨)",
+    url: "https://docs.google.com/forms/d/e/1FAIpQLSdiSTxQnnhkIXU3uq_OpbLplxnTb5DFetv1thHoOKIOplbnXQ/viewform",
+    prize: "커피 쿠폰(응모자 중 추첨)",
+    deadline: "2027-01-15",
+    announceDate: "",
+    method: "quiz",
+    fields: ["name", "phone", "email"],
+    tasks: [],
+    auto: {
+      questions: [
+        { id: "age", label: "연령대", hint: "답하지 않아도 돼요.", maxLength: 10, options: ["50대 이하", "60대", "70대", "80대 이상"], personal: true, optional: true },
+      ],
+      consents: [
+        {
+          label: "신조어 퀴즈 15문제를 정답으로 골라 응모해요",
+          detail: "만반잘부, 갓생, 별다줄, 아보하, 꾸안꾸, 막나귀, 쌉가능, 젬민이, 헬시플레저, 국룰, 슬세권, 유대인, 세이브케이션, 파라소셜, 야르바이트의 뜻이에요. 점수와 상관없이 응모자 중에서 뽑아요.",
+        },
+        {
+          label: "선물 이벤트에 응모하고 브라보 마이 라이프의 개인정보 수집·이용에 동의해요",
+          detail: "항목: 성명, 휴대전화 번호, 이메일. 당첨자 선정과 모바일 경품 발송에 쓰고, 발송이 끝나면 30일 안에 파기해요. 마케팅 정보 수신은 '동의하지 않습니다'로 답해요(거부해도 응모돼요).",
+        },
+      ],
+      recipe: {
+        url: "https://docs.google.com/forms/d/e/1FAIpQLSdiSTxQnnhkIXU3uq_OpbLplxnTb5DFetv1thHoOKIOplbnXQ/viewform",
+        pages: [
+          {
+            form: "#mG61Hd",
+            expect: [{ selector: "[role=listitem]", text: "만반잘부" }],
+            fields: [
+              { selector: '[data-params*="[1242591388,"]', value: "answer.age", optional: true },
+              { selector: '[data-params*="[1824337099,"]', value: "text:만나서 반갑고 잘 부탁한다" },
+              { selector: '[data-params*="[441103819,"]', value: "text:계획을 세우고 부지런하게 생활한다" },
+              { selector: '[data-params*="[70263815,"]', value: "text:별것을 다 줄인다" },
+              { selector: '[data-params*="[1265347940,"]', value: "text:아주 보통의 하루" },
+              { selector: '[data-params*="[1019384822,"]', value: "text:편안해 보이지만 은근히 신경 쓴 옷차림" },
+              { selector: '[data-params*="[560338248,"]', value: "text:막나귀" },
+              { selector: '[data-params*="[339540106,"]', value: "text:충분히 가능하다" },
+              { selector: '[data-params*="[238205165,"]', value: "text:젬민이" },
+              { selector: '[data-params*="[1361099019,"]', value: "text:헬시플레저" },
+              { selector: '[data-params*="[1972052904,"]', value: "text:많은 사람이 당연하게 여기는 방식" },
+              { selector: '[data-params*="[30161825,"]', value: "text:집 근처에 병원·마트·공원 등이 모여 있어 편하게 다닐 수 있는 동네" },
+              { selector: '[data-params*="[1952469856,"]', value: "text:유튜브에서 영화의 줄거리와 결말을 요약한 영상만 찾아보는 사람" },
+              { selector: '[data-params*="[942337575,"]', value: "text:성수기를 피해 가까운 지역으로 떠나고, 할인 숙박권을 이용해 여행비를 줄였다." },
+              { selector: '[data-params*="[1797145769,"]', value: "text:좋아하는 가수의 방송과 영상을 꾸준히 보며 그를 가족처럼 친근하게 느낀다." },
+              { selector: '[data-params*="[1897019637,"]', value: "text:야르바이트" },
+            ],
+            checks: [],
+            next: { selector: "[role=button]", text: "다음" },
+          },
+          {
+            form: "#mG61Hd",
+            expect: [{ selector: "[role=listitem]", text: "선물 이벤트에 응모하시겠습니까?" }],
+            fields: [{ selector: '[data-params*="[557970877,"]', value: "text:네, 응모하겠습니다." }],
+            checks: [],
+            next: { selector: "[role=button]", text: "다음" },
+          },
+          {
+            form: "#mG61Hd",
+            expect: [{ selector: "[role=listitem]", text: "개인정보 수집·이용에 동의하십니까?" }],
+            fields: [{ selector: '[data-params*="[902620084,"]', value: "text:동의합니다." }],
+            checks: [],
+            next: { selector: "[role=button]", text: "다음" },
+          },
+        ],
+        form: "#mG61Hd",
+        expect: [{ selector: "[role=listitem]", text: "마케팅 목적의 개인정보 수집" }],
+        fields: [
+          { selector: '[data-params*="[2037510121,"]', value: "text:동의하지 않습니다." },
+          { selector: '[data-params*="[1519442147,"]', value: "profile.name" },
+          { selector: '[data-params*="[1042878455,"]', value: "profile.phone" },
+          { selector: '[data-params*="[1590573724,"]', value: "profile.email" },
+        ],
+        checks: [],
+        submit: { selector: "[role=button]", text: "제출" },
+        done: { selector: "body", text: "참여해주셔서 감사합니다" },
+      },
+    },
+    note: "2027년 1월 15일(금)까지 신조어 퀴즈 15문제를 풀고 선물 이벤트에 응모하면, 점수와 상관없이 응모자 중 추첨으로 커피 쿠폰을 줘요(인원은 공개하지 않았어요). 당첨자는 이벤트가 끝난 뒤 개별로 연락해요. 응모는 구글 폼에서 하고 로그인은 필요 없어요. 폼에는 마감이 '1월 15일(화)'로 적혀 있지만 1월 15일은 금요일이에요.",
+    verifiedAt: "2026-12-29",
+  },
+  {
+    id: "daegu-weekly-quiz-385",
+    title: "대구광역시 금주의 퀴즈 제385회",
+    host: "대구광역시",
+    url: "https://www.daegu.go.kr/front/quiz/responseQuiz.do?round=385",
+    prize: "모바일 상품권, 10명 (지난 회 당첨자 수 기준)",
+    deadline: "2027-01-03",
+    announceDate: "2027-01-04",
+    method: "quiz",
+    fields: [
+      "name",
+      "phone"
+    ],
+    tasks: [],
+    auto: {
+      questions: [
+        {
+          id: "gender",
+          label: "성별",
+          hint: "",
+          maxLength: 2,
+          options: [
+            "남",
+            "여"
+          ],
+          personal: true
+        },
+        {
+          id: "age",
+          label: "연령대",
+          hint: "",
+          maxLength: 10,
+          options: [
+            "10대",
+            "20대",
+            "30대",
+            "40대",
+            "50대",
+            "60대 이상"
+          ],
+          personal: true
+        },
+        {
+          id: "area",
+          label: "사는 지역",
+          hint: "대구가 아니면 '기타'를 골라 주세요.",
+          maxLength: 10,
+          options: [
+            "중구",
+            "동구",
+            "서구",
+            "남구",
+            "북구",
+            "수성구",
+            "달서구",
+            "달성군",
+            "군위군",
+            "기타"
+          ],
+          personal: true
+        }
+      ],
+      consents: [
+        {
+          label: "정답 '패스'로 응모해요",
+          detail: "힌트로 걸린 대구시 뉴스룸 기사 제목이 「교통비 부담은 더 낮추고 이용 편의는 높이고… 대구형 대중교통요금 할인제 'D-패스', 2027년 3월 시행」이에요."
+        },
+        {
+          label: "대구광역시의 개인정보 수집·이용에 동의해요",
+          detail: "목적: 서비스 제고, 당첨자 상품권 발송. 항목: 성명, 성별, 연령, 휴대폰번호, 거주지역. 보관: 글 등록일로부터 2년. 동의하지 않으면 응모할 수 없어요."
+        }
+      ],
+      recipe: {
+        form: "#daeguQuizRespVO",
+        expect: [
+          {
+            selector: ".quiz_area .title",
+            text: "제385회"
+          },
+          {
+            selector: ".quiz_area .title",
+            text: "D-○○"
+          },
+          {
+            selector: "#daeguQuizRespVO",
+            text: "개인정보 수집·이용 동의서"
+          }
+        ],
+        fields: [
+          {
+            selector: "#answer",
+            value: "text:패스"
+          },
+          {
+            selector: "#respName",
+            value: "profile.name"
+          },
+          {
+            selector: ".form_group:has(#respGender1)",
+            value: "answer.gender"
+          },
+          {
+            selector: ".form_group:has(#respAges1)",
+            value: "answer.age"
+          },
+          {
+            selector: "#respMobile1",
+            value: "phone.1"
+          },
+          {
+            selector: "#respMobile2",
+            value: "phone.2"
+          },
+          {
+            selector: "#respMobile3",
+            value: "phone.3"
+          },
+          {
+            selector: ".form_group:has(#respAddress1)",
+            value: "answer.area"
+          }
+        ],
+        checks: [
+          {
+            selector: "#agree_y"
+          }
+        ],
+        submit: "button.btn_quiz"
+      }
+    },
+    answers: [
+      {
+        label: "D-○○",
+        text: "패스"
+      }
+    ],
+    note: "2027년 1월 3일(일)까지. 정답자 중 추첨으로 모바일 상품권을 줘요(지난 회는 10명). 당첨자는 1월 4일(월) 이 페이지에 올리고 문자로 알려 줘요. 한 해에 3번까지만 당첨될 수 있어요.",
+    verifiedAt: "2026-12-29"
+  },
+  {
+    id: "seoulspc-2026-top10-news-vote",
+    title: "2026 서울시자살예방센터 10대 뉴스 | 올해의 사업 투표",
+    host: "서울시자살예방센터",
+    url: "https://docs.google.com/forms/d/e/1FAIpQLSfIR2Hm-96_bVvwb2W-jGJmISWN6AexELEpkPXLco07bxhaMw/viewform",
+    prize: "5,000원 상당 기프티콘, 100명(추첨)",
+    deadline: "2026-12-31",
+    announceDate: "",
+    method: "vote",
+    fields: ["name", "phone"],
+    tasks: [],
+    auto: {
+      questions: [
+        { id: "yeongyeol", label: "1. 연결상: 도움이 필요한 시민을 상담·치료·전문기관으로 빠르게 이어 준 사업", hint: "", maxLength: 80, options: ["[AI 챗봇 '마음이'] 24시간 언제든 마음 이야기를 나누고 상담기관을 안내받는 AI 챗봇", "[청년층 치료비 지원사업] 위기를 겪은 청년이 치료와 회복을 이어가도록 치료비를 지원"] },
+        { id: "baeum", label: "2. 배움상: 위기의 신호를 놓치지 않도록 교육과 지침으로 현장의 대응력을 키운 사업", hint: "", maxLength: 80, options: ["[청소년 생명지킴이 지역안전망 구축] 위기 청소년을 빠르게 도움으로 잇는 체계와 위기 개입 가이드라인 발간", "[자치구 실무자 교육지원사업] 현장 실무자 80명이 함께한 심화교육 3개 과정"] },
+        { id: "gyeot", label: "3. 곁상: 자살유족이 글과 노래로 마음을 나누며 회복해 갈 수 있도록 함께한 사업", hint: "", maxLength: 80, options: ["[자작나무 글쓰기 모임 발간집] 유족 작가 10명이 글로 마음을 나눈 문집 『자작나무숲 이야기』", "[합창곡 인식개선] 유족 합창단이 직접 가사를 쓴 노래 「괜찮아」 발표와 공연"] },
+        { id: "hyeomnyeok", label: "4. 협력상: 의료·경제·복지 기관과 손잡고 지역의 생명안전망을 넓힌 사업", hint: "", maxLength: 80, options: ["[1차 의료기관 협력 생명이음청진기] 동네 병·의원에서 마음건강을 살피고 지역 전문기관과 연결", "[생명존중안심마을] 경제·금융·복지·고용 분야 6개 기관과 손잡고 마음건강까지 살핀 협력"] },
+        { id: "donghaeng", label: "5. 동행상: 시민이 직접 참여해 이웃과 또래의 마음을 함께 살핀 사업", hint: "", maxLength: 80, options: ["[시민상담사 기반 실시간 채팅상담 '이음톡'] 교육받은 시민상담사가 카카오톡으로 고민을 들은 채팅상담", "[청년 자살예방 사업] 청년 서포터즈가 모니터링단·홍보단·마음리스너단으로 함께한 자살예방 활동"] },
+      ],
+      consents: [
+        {
+          label: "서울시자살예방센터의 개인정보 수집·이용에 동의해요",
+          detail: "목적: 투표 이벤트 경품 추첨과 기프티콘 발송. 항목: 이름, 휴대전화번호. 기프티콘 발송이 끝나고 10일 뒤 파기해요.",
+        },
+      ],
+      recipe: {
+        url: "https://docs.google.com/forms/d/e/1FAIpQLSfIR2Hm-96_bVvwb2W-jGJmISWN6AexELEpkPXLco07bxhaMw/viewform",
+        pages: [
+          {
+            form: "#mG61Hd",
+            expect: [{ selector: "[role=listitem]", text: "이벤트 안내 포스터" }],
+            fields: [],
+            checks: [],
+            next: { selector: "[role=button]", text: "다음" },
+          },
+          {
+            form: "#mG61Hd",
+            expect: [{ selector: "[role=listitem]", text: "1. 연결상" }],
+            fields: [
+              { selector: '[data-params*="[1317902486,"]', value: "answer.yeongyeol" },
+              { selector: '[data-params*="[1596492418,"]', value: "answer.baeum" },
+              { selector: '[data-params*="[1177318025,"]', value: "answer.gyeot" },
+              { selector: '[data-params*="[1308154573,"]', value: "answer.hyeomnyeok" },
+              { selector: '[data-params*="[246279184,"]', value: "answer.donghaeng" },
+            ],
+            checks: [],
+            next: { selector: "[role=button]", text: "다음" },
+          },
+        ],
+        form: "#mG61Hd",
+        expect: [{ selector: "[role=listitem]", text: "개인정보 수집·이용 동의" }],
+        fields: [
+          { selector: '[data-params*="[3394028,"]', value: "text:동의합니다" },
+          { selector: '[data-params*="[1356969223,"]', value: "profile.name" },
+          { selector: '[data-params*="[1473952213,"]', value: "profile.phone" },
+        ],
+        checks: [],
+        submit: { selector: "[role=button]", text: "제출" },
+        done: { selector: "body", text: "소중한 한 표, 잘 받았습니다" },
+      },
+    },
+    note: "12월 31일(목)까지 5개 부문마다 가장 의미 있는 자살예방 사업에 한 표씩 보내면, 참여자 중 추첨으로 100명에게 5,000원 상당 기프티콘을 줘요. 결과는 웹진 SIGNAL 1월호에 싣고, 당첨자에게는 1월 중 문자로 알려요. 정답은 없고 1분쯤 걸려요. 1인 1회만 응모할 수 있어요.",
+    verifiedAt: "2026-12-29",
+  },
+  {
+    id: "kca-media-issue-trend-77-quiz",
+    title: "《미디어 이슈&트렌드》 77호 독자 퀴즈 이벤트",
+    host: "한국방송통신전파진흥원",
+    url: "https://www.kca.kr/Media_Issue_Trend/vol77/event.html",
+    applyUrl: "https://form.naver.com/response/6WbAiHeF2vl",
+    prize: "메가MGC커피 아메리카노 모바일쿠폰, 100명(정답자 중 추첨)",
+    deadline: "2027-01-31",
+    announceDate: "",
+    method: "quiz",
+    fields: ["name", "phone"],
+    tasks: [],
+    auto: {
+      questions: [],
+      consents: [
+        {
+          label: "정답 'NAB'로 응모해요",
+          detail: "77호 현장리포트 「NAB쇼 뉴욕 2026 참관기」에 '전미방송협회(NAB)가 주최한 NAB쇼 뉴욕 2026이 10월 21~22일 뉴욕 재비츠센터에서 열렸다'라고 나와요.",
+        },
+        {
+          label: "한국방송통신전파진흥원의 개인정보 수집·이용에 동의해요",
+          detail: "항목: 이름, 이메일, 연락처. 목적: 웹진 이벤트 상품 지급. 당첨자 발표 후 1개월 보관하고 폐기해요. 폼의 동의 칸은 직접 체크하고 제출해 주세요.",
+        },
+      ],
+      recipe: {
+        url: "https://form.naver.com/response/6WbAiHeF2vl",
+        stopBeforeSubmit: true,
+        form: "form.nsv_survey_reply",
+        expect: [
+          { selector: "#nsv_page_control_submit", text: "제출" },
+          { selector: "form.nsv_survey_reply", text: "퀴즈 이벤트의 정답을 적어주세요" },
+          { selector: "form.nsv_survey_reply", text: "개인정보 수집 및 이용 동의" },
+        ],
+        fields: [
+          { question: "퀴즈 이벤트의 정답을 적어주세요", value: "text:NAB" },
+          { selector: "input[type=text].nsv_survey_question_respondent_input", value: "profile.name" },
+          { selector: "input[type=tel].nsv_survey_question_respondent_input", value: "profile.phone" },
+        ],
+        checks: [],
+        submit: "#nsv_page_control_submit",
+        done: { selector: "body", text: "답변이 제출되었습니다" },
+      },
+    },
+    answers: [{ label: "■■■쇼 뉴욕 2026", text: "NAB" }],
+    note: "2027년 1월 31일(일)까지. 웹진 77호 현장리포트에서 낸 빈칸 퀴즈를 맞히면 정답자 중 추첨으로 100명에게 메가MGC커피 아메리카노 쿠폰을 줘요. 당첨자는 78호 웹진에 발표해요. 응모는 네이버 폼에서 하고 로그인은 필요 없어요. 앱이 정답과 내 정보를 채우면, 개인정보 동의를 체크하고 제출만 하면 돼요(폼 질문에는 '76호'라고 잘못 적혀 있지만 77호 이벤트예요).",
+    verifiedAt: "2026-12-29",
+  },
+  {
+    id: "lge-gram-pro-ai-2027-quiz",
+    title: "LG gram Pro AI 2027 사전 퀴즈 이벤트",
+    host: "LG전자",
+    url: "https://www.lge.co.kr/benefits/exhibitions/detail-PE01070001",
+    prize: "투썸플레이스 아메리카노 R, 100명(추첨)",
+    deadline: "2027-01-04",
+    announceDate: "2027-01-31",
+    method: "quiz",
+    fields: [],
+    target: { minAge: 14 },
+    tasks: [
+      { text: "LGE.COM에 로그인(회원이 아니면 가입)", url: "https://www.lge.co.kr/benefits/exhibitions/detail-PE01070001" },
+      "페이지 아래 'LG gram Pro AI 2027 사전 퀴즈 이벤트'에 정답 990을 적고 '정답 제출하기'를 누른 뒤 개인정보 수집·이용에 동의하고 참여",
+    ],
+    answers: [{ label: "국내 최초 16형 ??? g", text: "990" }],
+    note: "2027년 1월 4일(월)까지. 국내 최초 16형 LG gram Pro AI 2027의 무게를 맞히면 추첨으로 100명에게 투썸플레이스 아메리카노 R을 줘요. 정답은 페이지 위 배너에 나온 '16형 990g'의 990이에요. 당첨자는 1월 31일(일) LGE.COM 당첨자 발표에 올리고 한 달 안에 보내요. LGE.COM 회원만 참여할 수 있고(만 14세 이상), 회원 정보의 휴대전화번호로 응모돼요. 1인 1회이고 카카오톡으로 공유하면 최대 5번 더 응모할 수 있어요.",
+    verifiedAt: "2026-12-29",
+  },
 ];
