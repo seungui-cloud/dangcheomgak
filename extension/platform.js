@@ -53,10 +53,10 @@ async function showSelf() {
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 /**
  * 이벤트 페이지가 열린 뒤 제출하기까지 기다리는 시간. 네이버 폼은 너무 빨리 내면 거절하고, 문항이 많을수록 더 기다려야 하는 것으로 보인다.
- * 채울 칸 하나에 1.5초, 적어도 5초, 길어도 30초. 앱의 ApplyActivity.minSubmitMillis와 같다. 바꾸면 둘 다 바꾼다.
+ * 채울 칸 하나에 0.75초, 적어도 2.5초, 길어도 15초. 앱의 ApplyActivity.minSubmitMillis와 같다. 바꾸면 둘 다 바꾼다.
  */
 const minSubmitMs = (recipe) =>
-  Math.min(30_000, Math.max(5_000, [...(recipe.pages ?? []), recipe].reduce((sum, screen) => sum + screen.fields.length, 0) * 1_500));
+  Math.min(15_000, Math.max(2_500, [...(recipe.pages ?? []), recipe].reduce((sum, screen) => sum + screen.fields.length, 0) * 750));
 /** 다시 낼 수 있는 거절(네이버 폼 INVALID_PARAM)을 받았을 때 다시 내 보는 횟수. n번째는 5×n초 더 기다린다. */
 const RETRIES = 2;
 const REJECTED_MESSAGE = "이벤트 페이지가 제출을 거절했어요. 이벤트 페이지에서 다시 제출해 보거나 접수됐는지 직접 확인해 주세요.";

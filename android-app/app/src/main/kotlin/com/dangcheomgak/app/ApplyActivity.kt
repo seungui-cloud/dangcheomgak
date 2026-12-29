@@ -721,14 +721,14 @@ class ApplyActivity : ComponentActivity() {
         text?.trim()?.take(120)?.ifEmpty { null }?.let { "$REJECTED (페이지 안내: $it)" } ?: REJECTED
 
     /**
-     * 페이지가 열린 뒤 제출하기까지 기다리는 시간. 채울 칸 하나에 1.5초, 적어도 5초, 길어도 30초.
+     * 페이지가 열린 뒤 제출하기까지 기다리는 시간. 채울 칸 하나에 0.75초, 적어도 2.5초, 길어도 15초.
      * 확장의 platform.js minSubmitMs와 같다. 바꾸면 둘 다 바꾼다.
      */
     private fun minSubmitMillis(): Long {
         val recipe = recipe()
         val screens = recipe.optJSONArray("pages")?.let { pages -> List(pages.length()) { pages.getJSONObject(it) } }.orEmpty() + recipe
         val fields = screens.sumOf { it.optJSONArray("fields")?.length() ?: 0 }
-        return (fields * 1_500L).coerceIn(5_000L, 30_000L)
+        return (fields * 750L).coerceIn(2_500L, 15_000L)
     }
 
     /** 채우고 멈추기: 남은 칸을 채우고 직접 제출한 뒤 알려 달라고 한다. */
