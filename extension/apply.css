@@ -1,3 +1,5 @@
+/* hidden 속성은 클래스에 display를 준 요소(.bulk-list 등)에서도 항상 숨긴다. */
+[hidden] { display: none !important; }
 body { width: auto; min-height: 100vh; padding: 40px 16px; background: #eceff6; font-size: 16px; }
 main { max-width: 560px; margin: 0 auto; padding: 28px; border-radius: 16px; background: #fff; }
 h1 { font-size: 22px; }
