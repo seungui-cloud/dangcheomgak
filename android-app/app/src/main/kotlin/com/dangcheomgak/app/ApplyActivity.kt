@@ -649,7 +649,6 @@ class ApplyActivity : ComponentActivity() {
         poll.removeCallbacksAndMessages(null)
         countdown.removeCallbacksAndMessages(null)
         hideSubmitNow()
-        views.page.status.setText(R.string.working)
         // 제출을 시도한 순간부터는 중복 응모를 막기 위해 기록해 둔다.
         store.markSubmitted(personKey)
         step = Step.SUBMITTING
@@ -657,8 +656,11 @@ class ApplyActivity : ComponentActivity() {
         views.page.secondary.visibility = View.GONE
         expectedConfirm = recipe().optString("confirm").ifEmpty { null }
         val waitsForDone = recipe().has("done")
+        val limit = if (waitsForDone) 60 else 120
+        // 접수 확인을 기다리는 동안 멈춘 것처럼 보이지 않게 남은 시간을 1초마다 보여 준다.
+        showChecking(limit)
         failAfter(
-            if (waitsForDone) 60_000 else 120_000,
+            limit * 1_000L,
             if (waitsForDone) "접수 안내가 보이지 않았어요. 이벤트 페이지에서 접수됐는지 직접 확인해 주세요."
             else "제출 결과를 확인하지 못했어요. 이벤트 페이지에서 접수됐는지 직접 확인해 주세요.",
         )
@@ -680,7 +682,7 @@ class ApplyActivity : ComponentActivity() {
     private fun checkDone() {
         timer.postDelayed({
             if (step != Step.SUBMITTING) return@postDelayed
-            web.runScript("recipe-runner.js", "DangcheomgakRecipe.isDone(${recipe()})") { result ->
+            web.runScript("recipe-runner.js", "DangcheomgakRecipe.isDone(${recipe()}, ${neededValues()})") { result ->
                 if (step != Step.SUBMITTING) return@runScript
                 if (result?.optBoolean("done") == true) {
                     store.addApplied(personKey)
@@ -791,7 +793,7 @@ class ApplyActivity : ComponentActivity() {
     private fun watchManualDone() {
         poll.postDelayed({
             if (step != Step.ASKING) return@postDelayed
-            web.runScript("recipe-runner.js", "DangcheomgakRecipe.isDone(${recipe()})") { result ->
+            web.runScript("recipe-runner.js", "DangcheomgakRecipe.isDone(${recipe()}, ${neededValues()})") { result ->
                 if (step != Step.ASKING) return@runScript
                 if (result?.optBoolean("done") == true) {
                     store.markSubmitted(personKey)
@@ -866,6 +868,13 @@ class ApplyActivity : ComponentActivity() {
         )
     }
 
+    /** 제출한 뒤 접수 확인을 기다리는 동안의 안내. 남은 초를 줄여 가며 보여 준다. */
+    private fun showChecking(seconds: Int) {
+        if (step != Step.SUBMITTING) return
+        views.page.status.text = getString(R.string.checking, seconds)
+        if (seconds > 1) countdown.postDelayed({ showChecking(seconds - 1) }, 1_000)
+    }
+
     private fun failAfter(millis: Long, message: String) {
         timer.removeCallbacksAndMessages(null)
         timer.postDelayed({ finishWith(null, message) }, millis)
@@ -877,6 +886,7 @@ class ApplyActivity : ComponentActivity() {
         submitWaiting = false
         timer.removeCallbacksAndMessages(null)
         poll.removeCallbacksAndMessages(null)
+        countdown.removeCallbacksAndMessages(null)
         step = Step.IDLE
         expectedConfirm = null
         views.page.root.visibility = View.GONE

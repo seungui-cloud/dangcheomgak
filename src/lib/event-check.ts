@@ -167,6 +167,14 @@ function checkAuto(auto: Value, problem: (message: string) => void) {
     problem("auto.recipe.submit 형식이 맞지 않아요");
   if (recipe.confirm !== undefined && !isFilled(recipe.confirm, 300)) problem("auto.recipe.confirm 형식이 맞지 않아요");
   if (recipe.done !== undefined && !isMatch(recipe.done)) problem("auto.recipe.done 형식이 맞지 않아요");
+  // fromValue면 text는 내가 채운 값의 이름이어야 한다(예: answer.comment).
+  if (isObject(recipe.done) && recipe.done.fromValue !== undefined) {
+    const text = String(recipe.done.text);
+    const filled = [...(Array.isArray(recipe.pages) ? recipe.pages : []), recipe].some(
+      (screen) => isObject(screen) && Array.isArray(screen.fields) && screen.fields.some((field: Value) => isObject(field) && field.value === text),
+    );
+    if (recipe.done.fromValue !== true || !filled) problem("auto.recipe.done.fromValue는 true만 쓰고, text는 칸에 넣는 값 이름이어야 해요");
+  }
   if (recipe.pages !== undefined) {
     if (!Array.isArray(recipe.pages)) problem("auto.recipe.pages가 목록이 아니에요");
     else

@@ -152,8 +152,11 @@ export type AutoApply = {
     stopBeforeSubmit?: true;
     /** 제출할 때 페이지가 띄우는 확인 창 문구. 정확히 이 문구일 때만 '확인'을 누른다. */
     confirm?: string;
-    /** 이 문구가 보이면 접수된 것으로 본다. 제출 뒤 페이지가 바뀌어도 된다. 없으면 사용자에게 묻는다. */
-    done?: { selector: string; text: string };
+    /**
+     * 이 문구가 보이면 접수된 것으로 본다. 제출 뒤 페이지가 바뀌어도 된다. 없으면 사용자에게 묻는다.
+     * fromValue면 text는 값 이름(answer.comment 등)이고, 그 값(내가 쓴 글)이 selector 안에 보이면 접수로 본다(0.9.3부터. 그 전 앱은 못 찾아 1분 뒤 확인해 달라고 한다).
+     */
+    done?: { selector: string; text: string; fromValue?: boolean };
   };
 };
 
@@ -207,7 +210,7 @@ export type AutoSummary = {
   /** 한 번에 응모 전에 직접 답할 칸이 있는지 */
   bulkInputs: boolean;
   /** 접수됐을 때 보이는 문구 */
-  done?: { selector: string; text: string };
+  done?: { selector: string; text: string; fromValue?: boolean };
 };
 
 /** 화면에 보내는 이벤트. auto는 요약만 담는다. */

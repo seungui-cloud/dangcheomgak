@@ -284,9 +284,11 @@
       return { screen: ready ? screen : -1, last: screens(recipe).length - 1 };
     },
     /** 페이지 이동 없이 접수 안내를 보여 주는 폼에서, 안내가 화면에 보이는지 확인한다. */
-    isDone(recipe) {
+    isDone(recipe, values = {}) {
       const el = recipe.done && document.querySelector(recipe.done.selector);
-      const done = Boolean(el && el.getClientRects().length > 0 && clean(el.textContent).includes(recipe.done.text));
+      // fromValue면 text는 값 이름이다(예: answer.comment). 댓글 이벤트처럼 접수 안내 없이 내가 쓴 글이 목록에 나타나는 폼에 쓴다.
+      const expected = recipe.done?.fromValue ? clean(textOf(recipe.done.text, values)) : recipe.done?.text;
+      const done = Boolean(el && expected && el.getClientRects().length > 0 && clean(el.textContent).includes(expected));
       // 거절 안내가 화면에 보이면(숨은 글자는 innerText에 없다) 더 기다리지 않는다.
       const visible = clean(document.body?.innerText);
       const rejected = !done && REJECTED.some((text) => visible.includes(text));

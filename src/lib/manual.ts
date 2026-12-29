@@ -21,7 +21,8 @@ const NAVER_DONE = { selector: "body", text: "답변이 제출되었습니다" }
 export function doneMarkers(event: Pick<ListEvent, "auto">, url: string): ManualApply["done"] {
   const markers: ManualApply["done"] = [];
   const recipeDone = event.auto?.done;
-  if (recipeDone) markers.push(recipeDone);
+  // 내가 쓴 글이 보이면 접수로 보는 표시(fromValue)는 직접 응모에서는 쓸 수 없다.
+  if (recipeDone && !recipeDone.fromValue) markers.push({ selector: recipeDone.selector, text: recipeDone.text });
   let host = "";
   try {
     host = new URL(url).hostname;

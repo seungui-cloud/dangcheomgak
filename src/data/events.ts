@@ -14252,6 +14252,12 @@ export const CATALOG: CatalogEvent[] = [
         submit: {
           selector: "button",
           text: "글쓰기"
+        },
+        // 글쓰기는 안내 창 없이 댓글 목록만 새로 불러온다. 내가 쓴 댓글이 목록에 보이면 접수된 것이다.
+        done: {
+          selector: ".reply_list",
+          text: "answer.comment",
+          fromValue: true
         }
       }
     },
