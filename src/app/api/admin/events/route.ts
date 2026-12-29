@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
 
 /**
  * 이벤트를 배포 없이 올린다. 업로드 스크립트(관리자 토큰)와 관리 화면(관리자 카카오 계정)이 쓴다.
- * dryRun이면 바뀔 내용만 알려 준다. 이벤트를 지우는 기능은 없다.
+ * dryRun이면 바뀔 내용만 알려 준다. 이벤트를 지우는 건 아래 DELETE(같은 이벤트를 합칠 때만)로 한다.
  * 관리 화면에서 고친 이벤트는 스크립트가 덮어쓰지 않고 skipped로 알려 준다. overwriteAdmin이면 덮어쓴다.
  */
 export async function POST(request: NextRequest) {
@@ -99,4 +99,67 @@ export async function POST(request: NextRequest) {
     unchanged: events.length - changed.length - skipped.length,
     push,
   });
+}
+
+/**
+ * 같은 이벤트가 두 번 올라갔을 때 DB에만 있는 쪽(from)을 지우고 남길 쪽(to)으로 합친다. 업로드 스크립트(관리자 토큰)만 쓴다.
+ * 응모 기록이 이벤트 id를 가리키므로, from의 기록('from'과 'from:사람 id')은 to로 옮긴다. 같은 사람이 둘 다 기록했으면 나중에 바꾼 쪽을 남긴다.
+ * events.ts에 있는 이벤트는 지우지 않는다(다음 배포 때 되살아난다). dryRun이면 기록 수만 알려 준다.
+ */
+export async function DELETE(request: NextRequest) {
+  if (!hasDatabase()) return Response.json(UNAVAILABLE, { status: 503 });
+  if ((await checkAdmin(request)) !== "token") return Response.json(DENIED, { status: 401 });
+
+  const body = (await request.json().catch(() => null)) as { merge?: unknown; dryRun?: unknown } | null;
+  const pairs = Array.isArray(body?.merge) ? (body.merge as { from?: unknown; to?: unknown }[]) : [];
+  if (pairs.length === 0 || pairs.length > 20) return Response.json({ error: "merge 목록이 없어요." }, { status: 400 });
+
+  const catalog = new Set((await loadCatalog()).map(({ id }) => id));
+  const code = new Set(CATALOG.map(({ id }) => id));
+  const inDb = new Set((await query<{ id: string }>("select id from events")).map(({ id }) => id));
+  const problems = pairs.flatMap(({ from, to }) => {
+    if (typeof from !== "string" || typeof to !== "string" || from === to) return [`from·to가 맞지 않아요: ${from} → ${to}`];
+    if (code.has(from)) return [`${from}: events.ts에 있는 이벤트는 지울 수 없어요.`];
+    if (!inDb.has(from)) return [`${from}: DB에 없는 이벤트예요.`];
+    if (!catalog.has(to)) return [`${to}: 남길 이벤트가 목록에 없어요.`];
+    return [];
+  });
+  if (problems.length > 0) return Response.json({ error: "합칠 수 없는 이벤트가 있어요.", problems }, { status: 400 });
+
+  /** 이벤트 하나의 응모 기록 수(나 + 함께 응모할 사람)와 기록한 계정 수, 상태별 수 */
+  const count = async (id: string) => {
+    const rows = await query<{ status: string; records: string; users: string }>(
+      `select status, count(*) as records, count(distinct user_id) as users from records
+       where event_id = $1 or left(event_id, length($1) + 1) = $1 || ':' group by status`,
+      [id],
+    );
+    return Object.fromEntries(rows.map((row) => [row.status, { records: Number(row.records), users: Number(row.users) }]));
+  };
+
+  const dryRun = body?.dryRun !== false;
+  const results = [];
+  for (const { from, to } of pairs as { from: string; to: string }[]) {
+    const before = { from: await count(from), to: await count(to) };
+    if (!dryRun) {
+      // 기록 옮기기와 이벤트 지우기를 한 문장으로 해서 중간에 끊기지 않게 한다.
+      await query(
+        `with moved as (
+           delete from records where event_id = $1 or left(event_id, length($1) + 1) = $1 || ':'
+           returning user_id, event_id, status, changed_at
+         ), merged as (
+           insert into records (user_id, event_id, status, changed_at)
+           select user_id, $2 || substr(event_id, length($1) + 1), status, changed_at from moved
+           on conflict (user_id, event_id) do update
+           set status = excluded.status, changed_at = excluded.changed_at
+           where excluded.changed_at > records.changed_at
+           returning 1
+         )
+         delete from events where id = $1`,
+        [from, to],
+      );
+    }
+    results.push({ from, to, before, after: dryRun ? null : { to: await count(to) } });
+  }
+  if (!dryRun) revalidateTag(EVENTS_TAG, { expire: 0 });
+  return Response.json({ applied: !dryRun, results });
 }
