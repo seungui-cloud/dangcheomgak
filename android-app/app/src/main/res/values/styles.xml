@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <color name="ink">#1C2140</color>
     <color name="ground">#ECEFF6</color>
     <color name="mark">#FFE08A</color>
@@ -12,17 +12,17 @@
     </style>
     <!-- 한글이 낱말 중간에서 끊기지 않게 띄어쓰기 단위로 줄을 바꾼다(Android 13 이상). -->
     <style name="Text" parent="android:Widget.Material.TextView">
-        <item name="android:lineBreakWordStyle">phrase</item>
+        <item name="android:lineBreakWordStyle" tools:targetApi="33">phrase</item>
     </style>
     <style name="BarButton" parent="android:Widget.Material.Button.Borderless">
-        <item name="android:lineBreakWordStyle">phrase</item>
+        <item name="android:lineBreakWordStyle" tools:targetApi="33">phrase</item>
         <item name="android:minHeight">48dp</item>
         <item name="android:textColor">@color/ink</item>
         <item name="android:textSize">15sp</item>
         <item name="android:textStyle">bold</item>
     </style>
     <style name="PrimaryButton" parent="android:Widget.Material.Button">
-        <item name="android:lineBreakWordStyle">phrase</item>
+        <item name="android:lineBreakWordStyle" tools:targetApi="33">phrase</item>
         <item name="android:backgroundTint">@color/mark</item>
         <item name="android:minHeight">52dp</item>
         <item name="android:stateListAnimator">@null</item>
