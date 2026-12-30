@@ -10,7 +10,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "당첨각", template: "%s | 당첨각" },
-  description: "공공기관·지자체 무료 이벤트를 모아 보고, 확인한 뒤에만 응모 폼을 대신 채워 주는 안드로이드 앱이에요.",
+  description: "진행 중인 이벤트를 모아 주고, 확인한 뒤 자동으로 응모할 수 있게 도와주는 안드로이드 앱이에요.",
 };
 
 export const viewport: Viewport = {

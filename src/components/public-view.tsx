@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { APK_URL, SITE_URL, sourceHost } from "@/lib/app";
+import { PLAY_URL, SITE_URL, sourceHost } from "@/lib/app";
 import { prizeEmoji } from "@/lib/categories";
 import { daysUntil, formatDate, formatTime, isClosed } from "@/lib/dates";
 import { METHODS, PROFILE_LABELS, type CatalogEvent } from "@/lib/types";
@@ -62,15 +62,14 @@ export function PublicHome({ catalog }: { catalog: CatalogEvent[] }) {
   return (
     <>
       <section className="rounded-2xl bg-card p-5 sm:p-7">
-        <p className="text-sm font-bold text-stamp">무료 이벤트 모아보기</p>
+        <p className="text-sm font-bold text-stamp">이벤트 모아보기</p>
         <h1 className="mt-2 text-[22px] leading-tight font-extrabold tracking-tight sm:text-2xl">
-          공공기관·지자체 무료 이벤트 {events.length}건
+          진행 중인 이벤트 {events.length}건
         </h1>
         <p className="mt-2 max-w-prose leading-relaxed text-sub">
-          공공기관·지자체가 공개한 무료 퀴즈·설문·투표 이벤트를 마감이 급한 순서로 모았어요. 확인하고 동의하면 앱이 응모 폼을
-          대신 채워 줘요.
+          진행 중인 퀴즈·설문·투표·댓글 이벤트를 마감이 급한 순서로 모았어요. 앱에서는 확인한 뒤 자동으로 응모할 수 있어요.
         </p>
-        <a href={APK_URL} download className="btn btn-primary mt-4 inline-flex h-11 min-h-0 items-center px-5 text-[15px]">
+        <a href={PLAY_URL} className="btn btn-primary mt-4 inline-flex h-11 min-h-0 items-center px-5 text-[15px]">
           앱 받고 응모하기
         </a>
       </section>
@@ -142,7 +141,7 @@ export function PublicEventDetail({ event }: { event: CatalogEvent }) {
         </dl>
         {event.note && <p className="mt-2.5 text-sm leading-relaxed text-sub">{event.note}</p>}
       </article>
-      <a href={APK_URL} download className="btn btn-primary mt-3 flex h-12 items-center justify-center text-base">
+      <a href={PLAY_URL} className="btn btn-primary mt-3 flex h-12 items-center justify-center text-base">
         앱에서 응모하기
       </a>
       <p className="mt-3 text-center text-sm text-sub">

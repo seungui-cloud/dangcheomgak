@@ -116,13 +116,13 @@ try {
   // 앱 밖의 브라우저에는 앱 소개만 보이고, 개인정보처리방침·계정·공개 목록은 열린다.
   const web = async (path) => (await fetch(`${SITE}${path}`)).text();
   for (const path of ["/", "/events/nps-webzine-206-quiz", "/profile"]) {
-    assert.ok((await web(path)).includes("안드로이드 앱 받기"), `${path}가 앱 소개가 아니에요`);
+    assert.ok((await web(path)).includes("play.google.com/store/apps/details?id=com.dangcheomgak.app"), `${path}에 Play 앱 받기 링크가 없어요`);
   }
   assert.ok((await web("/privacy")).includes("개인정보처리방침"));
   assert.ok((await web("/account")).includes("<title>계정 | 당첨각</title>"));
   assert.ok(Array.isArray(JSON.parse(await web("/events.json"))));
   await page.goto(`${SITE}/install`);
-  await page.getByRole("heading", { name: "무료 이벤트, 모아 보고 대신 응모해요" }).waitFor();
+  await page.getByRole("heading", { name: "이벤트, 모아 보고 자동으로 응모해요" }).waitFor();
   await shot("5-install");
   console.log("웹은 앱 소개만, 앱은 기능 화면 확인");
 

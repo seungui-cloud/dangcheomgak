@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { startSync, useAccount } from "@/lib/account";
-import { APK_URL } from "@/lib/app";
+import { PLAY_URL } from "@/lib/app";
 
 const icon = (path: ReactNode) => (
   <svg
@@ -96,7 +96,7 @@ export function SiteHeader() {
           </nav>
           {/* 이벤트 목록이 검색창을 여기에 띄운다(EventBoard의 HeaderSearch). 다른 화면에서는 비어 있어 자리를 차지하지 않는다. */}
           <div id={HEADER_SEARCH_ID} className="flex min-w-0 flex-1 justify-end empty:hidden" />
-          <a href={APK_URL} download className="web-only btn btn-primary ml-auto h-10 min-h-0 px-3.5 text-sm">
+          <a href={PLAY_URL} className="web-only btn btn-primary ml-auto h-10 min-h-0 px-3.5 text-sm">
             앱 받기
           </a>
         </div>
