@@ -1,6 +1,10 @@
 package com.dangcheomgak.app
 
 import android.Manifest
+import android.content.ClipData
+import android.content.ClipDescription
+import android.content.ClipboardManager
+import android.os.PersistableBundle
 import android.provider.Settings
 import android.widget.Toast
 import android.content.Intent
@@ -61,7 +65,8 @@ class MainActivity : ComponentActivity() {
 
         val web = views.web
         web.setUp()
-        web.settings.userAgentString += " DangcheomgakApp/${BuildConfig.VERSION_NAME}"
+        // 사이트에서 받은 APK는 DangcheomgakSite도 붙인다. 사이트가 이 표시를 보고 'Play 버전으로 옮겨 주세요'를 보여 준다(1.0.1부터).
+        web.settings.userAgentString += " DangcheomgakApp/${BuildConfig.VERSION_NAME}" + if (BuildConfig.SELF_UPDATE) " DangcheomgakSite" else ""
         web.webChromeClient = WebChromeClient()
         web.webViewClient = SiteClient()
         // 앱 기능은 당첨각 사이트에만 열어 둔다.
@@ -115,6 +120,7 @@ class MainActivity : ComponentActivity() {
         checkMinimum()
         checkUpdate()
         checkReward()
+        if (movingToPlay) askUninstall()
     }
 
     /**
@@ -292,7 +298,60 @@ class MainActivity : ComponentActivity() {
                 )
             }
             "bulk" -> if (Updater.mustUpdate(this)) showUpdateRequired() else startBulk(message)
+            "copy" -> copyForSite(message.optString("text"))
+            "moveToPlay" -> if (BuildConfig.SELF_UPDATE) moveToPlay()
         }
+    }
+
+    /**
+     * 사이트의 옮기기 코드를 클립보드에 복사한다(1.0.1부터). 이름·연락처가 들어 있어 '민감한 내용'으로 표시해
+     * 키보드의 클립보드 미리보기에 보이지 않게 한다. 결과는 dangcheomgak:copied로 돌려준다.
+     */
+    private fun copyForSite(text: String) {
+        val ok = text.isNotEmpty() && text.length < 200_000 && runCatching {
+            val clip = ClipData.newPlainText(getString(R.string.app_name), text)
+            if (Build.VERSION.SDK_INT >= 33) {
+                clip.description.extras = PersistableBundle().apply { putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true) }
+            }
+            getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
+        }.isSuccess
+        if (isDestroyed || views.web.url?.toUri()?.origin != siteOrigin) return
+        views.web.evaluateJavascript("window.dispatchEvent(new CustomEvent('dangcheomgak:copied', { detail: { ok: $ok } }))", null)
+    }
+
+    /**
+     * 사이트 APK를 Play 판으로 옮긴다: Play 스토어의 당첨각 화면을 열고, 그 위에 이 앱 삭제 확인을 띄운다.
+     * 서명 키가 달라 Play 판으로 덮어 설치되지 않으므로 지운 뒤 Play 화면에서 '설치'를 누르게 한다.
+     */
+    private fun moveToPlay() {
+        val page = Intent(Intent.ACTION_VIEW, Updater.playStoreUri(this).toUri())
+        // Play 스토어 앱으로 열고, 없으면(드묾) 주소를 열 수 있는 앱으로 연다.
+        runCatching { startActivities(arrayOf(Intent(page).setPackage("com.android.vending"), uninstallIntent())) }
+            .recoverCatching { startActivities(arrayOf(page, uninstallIntent())) }
+            .onFailure {
+                Log.w(TAG, "Play 화면이나 삭제 확인을 열지 못했습니다.", it)
+                openOutside(Updater.playStoreUri(this).toUri())
+            }
+        movingToPlay = true
+    }
+
+    /** Play 판으로 옮기는 중. 지우지 않고 이 앱으로 돌아오면(Play 화면이 삭제 확인을 덮었거나 취소) 한 번 더 묻는다. */
+    private var movingToPlay = false
+
+    @Suppress("DEPRECATION")
+    private fun uninstallIntent() = Intent(Intent.ACTION_DELETE, "package:$packageName".toUri())
+
+    private fun askUninstall() {
+        movingToPlay = false
+        Sheet.show(
+            this,
+            icon = "📲",
+            title = getString(R.string.move_title),
+            message = getString(R.string.move_text),
+            primary = getString(R.string.move_uninstall),
+            onPrimary = { runCatching { startActivity(uninstallIntent()) } },
+            secondary = getString(R.string.later),
+        )
     }
 
     /** 자동 응모할 수 있는 이벤트들을 한 번에 응모한다. 확인 화면이 목록과 동의를 보여 주고, 동의하면 차례로 응모한다. */

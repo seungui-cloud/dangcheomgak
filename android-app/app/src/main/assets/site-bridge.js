@@ -17,6 +17,11 @@
   window.addEventListener("dangcheomgak:reporter", ({ detail }) => send({ type: "reporter", sending: detail?.sending === true }));
   window.addEventListener("dangcheomgak:apply", ({ detail }) => send({ type: "apply", id: String(detail) }));
   // 0.8.0부터: 자동 응모할 수 있는 이벤트를 한 번에 응모
+  // 1.0.1부터: 옮기기 코드 복사(답은 dangcheomgak:copied), 사이트 APK를 Play 판으로 옮기기
+  window.addEventListener("dangcheomgak:copy", ({ detail }) => {
+    if (typeof detail?.text === "string") send({ type: "copy", text: detail.text });
+  });
+  window.addEventListener("dangcheomgak:move-to-play", () => send({ type: "moveToPlay" }));
   window.addEventListener("dangcheomgak:bulk-apply", ({ detail }) => {
     if (Array.isArray(detail?.ids)) send({ type: "bulk", ids: detail.ids.map(String), person: String(detail.person ?? "me") });
   });

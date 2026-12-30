@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ProfileForm } from "@/components/profile-form";
+import { TransferPanel } from "@/components/transfer";
 import { getCatalog } from "@/server/catalog";
 
 export const metadata: Metadata = { title: "내 정보" };
@@ -21,6 +22,7 @@ export default async function ProfilePage() {
           deadlineTime,
         }))}
       />
+      <TransferPanel />
     </>
   );
 }
