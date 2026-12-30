@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, type ChangeEvent, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
 import { isClosed } from "@/lib/dates";
 import { checkReadiness } from "@/lib/readiness";
 import { deleteProfile, saveCompanions, saveProfile, useCompanions, useProfile } from "@/lib/store";
+import { TRANSFERRED_EVENT } from "@/lib/transfer";
 import { PROFILE_LABELS, type CatalogEvent, type Companion, type Profile } from "@/lib/types";
 
 /** 내 정보 화면은 몇 건이 준비되는지만 센다. 그에 필요한 것만 받는다. */
@@ -98,6 +99,16 @@ export function ProfileForm({ catalog }: { catalog: ReadinessEvent[] }) {
   const companions = useCompanions();
   // "me" 또는 함께 응모할 사람의 id. 새로 추가할 때는 미리 만든 id를 쓴다.
   const [who, setWho] = useState("me");
+  // 옮기기 코드로 정보를 가져오면 입력 칸을 새로 만들어 가져온 값을 보여 준다(입력 칸은 처음 열 때의 값으로 시작한다).
+  const [generation, setGeneration] = useState(0);
+  useEffect(() => {
+    const onTransferred = () => {
+      setWho("me");
+      setGeneration((value) => value + 1);
+    };
+    window.addEventListener(TRANSFERRED_EVENT, onTransferred);
+    return () => window.removeEventListener(TRANSFERRED_EVENT, onTransferred);
+  }, []);
   if (profile === undefined || companions === undefined) {
     return <p className="py-16 text-center text-sub">불러오는 중이에요.</p>;
   }
@@ -124,10 +135,10 @@ export function ProfileForm({ catalog }: { catalog: ReadinessEvent[] }) {
         )}
       </div>
       {who === "me" ? (
-        <ProfileEditor key="me" saved={profile} catalog={catalog} onSave={saveProfile} onRemove={deleteProfile} />
+        <ProfileEditor key={`me-${generation}`} saved={profile} catalog={catalog} onSave={saveProfile} onRemove={deleteProfile} />
       ) : (
         <ProfileEditor
-          key={who}
+          key={`${who}-${generation}`}
           saved={companion ?? null}
           catalog={catalog}
           companion={{ relation: companion?.relation ?? "", agreed: Boolean(companion) }}

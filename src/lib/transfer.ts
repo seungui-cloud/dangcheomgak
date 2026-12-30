@@ -9,6 +9,9 @@ import type { Companion, Profile, Records } from "./types";
 const PREFIX = "당첨각옮기기:";
 const VERSION = 1;
 
+/** 옮겨 온 정보를 저장한 뒤 알리는 이벤트. 내 정보 화면이 입력 칸을 새로 만든다. */
+export const TRANSFERRED_EVENT = "dangcheomgak:transferred";
+
 type Bundle = { v: number; profile: Profile | null; companions: Companion[]; records: Records };
 
 const readJson = (key: string): unknown => {
@@ -92,6 +95,7 @@ export function applyTransfer({ bundle }: TransferPreview) {
     if (!mine || (record.at ?? 0) >= (mine.at ?? 0)) merged[key] = record;
   }
   writeRecords(merged);
+  window.dispatchEvent(new Event(TRANSFERRED_EVENT));
 }
 
 /** 사이트에서 받은 APK(1.0.1부터)는 User-Agent에 이 표시를 붙인다. Play 판에는 없다. */
