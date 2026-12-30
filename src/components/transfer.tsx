@@ -250,8 +250,8 @@ export function MoveSteps() {
         <p className="text-sm font-bold text-stamp">2단계</p>
         <h2 className="mt-1 text-lg font-bold">이 앱 지우고 Play에서 받기</h2>
         <p className="mt-1 mb-4 text-[15px] leading-relaxed text-sub">
-          버튼을 누르면 Play 스토어의 당첨각 화면이 열리고, 이 앱을 지울지 물어요. ‘확인’을 눌러 지운 뒤 Play 스토어에서
-          ‘설치’를 눌러 주세요.
+          버튼을 누르면 Play 스토어의 당첨각 화면이 열려요. ‘제거’를 눌러 이 앱을 지운 뒤, 같은 화면에서 ‘설치’를 눌러
+          주세요.
         </p>
         <button type="button" className="btn btn-primary h-12 w-full" disabled={!copied} onClick={moveToPlay}>
           이 앱 지우고 Play에서 받기
