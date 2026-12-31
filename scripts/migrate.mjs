@@ -60,6 +60,17 @@ try {
     alter table reports add column if not exists rewarded_at timestamptz;
     alter table reports add column if not exists reward_until timestamptz;
     create index if not exists reports_reporter on reports(reporter, rewarded_at desc) where reporter is not null;
+    -- 답변 모음(auto.questions[].pool)을 누가 몇 번째 글로 받았는지. 같은 글이 두 번 나가지 않게 선착순으로 한 칸씩 나눈다.
+    -- claimant는 앱이 만든 무작위 번호와 응모하는 사람(나·함께 응모할 사람)의 구분값을 합친 것이다. 이름·연락처는 없다.
+    create table if not exists answer_claims (
+      event_id text not null,
+      question_id text not null,
+      claimant text not null,
+      slot int not null,
+      created_at timestamptz not null default now(),
+      primary key (event_id, question_id, claimant),
+      unique (event_id, question_id, slot)
+    );
   `);
   console.log("테이블을 준비했습니다.");
 } finally {

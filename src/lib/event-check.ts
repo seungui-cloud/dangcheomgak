@@ -124,6 +124,22 @@ export function checkEvent(event: Value): string[] {
   return problems;
 }
 
+/**
+ * 답변 모음: 보기가 없고, 내 정보로 채우지 않고, 사람에 대한 사실을 묻지 않는 칸에만 둔다.
+ * 글은 칸 길이 안에서 서로 달라야 하고, 50개까지 둔다.
+ */
+/** 사람에 대한 사실을 묻는 질문 제목. src/lib/bulk.ts의 PERSONAL_WORDS와 같다(이 파일은 node 테스트가 바로 읽어 값 import를 하지 않는다). */
+const PERSONAL_WORDS = /성별|연령|나이|출생|생년|거주|사는 지역|직업|학년|구독/;
+
+function isPool(question: Record<string, Value>) {
+  const pool = question.pool;
+  if (!Array.isArray(pool) || pool.length === 0 || pool.length > 50) return false;
+  if (question.options !== undefined || question.prefill !== undefined || question.personal === true) return false;
+  if (PERSONAL_WORDS.test(String(question.label))) return false;
+  const max = question.maxLength as number;
+  return pool.every((text) => isFilled(text, max)) && new Set(pool.map((text) => String(text).trim())).size === pool.length;
+}
+
 function checkAuto(auto: Value, problem: (message: string) => void) {
   if (!isObject(auto)) return problem("auto가 객체가 아니에요");
   const ids = new Set<string>();
@@ -142,6 +158,8 @@ function checkAuto(auto: Value, problem: (message: string) => void) {
         isOptionalFlag(question.optional) &&
         isOptionalFlag(question.personal) &&
         (question.prefill === undefined || (question.options === undefined && isPrefill(question.prefill))) &&
+        question.pooled === undefined &&
+        (question.pool === undefined || isPool(question)) &&
         (question.options === undefined ||
           (Array.isArray(question.options) && question.options.length > 0 && question.options.every((option) => isFilled(option, 300))));
       if (!ok) problem(`auto.questions 형식이 맞지 않아요: ${JSON.stringify(question).slice(0, 80)}`);

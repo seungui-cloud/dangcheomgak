@@ -50,6 +50,15 @@ class Store(context: Context) {
             prefs.edit { putString("reporterId", id) }
         }
 
+    /**
+     * 답변 모음(/api/answers)에서 받은 글을 기억하게 하는 무작위 번호. 제보 번호와 따로 두고, 이름·연락처와 이어지지 않는다.
+     * 같은 번호로 다시 물으면 전에 받은 글이 와서, 확인 화면을 다시 열어도 글이 바뀌거나 새로 쓰이지 않는다.
+     */
+    val answerClaimant: String
+        get() = prefs.getString("answerClaimant", null) ?: java.util.UUID.randomUUID().toString().also { id ->
+            prefs.edit { putString("answerClaimant", id) }
+        }
+
     /** 이벤트 제보를 보낸 적이 있는지. 있을 때만 보상을 서버에 묻는다. */
     var sentReport
         get() = prefs.getBoolean("sentReport", false)

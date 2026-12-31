@@ -61,6 +61,8 @@
     goHome: () => call("home"),
     // '먼저 할 일'(채널 구독, 팔로우 등)의 페이지를 유튜브·인스타그램 앱이나 브라우저로 연다.
     open: (url) => call("open", { url }),
+    // 답변 모음 글을 받는다. requests: [{ eventId, questionIds, person }]. 앱이 이 휴대폰의 무작위 번호를 붙여 사이트에 묻는다.
+    claimAnswers: (requests) => call("claimAnswers", { requests }),
     // 자동 응모 실패를 알린다. 앱이 단계와 열려 있던 페이지 주소를 덧붙여 사이트로 보낸다.
     report: (report) => call("report", { report }),
   };

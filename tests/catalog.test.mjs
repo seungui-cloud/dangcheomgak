@@ -66,3 +66,30 @@ test("채우고 멈추기 설명서: 질문 제목으로 찾는 칸과 글자로
 test("키 순서가 달라도 같은 내용으로 본다", () => {
   assert.equal(canonical({ a: 1, b: { c: 2, d: [3] } }), canonical({ b: { d: [3], c: 2 }, a: 1 }));
 });
+
+test("답변 모음: 정답 없는 주관식 칸에만, 겹치지 않게", async () => {
+  const { needsInput } = await import("../src/lib/bulk.ts");
+  const base = structuredClone(CATALOG.find((event) => event.auto));
+  const withQuestion = (question) => {
+    const event = structuredClone(base);
+    event.auto.questions.push({ id: "pooltest", label: "기대평", hint: "", maxLength: 100, ...question });
+    return checkEvent(event);
+  };
+  assert.deepEqual(withQuestion({ pool: ["기대돼요!", "꼭 가 보고 싶어요."] }), []);
+  // 겹친 글, 빈 글, 칸보다 긴 글, 보기가 있는 칸, 개인 정보 질문, 미리 넣을 글자와 함께, 사람에 대한 질문 제목은 막는다.
+  assert.notDeepEqual(withQuestion({ pool: ["기대돼요!", "기대돼요!"] }), []);
+  assert.notDeepEqual(withQuestion({ pool: ["기대돼요!", " "] }), []);
+  assert.notDeepEqual(withQuestion({ maxLength: 3, pool: ["기대돼요!"] }), []);
+  assert.notDeepEqual(withQuestion({ options: ["예", "아니요"], pool: ["예"] }), []);
+  assert.notDeepEqual(withQuestion({ personal: true, pool: ["서울"] }), []);
+  assert.notDeepEqual(withQuestion({ prefill: "{profile.name}", pool: ["홍길동"] }), []);
+  assert.notDeepEqual(withQuestion({ label: "사는 지역", pool: ["서울"] }), []);
+  assert.notDeepEqual(withQuestion({ pool: [] }), []);
+  // 공개 목록용 표시(pooled)는 설명서에 직접 적지 않는다.
+  assert.notDeepEqual(withQuestion({ pooled: true }), []);
+  // 답변 모음이 있는 칸은 한 번에 응모할 때 직접 답할 칸으로 세지 않는다.
+  const question = { id: "q", label: "기대평", hint: "", maxLength: 100 };
+  assert.equal(needsInput(question), true);
+  assert.equal(needsInput({ ...question, pool: ["기대돼요!"] }), false);
+  assert.equal(needsInput({ ...question, pooled: true }), false);
+});

@@ -195,6 +195,7 @@ class ApplyActivity : ComponentActivity() {
             }
             // 자동 응모가 실패했을 때 사용자가 '문제 알리기'를 누르면 실패 기록을 사이트로 보낸다. 내 정보는 담지 않는다.
             "report" -> sendReport(message.optJSONObject("report") ?: JSONObject(), respond)
+            "claimAnswers" -> claimAnswers(message.optJSONArray("requests") ?: org.json.JSONArray(), respond)
         }
     }
 
@@ -243,6 +244,30 @@ class ApplyActivity : ComponentActivity() {
             }.getOrDefault(false)
             runOnUiThread { if (ok) respond(true, null) else respond(null, "보내지 못했어요. 인터넷 연결을 확인해 주세요.") }
         }
+    }
+
+    /**
+     * 답변 모음 글을 사이트에서 받는다(/api/answers). 이 휴대폰의 무작위 번호(answerClaimant)만 붙이고 이름·연락처는 보내지 않는다.
+     * 받지 못하면 빈 결과를 돌려줘 확인 화면이 그 칸을 직접 적게 한다.
+     */
+    private fun claimAnswers(requests: org.json.JSONArray, respond: (Any?, String?) -> Unit) = thread {
+        val answers = runCatching {
+            val connection = java.net.URL("${BuildConfig.SITE_URL}/api/answers").openConnection() as java.net.HttpURLConnection
+            connection.requestMethod = "POST"
+            connection.connectTimeout = 10_000
+            connection.readTimeout = 10_000
+            connection.doOutput = true
+            connection.setRequestProperty("content-type", "application/json")
+            val body = JSONObject().put("claimant", store.answerClaimant).put("requests", requests)
+            connection.outputStream.use { it.write(body.toString().toByteArray()) }
+            try {
+                if (connection.responseCode !in 200..299) error("답변 모음 응답 ${connection.responseCode}")
+                JSONObject(connection.inputStream.bufferedReader().use { it.readText() }).optJSONObject("answers") ?: JSONObject()
+            } finally {
+                connection.disconnect()
+            }
+        }.onFailure { Log.w(TAG, "답변 모음을 받지 못했습니다.", it) }.getOrDefault(JSONObject())
+        runOnUiThread { respond(answers, null) }
     }
 
     private fun loadBulk(respond: (Any?, String?) -> Unit) = thread {

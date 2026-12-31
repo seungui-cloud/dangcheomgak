@@ -136,6 +136,11 @@ function cleanAuto(auto: AutoApply): AutoApply {
     else delete cleaned.options;
     // 미리 넣을 글자는 보기가 없는 주관식에만 쓴다.
     if (options.length > 0 || !cleaned.prefill?.trim()) delete cleaned.prefill;
+    // 답변 모음도 보기가 없고, 미리 넣을 글자가 없고, 개인 정보 질문이 아닌 칸에만 둔다. 빈 줄과 겹친 글은 뺀다.
+    const pool = [...new Set((question.pool ?? []).map((text) => text.trim()).filter(Boolean))];
+    if (pool.length > 0 && options.length === 0 && !cleaned.prefill && !cleaned.personal) cleaned.pool = pool;
+    else delete cleaned.pool;
+    delete cleaned.pooled;
     return cleaned;
   });
   auto.consents = auto.consents.map((consent) => dropFalse({ ...consent }, ["optional"]));

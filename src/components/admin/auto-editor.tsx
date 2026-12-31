@@ -61,6 +61,15 @@ export function AutoEditor({ auto, onChange }: { auto: AutoApply; onChange: (aut
                   onChange={(prefill) => update({ ...question, prefill })}
                 />
               )}
+              {!(question.options ?? []).some((option) => option.trim()) && !question.prefill?.trim() && !question.personal && (
+                <Area
+                  label={`답변 모음 (한 줄에 하나${question.pool?.length ? `, ${question.pool.filter((text) => text.trim()).length}개` : ""})`}
+                  hint="기대평·소감·후기·응원 글처럼 정답이 없는 칸에만 20개쯤 적어요. 응모하는 사람마다 하나씩 선착순으로 들어가고, 다 쓰면 직접 적게 해요. 말투와 길이를 서로 다르게 쓰고, 사는 곳·자격·이메일처럼 사실을 묻는 칸에는 쓰지 않아요."
+                  rows={Math.min(12, Math.max(3, (question.pool?.length ?? 0) + 1))}
+                  value={(question.pool ?? []).join("\n")}
+                  onChange={(text) => update({ ...question, pool: text.split("\n") })}
+                />
+              )}
               <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
                 <div className="w-28">
                   <Text

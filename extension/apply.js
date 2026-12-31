@@ -456,6 +456,25 @@ function randomAnswers(questions) {
   return answers;
 }
 
+/** 답변 모음이 있는 주관식 칸(pooled). 서버에서 글 하나를 받아 채운다. */
+const isPooled = (question) => question.pooled === true && !(question.options?.length > 0);
+/** 응모 기록 키(이벤트 id 또는 '이벤트 id:사람 id')에서 사람 부분. 나는 me */
+const personPart = (key) => (key.includes(":") ? key.slice(key.lastIndexOf(":") + 1) : "me");
+
+/**
+ * 답변 모음 글을 서버에서 받는다. wanted: [{ event, person }]. 돌려주는 것: { 이벤트 id: { 칸 id: 글 } }
+ * 같은 휴대폰·같은 사람이면 다시 물어도 같은 글이 온다. 모음을 다 썼거나, 인터넷이 안 되거나,
+ * 이 기능이 없는 플랫폼이면 그 칸은 빠지고 사용자가 직접 적는다.
+ */
+async function claimPooled(wanted) {
+  const requests = wanted
+    .map(({ event, person }) => ({ eventId: event.id, person, questionIds: event.auto.questions.filter(isPooled).map(({ id }) => id) }))
+    .filter(({ questionIds }) => questionIds.length > 0);
+  if (requests.length === 0 || !Platform.claimAnswers) return {};
+  const answers = await Platform.claimAnswers(requests).catch((error) => (console.warn("[당첨각] 답변 모음", error), null));
+  return answers && typeof answers === "object" ? answers : {};
+}
+
 function render(event) {
   const { title, host, auto } = event;
   $("host").textContent = host;
@@ -578,6 +597,22 @@ async function start() {
   const wanted = wantedPerson && people.find((person) => person.key === `${eventId}:${wantedPerson}`);
   let selected = (wanted ?? people.find((person) => missingOf(event, person).length === 0) ?? people[0]).key;
   const personOf = () => people.find((person) => person.key === selected);
+  // 답변 모음 글은 사람마다 한 번만 받아 둔다.
+  const pooled = new Map();
+  async function fillPooled(key) {
+    if (!event.auto.questions.some(isPooled)) return;
+    if (!pooled.has(key)) pooled.set(key, claimPooled([{ event, person: personPart(key) }]).then((answers) => answers[event.id] ?? {}));
+    const texts = await pooled.get(key);
+    if (selected !== key) return;
+    for (const question of event.auto.questions.filter(isPooled)) {
+      const input = $("questions").querySelector(`[name="${CSS.escape(question.id)}"]`);
+      // 사용자가 고쳐 쓴 칸은 두고, 비어 있거나 전에 채운 글이면 이 사람의 글로 바꾼다.
+      if (!input || (input.value && input.value !== input.dataset.filled)) continue;
+      input.value = (texts[question.id] ?? "").slice(0, input.maxLength > 0 ? input.maxLength : undefined);
+      input.dataset.filled = input.value;
+    }
+    blankGuide?.update();
+  }
 
   function pick(key) {
     selected = key;
@@ -585,6 +620,7 @@ async function start() {
     renderProfile(event.fields, personOf());
     fillPrefills(personOf().profile);
     fillProfileAnswers(event.auto.questions, personOf().profile);
+    fillPooled(key);
     blankGuide?.update();
     say(submitted.includes(key) ? "이 사람으로 이미 한 번 제출한 이벤트예요. 1인 1회라면 다시 응모하지 마세요." : "");
   }
@@ -705,17 +741,25 @@ async function startBulk() {
 
   // 한 번에 응모할 때는 기본 번호로 낸다.
   const base = collectValues(profileOf(person), {});
-  // 이벤트마다 사람이 답할 질문과, 미리 정해 두는 답(무작위로 고른 보기, 내 정보로 채운 칸). 선택 질문은 비워 둔다.
+  // 답변 모음이 있는 칸의 글. 받지 못한 칸은 직접 답할 칸으로 남는다.
+  const claimed = await claimPooled(events.map((event) => ({ event, person: person === me ? "me" : person.key })));
+  // 이벤트마다 사람이 답할 질문과, 미리 정해 두는 답(무작위로 고른 보기, 내 정보로 채운 칸, 답변 모음 글). 선택 질문은 비워 둔다.
   const plans = new Map(
     events.map((event) => {
+      const mine = claimed[event.id] ?? {};
       const required = event.auto.questions.filter((question) => !question.optional);
-      const inputs = required.filter((question) => needsInput(question, base));
+      const inputs = required.filter((question) => needsInput(question, base) && !(isPooled(question) && mine[question.id]));
       const preset = {
         ...randomAnswers(required.filter((question) => !inputs.includes(question))),
         ...Object.fromEntries(
           required
             .filter((question) => question.prefill && !inputs.includes(question))
             .map(({ id, prefill, maxLength }) => [id, prefillText(prefill, base).slice(0, maxLength || undefined)]),
+        ),
+        ...Object.fromEntries(
+          required
+            .filter((question) => isPooled(question) && !inputs.includes(question))
+            .map(({ id, maxLength }) => [id, String(mine[id]).slice(0, maxLength || undefined)]),
         ),
       };
       return [event.id, { inputs, preset }];
