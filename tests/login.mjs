@@ -171,10 +171,12 @@ try {
   // 다른 카카오 계정으로는 탈퇴되지 않는다.
   await pc.goto(`${SITE}/account`);
   await pc.getByRole("button", { name: "탈퇴하고 기록 삭제" }).click();
+  await pc.getByRole("button", { name: "탈퇴하기" }).click();
   await pc.getByText("다른 카카오 계정이라").waitFor();
   assert.equal(await count("users"), 2);
   kakao.userId = 1001;
   await pc.getByRole("button", { name: "탈퇴하고 기록 삭제" }).click();
+  await pc.getByRole("button", { name: "탈퇴하기" }).click();
   await pc.getByText("탈퇴했어요.").waitFor();
   assert.deepEqual([await count("users"), await count("records"), await count("sessions")], [1, 0, 1]);
   assert.deepEqual(kakao.unlinked, ["Bearer token-1001"]);

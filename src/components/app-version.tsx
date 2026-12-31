@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ICON_PHONE, SettingRow } from "@/components/setting-row";
 import { useIsSiteApk } from "@/components/transfer";
 import { askAppUpdate, canAskAppUpdate, useIsApp, useVersion, versionBelow } from "@/lib/extension";
 
@@ -10,7 +11,8 @@ import { askAppUpdate, canAskAppUpdate, useIsApp, useVersion, versionBelow } fro
  * 버튼은 dangcheomgak:update를 보내고, 앱(0.6.1부터)이 새 설치 파일을 받아 설치 화면을 연다.
  * version.json은 사이트 APK의 버전이라 사이트 APK에만 견준다. Play 판은 Play 스토어가 업데이트하므로 견주지 않는다
  * (Play 1.0.0이 사이트 APK 1.0.1을 보고 '새 버전이 있어요'라고 하던 것). 사이트 APK 표시(DangcheomgakSite)는 1.0.1부터라,
- * 표시가 없어도 1.0.0보다 낮으면 예전 사이트 APK로 본다.
+ * 표시가 없어도 1.0.0보다 낮으면 업데이트를 안내한다. 이 앱은 예전 사이트 APK일 수도, Play 비공개 테스트(0.8.0)일 수도 있어
+ * 버전 번호는 말하지 않는다. [업데이트]는 사이트 APK면 1.0.1을 받고, Play 판이면 Play 업데이트(1.0.0)를 연다.
  */
 export function AppVersion() {
   const isApp = useIsApp();
@@ -37,37 +39,41 @@ export function AppVersion() {
   if (!isApp || !version) return null;
   const newer = selfUpdate && latest !== null && versionBelow(version, latest.split(".").map(Number));
 
+  const text = !selfUpdate
+    ? "업데이트는 Play 스토어에서 받아요."
+    : latest === null
+      ? "새 버전을 확인하고 있어요."
+      : newer
+        ? asked
+          ? "새 버전을 받고 있어요. 설치 화면이 뜨면 설치를 눌러 주세요."
+          : siteApk
+            ? `새 버전 ${latest}이 있어요.`
+            : "새 버전이 있어요."
+        : "최신 버전이에요.";
+
   return (
-    <section className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-card p-5 sm:p-8">
-      <div className="min-w-0">
-        <h2 className="text-lg font-bold">앱 버전 {version}</h2>
-        <p className="mt-0.5 text-sm text-sub">
-          {!selfUpdate
-            ? "업데이트는 Play 스토어에서 받아요."
-            : latest === null
-              ? "새 버전을 확인하고 있어요."
-              : newer
-                ? asked
-                  ? "새 버전을 받고 있어요. 설치 화면이 뜨면 설치를 눌러 주세요."
-                  : `새 버전 ${latest}이 있어요.`
-                : "최신 버전이에요."}
-        </p>
-      </div>
-      {newer && canAskAppUpdate(version) && (
-        <button
-          type="button"
-          className="btn btn-primary h-11 shrink-0 px-5"
-          disabled={asked}
-          onClick={() => {
-            setAsked(true);
-            askAppUpdate();
-            // 설치를 취소하고 돌아오면 다시 누를 수 있게 한다.
-            setTimeout(() => setAsked(false), 15_000);
-          }}
-        >
-          업데이트
-        </button>
-      )}
-    </section>
+    <SettingRow
+      icon={ICON_PHONE}
+      title={`앱 버전 ${version}`}
+      text={text}
+      action={
+        newer &&
+        canAskAppUpdate(version) && (
+          <button
+            type="button"
+            className="btn btn-primary h-10 min-h-0 shrink-0 px-4 text-[15px]"
+            disabled={asked}
+            onClick={() => {
+              setAsked(true);
+              askAppUpdate();
+              // 설치를 취소하고 돌아오면 다시 누를 수 있게 한다.
+              setTimeout(() => setAsked(false), 15_000);
+            }}
+          >
+            업데이트
+          </button>
+        )
+      }
+    />
   );
 }
