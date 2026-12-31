@@ -1,21 +1,27 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useIsSiteApk } from "@/components/transfer";
 import { askAppUpdate, canAskAppUpdate, useIsApp, useVersion, versionBelow } from "@/lib/extension";
 
 /**
  * 계정 화면의 앱 버전 줄(앱 안에서만). 사이트의 /app/version.json과 비교해 새 버전이 있으면 [업데이트]를 보여 준다.
  * 앱은 열 때 30분마다만 새 버전을 확인하므로, 배포 직후에도 여기서 바로 업데이트할 수 있게 한다.
  * 버튼은 dangcheomgak:update를 보내고, 앱(0.6.1부터)이 새 설치 파일을 받아 설치 화면을 연다.
+ * version.json은 사이트 APK의 버전이라 사이트 APK에만 견준다. Play 판은 Play 스토어가 업데이트하므로 견주지 않는다
+ * (Play 1.0.0이 사이트 APK 1.0.1을 보고 '새 버전이 있어요'라고 하던 것). 사이트 APK 표시(DangcheomgakSite)는 1.0.1부터라,
+ * 표시가 없어도 1.0.0보다 낮으면 예전 사이트 APK로 본다.
  */
 export function AppVersion() {
   const isApp = useIsApp();
   const version = useVersion();
+  const siteApk = useIsSiteApk();
+  const selfUpdate = siteApk || (version !== "" && versionBelow(version, [1, 0, 0]));
   const [latest, setLatest] = useState<string | null>(null);
   const [asked, setAsked] = useState(false);
 
   useEffect(() => {
-    if (!isApp) return;
+    if (!isApp || !selfUpdate) return;
     let alive = true;
     fetch("/app/version.json", { cache: "no-store" })
       .then((response) => (response.ok ? response.json() : null))
@@ -26,23 +32,25 @@ export function AppVersion() {
     return () => {
       alive = false;
     };
-  }, [isApp]);
+  }, [isApp, selfUpdate]);
 
   if (!isApp || !version) return null;
-  const newer = latest !== null && versionBelow(version, latest.split(".").map(Number));
+  const newer = selfUpdate && latest !== null && versionBelow(version, latest.split(".").map(Number));
 
   return (
     <section className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-card p-5 sm:p-8">
       <div className="min-w-0">
         <h2 className="text-lg font-bold">앱 버전 {version}</h2>
         <p className="mt-0.5 text-sm text-sub">
-          {latest === null
-            ? "새 버전을 확인하고 있어요."
-            : newer
-              ? asked
-                ? "새 버전을 받고 있어요. 설치 화면이 뜨면 설치를 눌러 주세요."
-                : `새 버전 ${latest}이 있어요.`
-              : "최신 버전이에요."}
+          {!selfUpdate
+            ? "업데이트는 Play 스토어에서 받아요."
+            : latest === null
+              ? "새 버전을 확인하고 있어요."
+              : newer
+                ? asked
+                  ? "새 버전을 받고 있어요. 설치 화면이 뜨면 설치를 눌러 주세요."
+                  : `새 버전 ${latest}이 있어요.`
+                : "최신 버전이에요."}
         </p>
       </div>
       {newer && canAskAppUpdate(version) && (
