@@ -47,7 +47,7 @@ export function MoveToPlayNotice() {
       <div className="rounded-2xl bg-[#FFE08A] p-4 text-ink sm:p-5">
         <p className="font-bold">Play 스토어 버전으로 이관해요</p>
         <p className="mt-1 text-[15px] leading-relaxed">
-          사이트에서 받은 앱은 Play 스토어 버전으로 옮겨 주세요. 내 정보는 옮기기 코드로 그대로 가져갈 수 있어요.
+          사이트에서 받은 앱은 Play 스토어 버전으로 옮겨 주세요. 내 정보, 함께 응모할 사람, 응모 기록을 옮기기 코드로 그대로 가져갈 수 있어요.
         </p>
         <div className="mt-3 flex gap-2">
           <Link href="/move" className="btn btn-primary h-11 min-h-0 flex-1">
@@ -69,9 +69,35 @@ export function MoveToPlayNotice() {
   );
 }
 
+/** '내 정보(홍길동), 함께 응모할 사람 1명, 응모 기록 91건' */
+const summarize = ({ name, bundle, companions, records }: TransferPreview) =>
+  [
+    bundle.profile ? `내 정보(${name || "이름 없음"})` : "",
+    companions > 0 ? `함께 응모할 사람 ${companions}명` : "",
+    `응모 기록 ${records}건`,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+/** 옮기기 코드에 무엇이 들어가고 무엇이 안 들어가는지 */
+export function WhatMoves() {
+  return (
+    <div className="rounded-xl bg-ground px-4 py-3.5 text-[15px] leading-relaxed">
+      <p className="font-bold">옮겨지는 것</p>
+      <ul className="mt-1 grid gap-0.5 text-sub">
+        <li>· 내 정보: 이름, 휴대폰 번호(다른 번호 포함), 이메일, 생년월일, 성별, 주소, 인스타그램·유튜브 계정</li>
+        <li>· 함께 응모할 사람: 등록한 사람 모두와 그 정보</li>
+        <li>· 응모 기록: 응모함·당첨·미당첨 표시</li>
+      </ul>
+      <p className="mt-3 font-bold">옮겨지지 않는 것 (새 앱에서 다시 해 주세요)</p>
+      <p className="mt-1 text-sub">카카오 로그인, 계정 화면에 넣은 코드, 광고로 받은 남은 자동 응모 횟수</p>
+    </div>
+  );
+}
+
 /** 옮기기 코드를 복사하는 버튼. 복사가 안 되는 휴대폰이면 코드를 보여 주고 직접 복사하게 한다. */
 function CopyCode({ onCopied }: { onCopied?: () => void }) {
-  const [state, setState] = useState<"idle" | "copied" | "empty" | { manual: string }>("idle");
+  const [state, setState] = useState<"idle" | "empty" | { copied: string } | { manual: string }>("idle");
   return (
     <div>
       <button
@@ -80,19 +106,22 @@ function CopyCode({ onCopied }: { onCopied?: () => void }) {
         onClick={async () => {
           const code = makeTransferCode();
           if (!code) return setState("empty");
+          const preview = readTransferCode(code);
           if (await copyText(code)) {
-            setState("copied");
+            setState({ copied: preview ? summarize(preview) : "" });
             onCopied?.();
           } else setState({ manual: code });
         }}
       >
         옮기기 코드 복사
       </button>
-      {state === "copied" && (
-        <p className="mt-2 text-sm font-semibold text-ink">복사했어요. 새 앱의 내 정보 화면에서 붙여 넣어 주세요.</p>
+      {typeof state === "object" && "copied" in state && (
+        <p className="mt-2 text-sm font-semibold text-ink">
+          복사했어요{state.copied && `: ${state.copied}`}. 새 앱의 내 정보 화면에서 붙여 넣어 주세요.
+        </p>
       )}
       {state === "empty" && <p className="mt-2 text-sm text-sub">옮길 내 정보나 응모 기록이 없어요.</p>}
-      {typeof state === "object" && (
+      {typeof state === "object" && "manual" in state && (
         <div className="mt-2">
           <p className="text-sm text-sub">자동으로 복사하지 못했어요. 아래 코드를 길게 눌러 전체 선택한 뒤 복사해 주세요.</p>
           <textarea
@@ -118,13 +147,13 @@ function PasteCode() {
   const [text, setText] = useState("");
   const [error, setError] = useState("");
   const [preview, setPreview] = useState<TransferPreview | null>(null);
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState("");
 
   const save = (value: TransferPreview) => {
     applyTransfer(value);
     setPreview(null);
     setText("");
-    setDone(true);
+    setDone(summarize(value));
   };
 
   return (
@@ -138,12 +167,12 @@ function PasteCode() {
         onChange={({ target }) => {
           setText(target.value);
           setError("");
-          setDone(false);
+          setDone("");
         }}
         className="field h-auto py-3 text-sm break-all"
       />
       {error && <p className="mt-1.5 text-sm font-semibold text-stamp">{error}</p>}
-      {done && <p className="mt-1.5 text-sm font-semibold text-ink">옮겨 왔어요. 내 정보와 응모 기록을 확인해 보세요.</p>}
+      {done && <p className="mt-1.5 text-sm font-semibold text-ink">옮겨 왔어요: {done}. 내 정보 화면에서 확인해 보세요.</p>}
       <button
         type="button"
         className="btn mt-2 h-12 w-full"
@@ -207,6 +236,9 @@ export function TransferPanel() {
       <p className="mt-0.5 text-sm text-sub">
         정보는 서버로 보내지 않아요. 옮기기 코드를 복사해 새 앱에 붙여 넣는 방식이에요.
       </p>
+      <div className="mt-4">
+        <WhatMoves />
+      </div>
       {/* key가 있어 순서가 바뀌어도 칸이 새로 만들어지지 않는다(가져온 뒤 '옮겨 왔어요'가 남는다). */}
       <div className="mt-5 grid gap-7">{profile ? [copy, paste] : [paste, copy]}</div>
     </section>
@@ -242,8 +274,11 @@ export function MoveSteps() {
         <p className="text-sm font-bold text-stamp">1단계</p>
         <h2 className="mt-1 text-lg font-bold">옮기기 코드 복사</h2>
         <p className="mt-1 mb-4 text-[15px] leading-relaxed text-sub">
-          이 앱을 지우면 휴대폰에만 있던 내 정보가 사라져요. 먼저 코드로 복사해 두세요.
+          이 앱을 지우면 휴대폰에만 있던 정보가 사라져요. 먼저 코드로 복사해 두세요.
         </p>
+        <div className="mb-4">
+          <WhatMoves />
+        </div>
         <CopyCode onCopied={() => setCopied(true)} />
       </li>
       <li className={`rounded-2xl bg-card p-5 sm:p-7 ${copied ? "" : "opacity-60"}`}>
@@ -263,7 +298,7 @@ export function MoveSteps() {
         <h2 className="mt-1 text-lg font-bold">새 앱에 붙여넣기</h2>
         <p className="mt-1 text-[15px] leading-relaxed text-sub">
           Play에서 받은 앱을 열고 아래 ‘내 정보’ 화면 맨 아래 ‘다른 앱에서 가져오기’에 코드를 붙여 넣으면 끝이에요. 카카오
-          로그인을 했었다면 새 앱에서도 다시 로그인해 주세요.
+          로그인을 했었다면 새 앱에서도 다시 로그인해 주세요. 다른 카카오 계정으로 로그인해도 옮긴 정보는 그대로예요.
         </p>
       </li>
     </ol>

@@ -57,7 +57,7 @@ export function TesterCode() {
   return (
     <SettingRow
       icon={ICON_KEY}
-      title="테스터 코드"
+      title="코드"
       text={state.active ? "코드가 등록돼 광고 없이 쓰고 있어요." : "받은 코드가 있으면 넣어 주세요."}
       action={
         state.active ? (
@@ -78,7 +78,7 @@ export function TesterCode() {
           <input
             className="field h-12 flex-1"
             name="code"
-            aria-label="테스터 코드"
+            aria-label="코드"
             placeholder="받은 코드를 넣어 주세요"
             autoComplete="off"
             autoCorrect="off"
