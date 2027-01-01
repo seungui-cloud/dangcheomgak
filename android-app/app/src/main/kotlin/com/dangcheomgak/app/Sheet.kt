@@ -16,6 +16,7 @@ import android.widget.TextView
  * 기본 팝업(AlertDialog) 대신 이것만 쓴다. 모양은 res/layout/sheet.xml에서 한 번에 바꾼다.
  *
  * 버튼을 누르거나 바깥·뒤로 가기로 닫으면 카드가 닫힌다. 어느 버튼도 누르지 않고 닫히면 onDismiss만 부른다.
+ * 업데이트 안내처럼 실수로 닫히면 안 되는 카드는 closeOnOutsideTap = false로 바깥을 눌러도 닫히지 않게 한다(뒤로 가기는 닫힌다).
  */
 object Sheet {
     fun show(
@@ -31,8 +32,10 @@ object Sheet {
         note: CharSequence? = null,
         noteIcon: String = "💡",
         onDismiss: () -> Unit = {},
+        closeOnOutsideTap: Boolean = true,
     ): Dialog {
         val dialog = Dialog(activity)
+        dialog.setCanceledOnTouchOutside(closeOnOutsideTap)
         dialog.setContentView(R.layout.sheet)
         var chosen = false
         dialog.findViewById<TextView>(R.id.icon).text = icon

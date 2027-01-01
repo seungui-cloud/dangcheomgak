@@ -254,6 +254,7 @@ class MainActivity : ComponentActivity() {
                 secondary = getString(R.string.later),
                 onSecondary = later,
                 onDismiss = later,
+                closeOnOutsideTap = false,
             )
             return
         }
@@ -271,6 +272,7 @@ class MainActivity : ComponentActivity() {
                 later()
             },
             onDismiss = later,
+            closeOnOutsideTap = false,
         )
     }
 
