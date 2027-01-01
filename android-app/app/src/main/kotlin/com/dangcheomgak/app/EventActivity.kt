@@ -12,7 +12,6 @@ import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.net.toUri
 import com.dangcheomgak.app.databinding.EventPageBinding
 import org.json.JSONArray
@@ -24,7 +23,7 @@ import org.json.JSONObject
  */
 class EventActivity : ComponentActivity() {
     private lateinit var views: EventPageBinding
-    private var fileCallback: ValueCallback<Array<Uri>>? = null
+    private val files = FileChooser(this)
     /** 채울 사람의 정보: 나 또는 함께 응모할 사람 */
     private var person: JSONObject? = null
     /** 직접 응모로 연 이벤트의 기록 열쇠(이벤트 id, 다른 사람이면 :사람 id)와 접수 안내 문구 */
@@ -34,10 +33,6 @@ class EventActivity : ComponentActivity() {
     private var sawNotDone = false
     private val poll = Handler(Looper.getMainLooper())
     private val watch = Runnable { checkSubmitted() }
-    private val pickFile = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result.resultCode, result.data))
-        fileCallback = null
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -83,12 +78,7 @@ class EventActivity : ComponentActivity() {
                 view: WebView,
                 callback: ValueCallback<Array<Uri>>,
                 params: FileChooserParams,
-            ): Boolean {
-                fileCallback?.onReceiveValue(null)
-                fileCallback = callback
-                pickFile.launch(params.createIntent())
-                return true
-            }
+            ): Boolean = files.show(callback, params)
         }
         views.web.loadUrl(start.toString())
         showAnswersFor(start)

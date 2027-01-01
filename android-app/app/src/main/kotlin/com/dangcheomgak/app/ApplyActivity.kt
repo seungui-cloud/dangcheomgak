@@ -17,7 +17,6 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.net.toUri
 import androidx.webkit.JavaScriptReplyProxy
 import androidx.webkit.WebViewAssetLoader
@@ -73,13 +72,9 @@ class ApplyActivity : ComponentActivity() {
     private val preview by lazy { BuildConfig.DEBUG && intent.getBooleanExtra(PREVIEW, false) }
     private var previewReported = false
     /** 채우고 멈추기 폼에서 사용자가 사진을 첨부할 때 */
-    private var fileCallback: ValueCallback<Array<Uri>>? = null
+    private val files = FileChooser(this)
     /** 이벤트 페이지. 응모할 사람이 바뀌면 그 사람의 로그인 상태로 새로 만든다(preparePage). */
     private lateinit var web: WebView
-    private val pickFile = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result.resultCode, result.data))
-        fileCallback = null
-    }
 
     /** 채우고 멈추기: 아는 칸만 채우고, 로그인·첨부·제출은 사용자가 한다. */
     private val manual get() = event?.let { recipe().optBoolean("stopBeforeSubmit") } == true
@@ -402,12 +397,7 @@ class ApplyActivity : ComponentActivity() {
                 view: WebView,
                 callback: ValueCallback<Array<Uri>>,
                 params: FileChooserParams,
-            ): Boolean {
-                fileCallback?.onReceiveValue(null)
-                fileCallback = callback
-                pickFile.launch(params.createIntent())
-                return true
-            }
+            ): Boolean = files.show(callback, params)
         }
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) =
