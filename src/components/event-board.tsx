@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { PRIZE_KINDS, prizeKinds } from "@/lib/categories";
 import { canApplyInBulk, hasBulkInputs } from "@/lib/bulk";
 import { daysUntil, isClosed } from "@/lib/dates";
+import { FIRST_PAGE, NEXT_PAGE, type EventPage } from "@/lib/event-list";
+import { useEventPages } from "@/lib/event-pages";
 import { changeStatus } from "@/lib/account";
 import {
   canBulkApply,
@@ -21,7 +23,7 @@ import { usePeople, type Person } from "@/lib/people";
 import { checkReadiness } from "@/lib/readiness";
 import { useReward } from "@/lib/reward";
 import { choosePerson, recordKey, useProfile, useRecords } from "@/lib/store";
-import { METHODS, type EventItem, type ListEvent, type Method } from "@/lib/types";
+import { METHODS, type EventItem, type Method } from "@/lib/types";
 import { AnnounceCalendar } from "./announce-calendar";
 import { EventCard } from "./event-card";
 import { HEADER_SEARCH_ID } from "./site-header";
@@ -130,14 +132,34 @@ function SetupNotice() {
   );
 }
 
-export function EventBoard({ catalog }: { catalog: ListEvent[] }) {
+/** 응모 기록에 있는 이벤트 id(함께 응모할 사람 것까지). 마감이 지난 이벤트는 이걸로 따로 받는다. */
+function recordedIds(records: Record<string, { status: string }> | null | undefined) {
+  if (!records) return [];
+  const ids = Object.entries(records)
+    .filter(([, record]) => record.status !== "todo")
+    .map(([key]) => key.split(":")[0]);
+  return [...new Set(ids)];
+}
+
+/**
+ * 앱의 이벤트 목록. 마감이 가까운 이벤트 FIRST_PAGE개는 화면에 담겨 오고, 나머지는 뒤에서 나눠 받는다(useEventPages).
+ * 카드도 한 번에 다 그리지 않고, 끝까지 내리면 NEXT_PAGE개씩 더 보여 준다.
+ */
+export function EventBoard({ first }: { first: EventPage }) {
   const records = useRecords();
   const loaded = usePeople();
+  const { events: catalog, openDone, recordsDone, failed, retry } = useEventPages(first, recordedIds(records));
   const [tab, setTab] = useState<TabId>("todo");
   const [kind, setKind] = useState<string | null>(null);
   const [prize, setPrize] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [announceOn, setAnnounceOn] = useState<string | null>(null);
+  const [limit, setLimit] = useState(FIRST_PAGE);
+  // 탭·분류·검색을 바꾸면 처음 FIRST_PAGE개부터 다시 보여 준다.
+  const view = <T,>(set: (value: T) => void) => (value: T) => {
+    set(value);
+    setLimit(FIRST_PAGE);
+  };
 
   if (!records || !loaded) {
     return <p className="py-16 text-center text-sub">이벤트를 불러오는 중이에요.</p>;
@@ -159,6 +181,8 @@ export function EventBoard({ catalog }: { catalog: ListEvent[] }) {
     .filter((event) => !pickedDay || event.announceDate === pickedDay)
     .sort((a, b) => urgency(a) - urgency(b));
   const filtering = Boolean(query.trim() || activeKind || activePrize || pickedDay);
+  // 지금 탭에 들어올 이벤트를 아직 받는 중인지. 응모 전은 나머지 쪽, 응모 완료는 기록에 있는 지난 이벤트까지 받아야 다 온다.
+  const loading = tab === "todo" ? !openDone : !recordsDone;
 
   return (
     <>
@@ -166,9 +190,9 @@ export function EventBoard({ catalog }: { catalog: ListEvent[] }) {
       <h1 className="sr-only">이벤트</h1>
       {people.length > 1 && <PersonSwitch people={people} current={current} />}
       <SubmittedCheck events={events} person={current} />
-      <BulkApply events={events} person={current} />
+      {openDone && <BulkApply events={events} person={current} />}
 
-      <HeaderSearch query={query} onChange={setQuery} />
+      <HeaderSearch query={query} onChange={view(setQuery)} />
 
       {/* 스크롤해도 상태 탭이 위에 붙어 있다. */}
       <div className="sticky top-14 z-10 -mx-4 bg-ground/95 px-4 pt-2 pb-3 backdrop-blur">
@@ -178,37 +202,75 @@ export function EventBoard({ catalog }: { catalog: ListEvent[] }) {
               key={id}
               type="button"
               aria-pressed={tab === id}
-              onClick={() => setTab(id)}
+              onClick={() => view(setTab)(id)}
               className={`flex min-h-10 items-center justify-center gap-1 rounded-lg px-1 text-sm leading-tight ${
                 tab === id ? "bg-card font-bold shadow-sm" : "text-sub"
               }`}
             >
-              {label} <span className="tabular-nums">{events.filter((event) => tabOf(event) === id).length}</span>
+              {label}{" "}
+              <span className="tabular-nums">
+                {(id === "todo" ? openDone : recordsDone) ? events.filter((event) => tabOf(event) === id).length : "…"}
+              </span>
             </button>
           ))}
         </div>
       </div>
-      <ChoiceRow label="방식" events={byPrize} choices={KIND_CHOICES} value={kind} onChange={setKind} />
-      <ChoiceRow label="경품" events={byKind} choices={PRIZE_CHOICES} value={prize} onChange={setPrize} />
+      <ChoiceRow label="방식" events={byPrize} choices={KIND_CHOICES} value={kind} onChange={view(setKind)} />
+      <ChoiceRow label="경품" events={byKind} choices={PRIZE_CHOICES} value={prize} onChange={view(setPrize)} />
       {tab === "applied" && filtered.length > 0 && (
-        <AnnounceCalendar events={filtered} selected={announceOn} onSelect={setAnnounceOn} />
+        <AnnounceCalendar events={filtered} selected={announceOn} onSelect={view(setAnnounceOn)} />
       )}
 
       {visible.length > 0 ? (
         <ul className="mt-4 grid gap-3">
-          {visible.map((event) => (
+          {visible.slice(0, limit).map((event) => (
             <EventCard key={event.id} event={event} />
           ))}
         </ul>
-      ) : (
+      ) : loading ? null : (
         <p className="mt-4 rounded-xl border border-dashed border-[#aab1c6] px-5 py-12 text-center text-sub">
           {filtering
             ? "조건에 맞는 이벤트가 없어요. 검색어나 분류를 바꿔 보세요."
             : TABS.find(({ id }) => id === tab)?.empty}
         </p>
       )}
+      {visible.length > limit && <ShowMore onMore={() => setLimit((count) => count + NEXT_PAGE)} />}
+      {loading && <p className="mt-4 py-6 text-center text-sm text-sub">이벤트를 더 불러오는 중이에요.</p>}
+      {failed && !loading && (
+        <div className="mt-4 rounded-xl bg-card px-5 py-5 text-center">
+          <p className="text-[15px] leading-relaxed">
+            이벤트를 다 불러오지 못했어요.
+            <br />
+            인터넷 연결을 확인해 주세요.
+          </p>
+          <button type="button" onClick={retry} className="btn btn-primary mt-3 px-4 text-sm">
+            다시 불러오기
+          </button>
+        </div>
+      )}
       {tab === "todo" && <SubmitEvent />}
     </>
+  );
+}
+
+/** 목록 끝에 닿으면 카드를 더 보여 준다. 화면에 닿는 걸 못 알아채는 경우를 위해 누를 수도 있다. */
+function ShowMore({ onMore }: { onMore: () => void }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const latest = useRef(onMore);
+  useEffect(() => {
+    latest.current = onMore;
+  });
+  useEffect(() => {
+    const button = ref.current;
+    if (!button) return;
+    const observer = new IntersectionObserver(([entry]) => entry.isIntersecting && latest.current(), { rootMargin: "600px" });
+    observer.observe(button);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <button ref={ref} type="button" onClick={onMore} className="btn mt-3 w-full text-sm text-sub">
+      이벤트 더 보기
+    </button>
   );
 }
 

@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { EventBoard } from "@/components/event-board";
 import { PublicHome } from "@/components/public-view";
-import { toListEvents } from "@/lib/event-list";
+import { FIRST_PAGE, openPage } from "@/lib/event-list";
 import { getCatalog } from "@/server/catalog";
 
 export default function HomePage() {
@@ -17,10 +17,11 @@ export default function HomePage() {
 /**
  * 앱 안에서는 응모까지 되는 목록, 앱 밖 브라우저에서는 색인되는 읽기전용 목록을 보여 준다(src/proxy.ts).
  * 마감까지 남은 날 등 시간에 따라 달라지는 화면이라 connection()으로 요청 시점에 그린다(cacheComponents).
+ * 앱 목록은 마감이 가까운 이벤트 FIRST_PAGE개만 담아 보내고, 나머지는 화면이 /api/events에서 나눠 받는다.
  */
 async function HomeContent() {
   await connection();
   const catalog = await getCatalog();
   const isApp = ((await headers()).get("user-agent") ?? "").includes("DangcheomgakApp");
-  return isApp ? <EventBoard catalog={toListEvents(catalog)} /> : <PublicHome catalog={catalog} />;
+  return isApp ? <EventBoard first={openPage(catalog, null, FIRST_PAGE)} /> : <PublicHome catalog={catalog} />;
 }
