@@ -4,7 +4,8 @@ import { Suspense } from "react";
 import { EventBoard } from "@/components/event-board";
 import { PublicHome } from "@/components/public-view";
 import { FIRST_PAGE, openPage } from "@/lib/event-list";
-import { getCatalog } from "@/server/catalog";
+import { koreanDate } from "@/lib/paging";
+import { getCatalog, getOpenCatalog } from "@/server/catalog";
 
 export default function HomePage() {
   return (
@@ -21,7 +22,8 @@ export default function HomePage() {
  */
 async function HomeContent() {
   await connection();
-  const catalog = await getCatalog();
   const isApp = ((await headers()).get("user-agent") ?? "").includes("DangcheomgakApp");
-  return isApp ? <EventBoard first={openPage(catalog, null, FIRST_PAGE)} /> : <PublicHome catalog={catalog} />;
+  if (!isApp) return <PublicHome catalog={await getCatalog()} />;
+  const now = new Date();
+  return <EventBoard first={openPage(await getOpenCatalog(koreanDate(now)), null, FIRST_PAGE, now)} />;
 }

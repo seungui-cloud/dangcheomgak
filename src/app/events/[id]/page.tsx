@@ -7,9 +7,10 @@ import { Suspense } from "react";
 import { EventDetail } from "@/components/event-detail";
 import { PublicEventDetail } from "@/components/public-view";
 import { toListEvent } from "@/lib/event-list";
-import { getCatalog } from "@/server/catalog";
+import { getCatalog, getEvent } from "@/server/catalog";
 
-const findEvent = async (id: string) => (await getCatalog()).find((event) => event.id === id);
+/** 제목과 본문이 같이 부르지만 공용 캐시에서 한 건만 읽는다(getEvent). */
+const findEvent = getEvent;
 
 /** 빌드할 때 아는 이벤트는 미리 만들고, 나중에 DB로 올린 이벤트는 처음 열 때 만든다. */
 export async function generateStaticParams() {

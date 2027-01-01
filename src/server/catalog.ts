@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { CATALOG } from "@/data/events";
+import { isOpenOn } from "@/lib/paging";
 import type { CatalogEvent } from "@/lib/types";
 import { hasDatabase, query } from "./db";
 
@@ -28,4 +29,37 @@ export async function getCatalog(): Promise<CatalogEvent[]> {
     cacheLife("minutes");
     return CATALOG;
   }
+}
+
+/** DB를 읽지 못하면 기본 목록을 쓰고 금방 다시 시도한다. */
+async function loadOrDefault(): Promise<CatalogEvent[]> {
+  try {
+    const catalog = await loadCatalog();
+    cacheLife("hours");
+    return catalog;
+  } catch (error) {
+    console.error("DB의 이벤트를 읽지 못해 기본 목록을 씁니다.", error);
+    cacheLife("minutes");
+    return CATALOG;
+  }
+}
+
+/*
+ * 아래 둘은 요청마다 부르는 화면(목록 첫 화면, 상세, /api/events)이 쓴다. 'use cache'는 서버리스에서 인스턴스 메모리에만
+ * 남아 요청마다 DB를 다시 읽기 쉬워서, 작은 결과만 Vercel 공용 캐시(use cache: remote)에 담는다.
+ * 전체 목록은 커서(항목 하나 2MB 제한) 담지 않는다. 새로 올리면 EVENTS_TAG로 함께 지운다.
+ */
+
+/** 그 날(한국 날짜) 아직 응모할 수 있는 이벤트. 날마다 새 항목이 된다. */
+export async function getOpenCatalog(today: string): Promise<CatalogEvent[]> {
+  "use cache: remote";
+  cacheTag(EVENTS_TAG);
+  return (await loadOrDefault()).filter((event) => isOpenOn(event, today));
+}
+
+/** 이벤트 하나(마감이 지난 것 포함). 없으면 null */
+export async function getEvent(id: string): Promise<CatalogEvent | null> {
+  "use cache: remote";
+  cacheTag(EVENTS_TAG);
+  return (await loadOrDefault()).find((event) => event.id === id) ?? null;
 }
