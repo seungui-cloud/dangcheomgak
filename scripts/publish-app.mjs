@@ -28,6 +28,8 @@ const release = {
   minVersionCode,
   // 광고 1번에 주는 자동 응모 횟수(perView)와 안내 앞에 붙일 말(promo). version.json에서 바꾸면 앱 업데이트 없이 바뀌고, 배포할 때는 그대로 이어 쓴다.
   ads: previous.ads ?? { perView: 5, promo: "출시 기념으로" },
+  // Play 판의 최신 버전(계정 화면이 Play 앱에 [업데이트]를 보여 줄 때 쓴다). Play 심사를 통과해 게시되면 version.json에서 직접 올린다.
+  ...(previous.play ? { play: previous.play } : {}),
 };
 writeFileSync("public/app/version.json", `${JSON.stringify(release, null, 2)}\n`);
 console.log(`앱 ${versionName} (${versionCode})을 public/app에 올렸습니다. ${bytes.length.toLocaleString()}바이트`);
