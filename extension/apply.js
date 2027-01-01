@@ -475,6 +475,21 @@ async function claimPooled(wanted) {
   return answers && typeof answers === "object" ? answers : {};
 }
 
+/**
+ * 제출 직전에 답변 모음 칸에 넣은 글을 서버에 알린다. 받은 글 그대로면 그 자리를 확정하고, 고쳐 썼으면 돌려준다.
+ * 돌려주는 것: 다른 사람에게 가 버린 칸 id들(잡아 둔 1시간이 지난 경우). 알릴 수 없으면(예전 플랫폼·인터넷 문제) 빈 배열로 그냥 낸다.
+ */
+async function settlePooled(event, person, values) {
+  const answers = Object.fromEntries(
+    event.auto.questions.filter(isPooled).filter(({ id }) => id in values).map(({ id }) => [id, values[id] || null]),
+  );
+  if (Object.keys(answers).length === 0 || !Platform.settleAnswers) return [];
+  const result = await Platform.settleAnswers([{ eventId: event.id, person, answers }]).catch(
+    (error) => (console.warn("[당첨각] 답변 모음 확정", error), null),
+  );
+  return Array.isArray(result?.[event.id]) ? result[event.id] : [];
+}
+
 function render(event) {
   const { title, host, auto } = event;
   $("host").textContent = host;
@@ -610,8 +625,25 @@ async function start() {
       if (!input || (input.value && input.value !== input.dataset.filled)) continue;
       input.value = (texts[question.id] ?? "").slice(0, input.maxLength > 0 ? input.maxLength : undefined);
       input.dataset.filled = input.value;
+      pooledNote(input);
     }
     blankGuide?.update();
+  }
+
+  /** 답변 모음 글을 넣은 칸 아래에 안내와 '지우고 직접 쓰기'를 단다. 글이 없으면 뗀다. */
+  function pooledNote(input) {
+    input.parentElement.querySelector(".pooled-note")?.remove();
+    if (!input.value) return;
+    const clear = element("button", { type: "button", className: "pooled-clear", textContent: "지우고 직접 쓰기" });
+    clear.onclick = () => {
+      input.value = "";
+      input.dataset.filled = "";
+      note.remove();
+      input.focus();
+      blankGuide?.update();
+    };
+    const note = element("small", { className: "pooled-note" }, "💬 준비된 답변을 1시간 맡아 둬요. 고쳐 써도 돼요. ", clear);
+    input.after(note);
   }
 
   function pick(key) {
@@ -652,6 +684,19 @@ async function start() {
     delete chosen.agreedAt;
     const blank = event.auto.questions.find(({ id, optional }) => !optional && !answers[id]);
     if (blank) return say(`"${blank.label}"에 답해 주세요.`);
+    // 준비된 답변을 1시간 넘게 두었다가 내면 다른 분께 갔을 수 있다. 그 칸은 비우고 직접 적게 한다.
+    const lost = await settlePooled(event, personPart(person.key), answers);
+    if (lost.length > 0) {
+      for (const id of lost) {
+        const input = $("questions").querySelector(`[name="${CSS.escape(id)}"]`);
+        if (!input) continue;
+        input.value = "";
+        input.dataset.filled = "";
+        input.parentElement.querySelector(".pooled-note")?.remove();
+      }
+      blankGuide?.update();
+      return say("준비된 답변이 1시간이 지나 다른 분께 갔어요. 빈 칸을 직접 적어 주세요.");
+    }
     // 권한 요청은 클릭 직후에만 할 수 있어 가장 먼저 한다.
     // 앱은 남은 자동 응모 횟수가 없으면 여기서 광고를 보여 준다. 그동안 다시 누르지 못하게 막는다.
     $("primary").disabled = true;
@@ -743,12 +788,14 @@ async function startBulk() {
   const base = collectValues(profileOf(person), {});
   // 답변 모음이 있는 칸의 글. 받지 못한 칸은 직접 답할 칸으로 남는다.
   const claimed = await claimPooled(events.map((event) => ({ event, person: person === me ? "me" : person.key })));
-  // 이벤트마다 사람이 답할 질문과, 미리 정해 두는 답(무작위로 고른 보기, 내 정보로 채운 칸, 답변 모음 글). 선택 질문은 비워 둔다.
+  // 이벤트마다 사람이 답할 질문, 답변 모음 글로 채운 칸(pooled: 이벤트마다 쓸지 고르고 고쳐 쓸 수 있다),
+  // 미리 정해 두는 답(무작위로 고른 보기, 내 정보로 채운 칸). 선택 질문은 비워 둔다.
   const plans = new Map(
     events.map((event) => {
       const mine = claimed[event.id] ?? {};
       const required = event.auto.questions.filter((question) => !question.optional);
-      const inputs = required.filter((question) => needsInput(question, base) && !(isPooled(question) && mine[question.id]));
+      const pooled = required.filter((question) => isPooled(question) && mine[question.id]);
+      const inputs = required.filter((question) => needsInput(question, base) && !pooled.includes(question));
       const preset = {
         ...randomAnswers(required.filter((question) => !inputs.includes(question))),
         ...Object.fromEntries(
@@ -756,13 +803,9 @@ async function startBulk() {
             .filter((question) => question.prefill && !inputs.includes(question))
             .map(({ id, prefill, maxLength }) => [id, prefillText(prefill, base).slice(0, maxLength || undefined)]),
         ),
-        ...Object.fromEntries(
-          required
-            .filter((question) => isPooled(question) && !inputs.includes(question))
-            .map(({ id, maxLength }) => [id, String(mine[id]).slice(0, maxLength || undefined)]),
-        ),
       };
-      return [event.id, { inputs, preset }];
+      const texts = Object.fromEntries(pooled.map(({ id, maxLength }) => [id, String(mine[id]).slice(0, maxLength || undefined)]));
+      return [event.id, { inputs, pooled, texts, preset }];
     }),
   );
   const fields = [...new Set(events.flatMap((event) => event.fields))];
@@ -778,7 +821,7 @@ async function startBulk() {
   // 이벤트마다 제목과 경품 한 줄. 직접 답할 칸이 있으면 그 아래에 칸을 펼쳐 둔다. 응모하는 동안 번호 자리에 결과(✅, ⚠️)가 뜬다.
   const marks = new Map();
   const items = events.map((event, index) => {
-    const { inputs } = plans.get(event.id);
+    const { inputs, pooled } = plans.get(event.id);
     const mark = element("span", { className: "bulk-mark", textContent: String(index + 1) });
     marks.set(event.id, mark);
     const row = element(
@@ -789,16 +832,29 @@ async function startBulk() {
       element("small", { textContent: event.prize }),
     );
     const tasks = taskBox(event);
-    if (inputs.length === 0) return withPending(event, element("li", { className: "bulk-item" }, row, ...(tasks ? [tasks] : [])));
+    const answersBox = pooled.length > 0 ? pooledBox(event) : null;
+    if (inputs.length === 0 && !answersBox) return withPending(event, element("li", { className: "bulk-item" }, row, ...(tasks ? [tasks] : [])));
     const skip = element("button", { type: "button", className: "bulk-skip", textContent: excluded.has(event.id) ? "다시 넣기" : "이번엔 빼기" });
-    const box = element(
-      "div",
-      { className: "bulk-inputs" },
-      element("p", { className: "bulk-inputs-title", textContent: `✍️ 직접 답해 주세요 (${inputs.length}개)` }),
-      ...inputs.map((question) => questionInput(event, question, profileAnswer(question, person.profile))),
-      skip,
+    const box =
+      inputs.length > 0
+        ? element(
+            "div",
+            { className: "bulk-inputs" },
+            element("p", { className: "bulk-inputs-title", textContent: `✍️ 직접 답해 주세요 (${inputs.length}개)` }),
+            ...inputs.map((question) => questionInput(event, question, profileAnswer(question, person.profile))),
+            skip,
+          )
+        : null;
+    // 직접 답할 칸이 없으면 '이번엔 빼기'는 답변 모음 상자에 둔다.
+    if (!box) answersBox.append(skip);
+    const item = element(
+      "li",
+      { className: `bulk-item${box ? " has-inputs" : ""}` },
+      row,
+      ...(tasks ? [tasks] : []),
+      ...(answersBox ? [answersBox] : []),
+      ...(box ? [box] : []),
     );
-    const item = element("li", { className: "bulk-item has-inputs" }, row, ...(tasks ? [tasks] : []), box);
     skip.onclick = () => {
       const out = !excluded.has(event.id);
       if (out) excluded.add(event.id);
@@ -810,6 +866,38 @@ async function startBulk() {
     };
     return withPending(event, item);
   });
+
+  /**
+   * 답변 모음 글로 채운 칸. 이벤트마다 '준비된 답변으로 채우기'를 켜고 끌 수 있고, 켜 둔 채 고쳐 써도 된다.
+   * 끄면 칸을 비워 직접 적게 하고(비우면 직접 답할 칸처럼 빈 칸 안내를 받는다), 다시 켜면 받은 글로 돌려놓는다.
+   */
+  function pooledBox(event) {
+    const { pooled, texts } = plans.get(event.id);
+    const toggle = element("input", { type: "checkbox", checked: true });
+    const fields = pooled.map((question) => {
+      const node = questionInput(event, question);
+      node.querySelector("input, textarea").value = texts[question.id];
+      return node;
+    });
+    const note = element("small", { className: "bulk-pooled-note", textContent: "1시간 맡아 둬요. 고쳐 써도 돼요." });
+    toggle.onchange = () => {
+      for (const [index, node] of fields.entries()) {
+        const input = node.querySelector("input, textarea");
+        input.value = toggle.checked ? texts[pooled[index].id] : "";
+        node.classList.remove("todo");
+      }
+      note.textContent = toggle.checked ? "1시간 맡아 둬요. 고쳐 써도 돼요." : "직접 적어 주세요.";
+      if (!toggle.checked) fields[0].querySelector("input, textarea").focus();
+      guide?.update();
+    };
+    return element(
+      "div",
+      { className: "bulk-inputs bulk-pooled" },
+      element("label", { className: "bulk-pooled-toggle" }, toggle, element("span", { textContent: "💬 준비된 답변으로 채우기" })),
+      note,
+      ...fields,
+    );
+  }
 
   /** 접수를 확인하지 못한 이벤트면 빼 둔 채로 안내와 '접수됐어요', '다시 응모하기'를 붙인다. */
   function withPending(event, item) {
@@ -874,7 +962,7 @@ async function startBulk() {
   /** 응모할 이벤트에서 아직 비어 있는 질문 칸들(화면 순서) */
   function bulkBlanks() {
     return included().flatMap((event) =>
-      plans.get(event.id).inputs
+      [...plans.get(event.id).inputs, ...plans.get(event.id).pooled]
         .map((question) => inputName(event, question))
         .filter((name) => {
           const inputs = [...document.getElementsByName(name)];
@@ -956,7 +1044,7 @@ async function startBulk() {
     const blanks = [];
     for (const event of included()) {
       const values = {};
-      for (const question of plans.get(event.id).inputs) {
+      for (const question of [...plans.get(event.id).inputs, ...plans.get(event.id).pooled]) {
         const name = inputName(event, question);
         const value = question.options?.length > 0
           ? document.querySelector(`input[name="${CSS.escape(name)}"]:checked`)?.value ?? ""
@@ -1019,6 +1107,8 @@ async function startBulk() {
       // 필수 동의만 한 것으로 넘긴다. 선택 동의에 따라 넣는 칸(consent.)은 건너뛴다.
       const agreed = event.auto.consents.map((consent) => !consent.optional);
       try {
+        const lost = await settlePooled(event, person === me ? "me" : person.key, answers.get(event.id));
+        if (lost.length > 0) throw new Error("준비된 답변이 1시간이 지나 다른 분께 갔어요. 이벤트에서 직접 적어 다시 응모해 주세요.");
         const values = collectValues(profileOf(person), { ...plans.get(event.id).preset, ...answers.get(event.id) }, agreed);
         const ok = await Platform.apply(event, values, keyOf(event));
         status.set(event.id, ok ? "✅" : "⚠️");

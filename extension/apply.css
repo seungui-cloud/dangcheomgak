@@ -67,6 +67,9 @@ button.report.sent { border-color: transparent; background: #dff3e4; color: #145
 /* 한 번에 응모: 직접 답할 칸이 있는 이벤트 */
 .bulk-note { margin: -4px 0 10px; text-align: left; }
 .bulk-inputs { padding: 0 14px 14px; }
+.bulk-pooled-toggle { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; font-size: 14px; font-weight: 700; }
+.bulk-pooled-toggle input { width: 20px; height: 20px; margin: 0; }
+.bulk-pooled-note { display: block; margin-bottom: 8px; color: #6b7280; font-size: 13px; }
 .bulk-inputs-title { margin-bottom: 8px; color: #c2410c; font-size: 14px; font-weight: 700; }
 .bulk-inputs .question { font-size: 15px; }
 .bulk-inputs label.option { background: #fff; }
@@ -101,3 +104,5 @@ button.next-blank:disabled { background: #8d93ab; border-color: #8d93ab; color: 
 button.task-open { flex: none; width: auto; min-height: 40px; padding: 0 14px; border-color: #1c2140; background: #1c2140; color: #fff; font-size: 14px; }
 /* 한 번에 응모가 끝난 뒤 접어 둔 이벤트 목록을 펼치는 버튼 */
 button.result-toggle { width: 100%; min-height: 48px; margin: 4px 0 12px; border: 1.5px solid #c5cbdb; background: #fff; color: #1c2140; font-size: 15px; font-weight: 700; }
+.pooled-note { display: block; margin-top: 6px; color: #6b7280; font-size: 13px; }
+.pooled-note .pooled-clear { display: inline; width: auto; min-height: 0; margin: 0; padding: 0; border: 0; background: none; color: #3b5bdb; font: inherit; font-weight: 700; text-decoration: underline; }

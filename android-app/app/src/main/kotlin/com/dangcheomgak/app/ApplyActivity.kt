@@ -196,6 +196,7 @@ class ApplyActivity : ComponentActivity() {
             // 자동 응모가 실패했을 때 사용자가 '문제 알리기'를 누르면 실패 기록을 사이트로 보낸다. 내 정보는 담지 않는다.
             "report" -> sendReport(message.optJSONObject("report") ?: JSONObject(), respond)
             "claimAnswers" -> claimAnswers(message.optJSONArray("requests") ?: org.json.JSONArray(), respond)
+            "settleAnswers" -> settleAnswers(message.optJSONArray("items") ?: org.json.JSONArray(), respond)
         }
     }
 
@@ -258,7 +259,8 @@ class ApplyActivity : ComponentActivity() {
             connection.readTimeout = 10_000
             connection.doOutput = true
             connection.setRequestProperty("content-type", "application/json")
-            val body = JSONObject().put("claimant", store.answerClaimant).put("requests", requests)
+            // hold: 1시간만 잡아 두고 제출할 때 확정한다(settleAnswers).
+            val body = JSONObject().put("claimant", store.answerClaimant).put("requests", requests).put("hold", true)
             connection.outputStream.use { it.write(body.toString().toByteArray()) }
             try {
                 if (connection.responseCode !in 200..299) error("답변 모음 응답 ${connection.responseCode}")
@@ -268,6 +270,27 @@ class ApplyActivity : ComponentActivity() {
             }
         }.onFailure { Log.w(TAG, "답변 모음을 받지 못했습니다.", it) }.getOrDefault(JSONObject())
         runOnUiThread { respond(answers, null) }
+    }
+
+    /** 제출 직전에 답변 모음 칸의 글을 알린다. 받은 글 그대로면 확정, 고쳐 썼으면 돌려준다. 실패하면 빈 결과로 그냥 낸다. */
+    private fun settleAnswers(items: org.json.JSONArray, respond: (Any?, String?) -> Unit) = thread {
+        val taken = runCatching {
+            val connection = java.net.URL("${BuildConfig.SITE_URL}/api/answers/settle").openConnection() as java.net.HttpURLConnection
+            connection.requestMethod = "POST"
+            connection.connectTimeout = 10_000
+            connection.readTimeout = 10_000
+            connection.doOutput = true
+            connection.setRequestProperty("content-type", "application/json")
+            val body = JSONObject().put("claimant", store.answerClaimant).put("items", items)
+            connection.outputStream.use { it.write(body.toString().toByteArray()) }
+            try {
+                if (connection.responseCode !in 200..299) error("답변 모음 확정 응답 ${connection.responseCode}")
+                JSONObject(connection.inputStream.bufferedReader().use { it.readText() }).optJSONObject("taken") ?: JSONObject()
+            } finally {
+                connection.disconnect()
+            }
+        }.onFailure { Log.w(TAG, "답변 모음을 확정하지 못했습니다.", it) }.getOrDefault(JSONObject())
+        runOnUiThread { respond(taken, null) }
     }
 
     private fun loadBulk(respond: (Any?, String?) -> Unit) = thread {

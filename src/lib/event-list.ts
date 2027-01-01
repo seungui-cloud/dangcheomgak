@@ -1,5 +1,5 @@
 // 화면에 보내는 이벤트 목록을 가볍게 만든다. 서버에서 부르므로 브라우저 기능을 쓰지 않는다.
-import { canBulkWithoutInputs, needsInput } from "./bulk";
+import { canBulkWithoutInputs, hasPool, needsInput } from "./bulk";
 import { pageOf } from "./paging";
 import { requiredRunner } from "./runner";
 import type { AutoApply, AutoSummary, CatalogEvent, ListEvent } from "./types";
@@ -10,6 +10,7 @@ export function summarizeAuto(auto: AutoApply): AutoSummary {
     fillOnly: auto.recipe.stopBeforeSubmit === true,
     bulkWithoutInputs: canBulkWithoutInputs(auto),
     bulkInputs: auto.questions.some(needsInput),
+    ...(auto.questions.some(hasPool) ? { pooled: true as const } : {}),
     ...(auto.recipe.done ? { done: auto.recipe.done } : {}),
   };
 }

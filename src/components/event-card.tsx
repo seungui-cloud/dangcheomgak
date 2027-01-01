@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { EventItem } from "@/lib/types";
-import { Announce, Due, Prize } from "./event-ticket";
+import { Announce, Due, PoolBadge, Prize } from "./event-ticket";
 
 /** 목록의 간단한 카드: 마감일(응모 완료면 발표일), 경품, 발표일, 작은 제목. 누르면 상세 화면에서 응모한다. */
 export function EventCard({ event }: { event: EventItem }) {
@@ -23,7 +23,10 @@ export function EventCard({ event }: { event: EventItem }) {
           </div>
           {/* 마감일 다음으로 경품을 크게, 발표일, 이벤트 이름은 작게 */}
           <Prize event={event} className="mt-2 text-[17px]" />
-          <Announce event={event} className="mt-0.5" />
+          <div className="mt-0.5 flex items-center justify-between gap-2">
+            <Announce event={event} />
+            {offersAuto && <PoolBadge event={event} />}
+          </div>
           {/* 주최 기관명을 제목 위에 또렷이 둔다(공식 서비스 오인 방지는 상세의 출처 링크·민간 고지로). */}
           <p className="mt-1.5 truncate text-xs font-semibold text-sub">주최 {event.host}</p>
           <h3 className="mt-0.5 truncate text-sm text-sub">{event.title}</h3>

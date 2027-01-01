@@ -91,6 +91,6 @@ export function AppVersion() {
 }
 
 /** 버전 번호 뒤에 붙는 '이/가'. 마지막 숫자를 읽는 소리(영·일·이·삼…)로 고른다. */
-function subjectParticle(version: string) {
+export function subjectParticle(version: string) {
   return "2459".includes(version.at(-1) ?? "") ? "가" : "이";
 }

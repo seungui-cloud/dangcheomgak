@@ -10,6 +10,12 @@
   },
   "play": {
     "versionCode": 29,
-    "versionName": "1.0.2"
+    "versionName": "1.0.2",
+    "notice": {
+      "title": "주관식 칸도 채워 드려요",
+      "items": [
+        "기대평·소감 칸을 준비된 답변으로 채워요. 이벤트마다 선착순 20명까지예요."
+      ]
+    }
   }
 }

@@ -63,6 +63,8 @@
     open: (url) => call("open", { url }),
     // 답변 모음 글을 받는다. requests: [{ eventId, questionIds, person }]. 앱이 이 휴대폰의 무작위 번호를 붙여 사이트에 묻는다.
     claimAnswers: (requests) => call("claimAnswers", { requests }),
+    // 제출 직전에 답변 모음 칸에 넣은 글을 알린다(1.1.0부터). 돌려주는 것: { 이벤트 id: [다른 사람에게 간 칸 id] }
+    settleAnswers: (items) => call("settleAnswers", { items }),
     // 자동 응모 실패를 알린다. 앱이 단계와 열려 있던 페이지 주소를 덧붙여 사이트로 보낸다.
     report: (report) => call("report", { report }),
   };

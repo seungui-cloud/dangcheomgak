@@ -217,6 +217,8 @@ export type AutoSummary = {
   bulkWithoutInputs: boolean;
   /** 한 번에 응모 전에 직접 답할 칸이 있는지 */
   bulkInputs: boolean;
+  /** 답변 모음(선착순으로 나눠 주는 글)이 있는 칸이 있는지 */
+  pooled?: true;
   /** 접수됐을 때 보이는 문구 */
   done?: { selector: string; text: string; fromValue?: boolean };
 };

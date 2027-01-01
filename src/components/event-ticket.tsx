@@ -7,6 +7,7 @@ import { daysUntil, formatDate, formatTime, isClosed } from "@/lib/dates";
 import { changeStatus } from "@/lib/account";
 import { sourceHost } from "@/lib/app";
 import { noteManualApply } from "@/lib/manual";
+import { usePoolLeft } from "@/lib/pool-left";
 import { ME, recordKey } from "@/lib/store";
 import {
   askAppUpdate,
@@ -184,6 +185,22 @@ function Details({ event, profile }: { event: EventItem; profile: Profile | null
   );
 }
 
+/** 준비된 답변(답변 모음)이 있는 이벤트면 남은 자리/전체를 작은 배지로 보여 준다. 다 나가면 흐리게. */
+export function PoolBadge({ event }: { event: EventItem }) {
+  const pool = usePoolLeft(event.id, event.auto?.pooled === true);
+  if (!pool) return null;
+  return (
+    <span
+      title={`준비된 답변 ${pool.size}개 중 ${pool.left}개 남음`}
+      className={`shrink-0 rounded-md px-2 py-0.5 text-xs font-bold whitespace-nowrap ${
+        pool.left > 0 ? "bg-[#fff4e6] text-[#c2410c]" : "bg-ground text-sub"
+      }`}
+    >
+      {pool.left > 0 ? `💬 ${pool.left}/${pool.size}` : "💬 마감"}
+    </span>
+  );
+}
+
 function AutoApplyButton({ event, personId }: { event: EventItem; personId: string }) {
   const state = useAutoApplyState(event.auto?.runner ?? [0, 2, 0]);
   const isApp = useIsApp();
@@ -262,7 +279,10 @@ export function EventTicket({
         </div>
         {/* 마감일, 경품, 발표일을 앞세우고 이벤트 이름은 작게 아래에 둔다. */}
         <Prize event={event} className="mt-3 text-[22px]" />
-        <Announce event={event} className="mt-1" />
+        <div className="mt-1 flex items-center justify-between gap-2">
+          <Announce event={event} />
+          {offersAuto && <PoolBadge event={event} />}
+        </div>
         <h1 className="mt-3 text-[15px] leading-snug font-semibold">{event.title}</h1>
         <p className="mt-0.5 text-sm text-sub">{facts.join(" · ")}</p>
         {/* 주최 기관 공식 페이지로 가는 출처 링크를 응모 버튼과 별개로 항상 보여 준다. */}

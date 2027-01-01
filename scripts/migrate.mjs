@@ -71,6 +71,8 @@ try {
       primary key (event_id, question_id, claimant),
       unique (event_id, question_id, slot)
     );
+    -- 1.1.0 앱부터: 응모 화면을 열 때 1시간만 잡아 두고(hold_until), 제출하면 확정(null)한다. 예전 줄은 null이라 확정으로 남는다.
+    alter table answer_claims add column if not exists hold_until timestamptz;
   `);
   console.log("테이블을 준비했습니다.");
 } finally {

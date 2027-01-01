@@ -7,6 +7,7 @@ import { Tour } from "@/components/guide/tour";
 import { RefreshOnReturn } from "@/components/refresh-on-return";
 import { SiteHeader } from "@/components/site-header";
 import { MoveToPlayNotice } from "@/components/transfer";
+import { UpdateNotice } from "@/components/update-notice";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Tour />
         <RefreshOnReturn />
         <MoveToPlayNotice />
+        <UpdateNotice />
         <main className="mx-auto w-full max-w-3xl px-4 pt-5 pb-12 sm:pt-8 sm:pb-20">{children}</main>
         <footer className="mx-auto max-w-3xl px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] text-sm text-sub sm:pb-10">
           {/* 정부·공공기관 공식 서비스로 오인하지 않도록 민간 앱임을 전 화면 하단에 밝힌다. */}
