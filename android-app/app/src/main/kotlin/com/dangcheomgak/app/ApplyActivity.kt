@@ -562,11 +562,26 @@ class ApplyActivity : ComponentActivity() {
                     val waited = android.os.SystemClock.elapsedRealtime() - fillStartedAt
                     val delay = maxOf(500L, minSubmitMillis() - waited)
                     showSubmitWait(delay)
-                    poll.postDelayed({ if (step == Step.FILLING) submitWhenFree() }, delay)
+                    poll.postDelayed({ if (step == Step.FILLING) whenChosen(screen) { submitWhenFree() } }, delay)
                 } else {
-                    poll.postDelayed({ pressNext(screen) }, 500)
+                    poll.postDelayed({ whenChosen(screen) { pressNext(screen) } }, 500)
                 }
             }
+        }
+    }
+
+    /**
+     * 고른 선택지가 모두 선택 표시될 때까지 기다렸다가 then을 부른다. 다시 누르지는 않는다.
+     * 구글 폼은 누른 뒤 표시를 늦게 바꾸는데, 휴대폰이 바쁘면 0.5초를 넘겨 '선택지를 고르지 못했어요'로 멈췄다(KIAT 설문, S23).
+     * 3초가 지나도 그대로면 then이 부르는 next/submit이 그 이유를 알린다.
+     */
+    private fun whenChosen(screen: Int, attempt: Int = 0, then: () -> Unit) {
+        if (step != Step.FILLING) return
+        web.runScript("recipe-runner.js", "DangcheomgakRecipe.chosen(${recipe()}, $screen, ${neededValues()})") { result ->
+            if (step != Step.FILLING) return@runScript
+            // problem이 null이면 JSON에 null로 온다(optString은 "null"을 돌려주므로 isNull로 본다).
+            val pending = result != null && !result.isNull("problem")
+            if (pending && attempt < 6) poll.postDelayed({ whenChosen(screen, attempt + 1, then) }, 500) else then()
         }
     }
 

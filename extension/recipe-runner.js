@@ -106,7 +106,7 @@
       listed.some((item) => item === el || item.contains(el)) || (el.name && names.has(el.name));
     // 다른 화면에 숨어 있는 칸은 그 화면에서 따로 확인한다.
     const unknown = [...form.querySelectorAll(CONTROLS)].find(
-      (el) => !IGNORED_TYPES.includes(el.type) && shown(el) && !known(el),
+      (el) => !IGNORED_TYPES.includes(el.type) && shown(el) && !placeholder(el) && !known(el),
     );
     if (unknown) return "처음 보는 질문이 생겼어요.";
     // 구글 폼은 로그인해야 하는 폼이면 칸을 잠가 둔다. 잠긴 칸은 값을 넣어도 보내지지 않는다.
@@ -327,6 +327,14 @@
       const target = screens(recipe)[screen];
       const problem = target ? fillScreen(target, values, recipe.stopBeforeSubmit === true) : "응모 화면을 알아보지 못했어요.";
       return { filled: problem === null, problem };
+    },
+    /**
+     * 고르라고 한 선택지가 모두 선택 표시됐는지만 본다(누르지 않는다). 문제가 없으면 problem이 null.
+     * 구글 폼은 누른 뒤 한참 있다가 표시를 바꿀 때가 있어(휴대폰이 바쁘면 0.5초보다 오래), 앱이 표시될 때까지 몇 번 묻는다.
+     */
+    chosen(recipe, screen, values = {}) {
+      const target = screens(recipe)[screen];
+      return { problem: target ? unchecked(target, values) : null };
     },
     /** 앞 화면의 '다음' 버튼을 누른다. fill과 같은 값을 넘겨, 고른 답이 그대로인지 먼저 확인한다. */
     next(recipe, screen, values = {}) {
